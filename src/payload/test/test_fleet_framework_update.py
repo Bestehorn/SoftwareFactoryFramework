@@ -30,7 +30,9 @@ The interface the rows hold (where ``change.md`` leaves a name or a shape open, 
   ``available`` and whose framework root's ``scripts/`` holds the check script gets the check step, and the file step
   after it in the same tick when the check exits ``EXIT_AVAILABLE``; a script whose ``Path.is_file`` raises
   ``OSError`` counts as absent. No step starts once ``tick.expired`` is set or nothing is left of the limit; an entry
-  whose check did not start keeps ``update_check`` None. The stage itself writes no file.
+  whose check did not start keeps ``update_check`` None. Each tick's limit is taken at that tick's stage start, none
+  kept from an earlier tick. The stage itself writes no file: while its ``run`` runs, no call opens a file in a mode or
+  with flags that write, and no call of ``os`` or ``Path`` creates, removes or renames a file or a directory.
 * ``stage.ProjectEntry.update_check`` is None until the stage serves the entry in its tick, then an object whose
   attributes ``step`` (``check`` or ``file``, the step that ran last), ``exit_status`` (an ``int``; None for a step
   that raised), ``line`` (a non-empty ``str``) and ``at`` (the tick's ``started_at``) are the entry's outcome.
@@ -42,7 +44,8 @@ The interface the rows hold (where ``change.md`` leaves a name or a shape open, 
   tick, else an object of exactly ``step``, ``exit_status``, ``line`` and ``at``.
 * A step that printed no line is logged at WARNING in one record whose message names the entry's directory, the step
   as a word (``check``, ``file``), the exit status as a whole number or the exception's class name, and the step's
-  standard error, decoded with replacement and stripped.
+  standard error, decoded with replacement and stripped: for a step that outlived its timeout, the standard error the
+  ``TimeoutExpired`` carries, which ``subprocess.run`` attaches before it re-raises.
 * Plain ``fleet.py status`` writes, right after the ``project`` line of each snapshot entry whose ``update_check`` is
   an object, one ``Name: value`` line named ``update`` (the name read as ``test_fleet_keeper.py`` reads one) whose
   value holds the entry's ``directory`` as the snapshot holds it, the outcome's ``line`` and its ``at``, and, apart
@@ -63,6 +66,7 @@ Rows:
 * ``test_a_failing_step_leaves_the_tick_healthy`` (AC-3, DL-011).
 * ``test_each_timeout_is_what_is_left_of_the_limit`` (AC-3, DL-003).
 * ``test_the_limit_is_a_share_of_what_remains_at_the_stage_start`` (AC-3, DL-003).
+* ``test_each_tick_takes_a_limit_of_its_own`` (AC-3, AC-1, DL-003).
 * ``test_no_step_starts_once_the_limit_is_spent`` (AC-3, DL-012).
 * ``test_no_check_starts_once_an_earlier_check_spent_the_limit`` (AC-3, DL-012).
 * ``test_no_step_starts_once_the_tick_has_expired`` (AC-3, DL-012).
@@ -71,6 +75,7 @@ Rows:
 * ``test_status_writes_an_update_line_per_outcome`` (AC-5).
 * ``test_a_tick_writes_only_fleet_state`` (UB-4).
 * ``test_the_stage_writes_no_file`` (UB-4).
+* ``test_the_stage_makes_no_write_while_it_runs`` (UB-4).
 
 Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py``.
 """
@@ -78,13 +83,17 @@ Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_frame
 from __future__ import annotations
 
 import ast
+import builtins
 import errno
 import importlib.util
+import io
 import json
 import logging
+import os
 import re
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -208,6 +217,12 @@ CHECK_ERROR_TEXT = CHECK_ERROR_STDERR.decode(encoding=TEXT_ENCODING, errors=DECO
 FILE_ERROR_STDERR = b"STDERR OF THE FILE STEP: the forge refused the label\n"
 FILE_ERROR_MARKER = "STDERR OF THE FILE STEP"
 FILE_ERROR_TEXT = FILE_ERROR_STDERR.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).strip()
+#: What a check that outlived its timeout wrote to its standard error, no UTF-8 (DL-011), as ``subprocess.run`` hands
+#: it to the ``TimeoutExpired`` it re-raises, and the text the WARNING record names, decoded and stripped.
+TIMEOUT_STDOUT = b""
+TIMEOUT_STDERR = b"STDERR OF THE TIMED-OUT CHECK \xff: the listing did not answer\n"
+TIMEOUT_MARKER = "STDERR OF THE TIMED-OUT CHECK"
+TIMEOUT_TEXT = TIMEOUT_STDERR.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).strip()
 OS_ERROR_MESSAGE = "the interpreter of the framework-update rows cannot be started"
 CAUSE_OS_ERROR = "OSError"
 CAUSE_TIMEOUT = "TimeoutExpired"
@@ -231,6 +246,28 @@ ATTRIBUTE_XOPTIONS = "_xoptions"
 ATTRIBUTE_IS_FILE = "is_file"
 REFUSED_IS_FILE = "the framework-update rows refuse to tell whether this script exists"
 INTERPRETER_OPTION_FLAG = "-X"
+
+# --- The write spy (UB-4; docs.python.org/3/library/functions.html#open, os.html#os.open, pathlib.html) -------------
+ATTRIBUTE_OPEN = "open"
+KEYWORD_FILE = "file"
+KEYWORD_MODE = "mode"
+KEYWORD_FLAGS = "flags"
+KEYWORD_PATH = "path"
+DEFAULT_OPEN_MODE = "r"
+NO_OPEN_FLAGS = 0
+#: The characters of an ``open`` mode that write, append, create or update a file.
+WRITING_MODE_CHARACTERS = frozenset("wax+")
+#: The ``os.open`` flags that write, append, create or truncate a file.
+WRITING_OPEN_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
+#: Where an ``open`` is looked up when it is called: the name ``open`` of the builtins, ``io.open`` (which
+#: ``Path.open`` and ``tempfile`` call) and ``Path.open``; each takes its file and then its mode.
+OPEN_TARGETS: Tuple[Tuple[Any, str], ...] = ((builtins, "builtins.open"), (io, "io.open"), (Path, "Path.open"))
+#: The ``os`` functions that create, remove or rename a file or a directory.
+OS_WRITING_FUNCTIONS = ("remove", "unlink", "rename", "replace", "mkdir", "makedirs", "rmdir")
+#: The ``Path`` methods that write, create, remove or rename a file or a directory.
+PATH_WRITING_METHODS = ("write_text", "write_bytes", "touch", "mkdir", "unlink", "rmdir", "rename", "replace")
+OS_PREFIX = "os"
+PATH_PREFIX = "Path"
 
 # --- The keeper, its snapshot (design D15 of #107) and its plain status (D14) ---------------------------------------
 HOST_ROOT_DIRNAME = "host-root"
@@ -658,9 +695,13 @@ def os_error(*, call: ProcessCall) -> BaseException:
 
 
 def timeout_expired(*, call: ProcessCall) -> BaseException:
-    """The ``TimeoutExpired`` of a step that outlived its ``timeout``, as ``subprocess.run`` raises it."""
+    """The ``TimeoutExpired`` of a step that outlived its ``timeout``, as ``subprocess.run`` re-raises it: carrying the
+    streams it captured before the child was killed (``exc.stdout, exc.stderr = process.communicate()`` on Windows,
+    ``_communicate``'s own on POSIX), no standard output and ``TIMEOUT_STDERR``."""
     timeout = number_of(value=call.keywords.get(KEYWORD_TIMEOUT))
-    return subprocess.TimeoutExpired(cmd=call.argv(), timeout=0.0 if timeout is None else timeout)
+    return subprocess.TimeoutExpired(
+        cmd=call.argv(), timeout=0.0 if timeout is None else timeout, output=TIMEOUT_STDOUT, stderr=TIMEOUT_STDERR
+    )
 
 
 class ClockMove:
@@ -730,6 +771,23 @@ class SpendTime:
         self.clock.advance(seconds=self.seconds)
 
 
+class SpendEachTick:
+    """A fake stage's action that takes, at its n-th call, the n-th of `seconds` of the tick: the clock moved on by
+    them when they are more than none; nothing after the last."""
+
+    def __init__(self, *, clock: Any, seconds: Sequence[float]) -> None:
+        self.clock = clock
+        self.seconds = tuple(seconds)
+        self.calls = 0
+
+    def run(self, *, tick: Any) -> None:
+        """One call: the clock moved on by this call's seconds."""
+        index = self.calls
+        self.calls += 1
+        if index < len(self.seconds) and self.seconds[index] > NO_SECONDS_SPENT:
+            self.clock.advance(seconds=self.seconds[index])
+
+
 class TreeReading:
     """A fake stage's action that reads every file under `root` with its bytes (``fx.tree_bytes``) at each call."""
 
@@ -771,6 +829,134 @@ def refuse_is_file(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> IsFileRefu
 
     monkeypatch.setattr(target=Path, name=ATTRIBUTE_IS_FILE, value=refusing_is_file)
     return refusal
+
+
+# --- The write spy (UB-4) -------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FileWrite:
+    """One call the write spy recorded: the stage in whose run it came, the call, what it names and its thread."""
+
+    stage: str
+    operation: str
+    target: str
+    thread: str
+
+
+class WriteSpy:
+    """The calls that write while a stage runs: armed for a stage's ``STAGE``, it records each call a double of
+    ``spy_on_writes`` reports, from any thread; disarmed, it records none. Each double then makes the real call."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.stage: Optional[str] = None
+        self.writes: List[FileWrite] = []
+
+    def arm(self, *, stage: str) -> None:
+        """Each later call recorded for `stage`."""
+        with self.lock:
+            self.stage = stage
+
+    def disarm(self) -> None:
+        """No later call recorded."""
+        with self.lock:
+            self.stage = None
+
+    def saw(self, *, operation: str, target: Any) -> None:
+        """The call `operation` naming `target`, recorded while armed."""
+        thread = threading.current_thread().name
+        with self.lock:
+            if self.stage is not None:
+                self.writes.append(FileWrite(stage=self.stage, operation=operation, target=str(target), thread=thread))
+
+    def writes_of(self, *, stage: str) -> List[FileWrite]:
+        """The calls recorded for `stage`, in order."""
+        with self.lock:
+            return [write for write in self.writes if write.stage == stage]
+
+
+def first_argument(*, arguments: Sequence[Any], keywords: Mapping[str, Any], name: str) -> Any:
+    """What a call names: its first positional argument, else its keyword `name`; None without either."""
+    return arguments[0] if arguments else keywords.get(name)
+
+
+def writing_mode(*, mode: Any) -> bool:
+    """`mode`, an ``open`` mode, writes, appends, creates or updates a file."""
+    return isinstance(mode, str) and not WRITING_MODE_CHARACTERS.isdisjoint(mode)
+
+
+def spy_on_open(*, monkeypatch: pytest.MonkeyPatch, spy: WriteSpy, target: Any, label: str) -> None:
+    """`target`'s ``open`` replaced until the row ends by one that reports to `spy` each opening in a mode that writes,
+    then opens as the real one; it takes the file, then the mode, each positionally or by name."""
+    real = getattr(target, ATTRIBUTE_OPEN)
+
+    def spied_open(*arguments: Any, **keywords: Any) -> Any:
+        mode = keywords.get(KEYWORD_MODE, arguments[1] if len(arguments) > 1 else DEFAULT_OPEN_MODE)
+        if writing_mode(mode=mode):
+            opened = first_argument(arguments=arguments, keywords=keywords, name=KEYWORD_FILE)
+            spy.saw(operation=f"{label}({mode})", target=opened)
+        return real(*arguments, **keywords)
+
+    monkeypatch.setattr(target=target, name=ATTRIBUTE_OPEN, value=spied_open)
+
+
+def spy_on_os_open(*, monkeypatch: pytest.MonkeyPatch, spy: WriteSpy) -> None:
+    """``os.open`` replaced until the row ends by one that reports to `spy` each opening with flags that write, then
+    opens as the real one; it takes the path, then the flags, each positionally or by name."""
+    real = os.open
+
+    def spied_os_open(*arguments: Any, **keywords: Any) -> Any:
+        flags = keywords.get(KEYWORD_FLAGS, arguments[1] if len(arguments) > 1 else NO_OPEN_FLAGS)
+        if isinstance(flags, int) and flags & WRITING_OPEN_FLAGS:
+            opened = first_argument(arguments=arguments, keywords=keywords, name=KEYWORD_PATH)
+            spy.saw(operation=f"{OS_PREFIX}.{ATTRIBUTE_OPEN}({flags:#x})", target=opened)
+        return real(*arguments, **keywords)
+
+    monkeypatch.setattr(target=os, name=ATTRIBUTE_OPEN, value=spied_os_open)
+
+
+def spy_on_call(*, monkeypatch: pytest.MonkeyPatch, spy: WriteSpy, target: Any, name: str, label: str) -> None:
+    """`target`'s `name` replaced until the row ends by one that reports each call to `spy`, then makes the real call;
+    what it names is its first argument (a ``Path`` method's own path), else its first keyword's value."""
+    real = getattr(target, name)
+
+    def spied_call(*arguments: Any, **keywords: Any) -> Any:
+        spy.saw(operation=label, target=arguments[0] if arguments else next(iter(keywords.values()), None))
+        return real(*arguments, **keywords)
+
+    monkeypatch.setattr(target=target, name=name, value=spied_call)
+
+
+def spy_on_writes(*, monkeypatch: pytest.MonkeyPatch) -> WriteSpy:
+    """A ``WriteSpy``, disarmed, to which every call that writes reports until the row ends: an ``open`` of
+    ``OPEN_TARGETS`` in a mode that writes, ``os.open`` with flags that write, and each of ``OS_WRITING_FUNCTIONS`` and
+    ``PATH_WRITING_METHODS``."""
+    spy = WriteSpy()
+    for target, label in OPEN_TARGETS:
+        spy_on_open(monkeypatch=monkeypatch, spy=spy, target=target, label=label)
+    spy_on_os_open(monkeypatch=monkeypatch, spy=spy)
+    for name in OS_WRITING_FUNCTIONS:
+        spy_on_call(monkeypatch=monkeypatch, spy=spy, target=os, name=name, label=f"{OS_PREFIX}.{name}")
+    for name in PATH_WRITING_METHODS:
+        spy_on_call(monkeypatch=monkeypatch, spy=spy, target=Path, name=name, label=f"{PATH_PREFIX}.{name}")
+    return spy
+
+
+def watch_stage(*, monkeypatch: pytest.MonkeyPatch, module: ModuleType, spy: WriteSpy) -> None:
+    """`module`'s ``run`` replaced until the row ends by one that arms `spy` for the module's ``STAGE`` around the real
+    ``run`` alone, and disarms it however that run ends."""
+    real_run = getattr(module, NAME_RUN)
+    stage_name = str(getattr(module, NAME_STAGE))
+
+    def watched_run(*, tick: Any) -> None:
+        spy.arm(stage=stage_name)
+        try:
+            real_run(tick=tick)
+        finally:
+            spy.disarm()
+
+    monkeypatch.setattr(target=module, name=NAME_RUN, value=watched_run)
 
 
 # --- The steps a row expects (AC-1, AC-2, AC-3) ---------------------------------------------------------------------
@@ -1247,9 +1433,10 @@ def test_a_script_whose_existence_cannot_be_told_is_not_checked(
 
 
 def test_every_tick_runs_the_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """AC-1, without the test marker: ``run()`` on a ``FakeClock`` stopped at +90 s ticks at +0 s, a forge pass, and at
-    +60 s, not one; each tick runs the check of the one served project once, its argv holding no ``-X``, so the stage
-    keeps no cadence of its own; the last snapshot's outcome is the second tick's (``at`` its ``started_at``)."""
+    """AC-1, AC-3, without the test marker: ``run()`` on a ``FakeClock`` stopped at +90 s ticks at +0 s, a forge pass,
+    and at +60 s, not one; each tick runs the check of the one served project once, its argv holding no ``-X``, so the
+    stage keeps no cadence of its own, and each check's ``timeout`` is the whole limit of its own tick, nothing of the
+    first tick's limit kept; the last snapshot's outcome is the second tick's (``at`` its ``started_at``)."""
     package = fx.load_package(monkeypatch=monkeypatch)
     kit = update_kit(package=package)
     marker = without_marker(monkeypatch=monkeypatch)
@@ -1271,9 +1458,9 @@ def test_every_tick_runs_the_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     if passes != EXPECTED_FORGE_PASSES:
         problems.append(f"{label}: the ticks' forge passes were {passes!a}, not {EXPECTED_FORGE_PASSES!a}")
     expected_steps = [check_step(project=served), check_step(project=served)]
-    problems += calls_problems(
-        label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=limit_of(kit=kit)
-    )
+    limit = limit_of(kit=kit)
+    problems += calls_problems(label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=limit)
+    problems += timeouts_problems(label=label, calls=double.calls, expected=[limit, limit])
     problems += snapshot_outcome_problems(
         label=label,
         snapshot=read_snapshot(kit=kit, root=root),
@@ -1534,8 +1721,8 @@ FAILURE_CASES: Tuple[FailureCase, ...] = (
         dirname="h-check-timed-out",
         answers=((CHECK_SCRIPT, StepAnswer(raises=timeout_expired)),),
         scripts=(CHECK_SCRIPT,),
-        outcome=Outcome(step=STEP_CHECK, exit_status=None, cause=CAUSE_TIMEOUT),
-        warned=WarnedStep(step=STEP_CHECK, cause=CAUSE_TIMEOUT),
+        outcome=Outcome(step=STEP_CHECK, exit_status=None, cause=CAUSE_TIMEOUT, stderr=TIMEOUT_MARKER),
+        warned=WarnedStep(step=STEP_CHECK, cause=CAUSE_TIMEOUT, stderr=TIMEOUT_TEXT),
     ),
 )
 
@@ -1546,9 +1733,10 @@ def test_a_failing_step_leaves_the_tick_healthy(
     """AC-3 (DL-011): one ``run_one`` tick over the eight projects of ``FAILURE_CASES``, in path order: a check that
     exits 1 printing nothing, with a standard error that is no UTF-8; checks exiting 12 and 14; three checks exiting 10
     whose file step exits 1 printing nothing, 12 and 14; a check whose ``subprocess.run`` raises ``OSError``, and one
-    raising ``TimeoutExpired``. Every project is served, each step shaped as the module docstring states, the stage
-    ``ran`` and the tick is healthy; each outcome is as its case states, and each step that printed no line has its
-    WARNING record."""
+    raising ``TimeoutExpired`` carrying the standard error it captured, no UTF-8 (``timeout_expired``). Every project
+    is served, each step shaped as the module docstring states, the stage ``ran`` and the tick is healthy; each outcome
+    is as its case states, its line holding no standard error, and each step that printed no line has its WARNING
+    record, naming its standard error, the timed-out check's included."""
     package = fx.load_package(monkeypatch=monkeypatch)
     kit = update_kit(package=package)
     marker = without_marker(monkeypatch=monkeypatch)
@@ -1661,6 +1849,51 @@ def test_the_limit_is_a_share_of_what_remains_at_the_stage_start(
         snapshot=snapshot,
         expected={served: Outcome(step=STEP_FILE, exit_status=EXIT_FILED, line=LINE_IN_PROGRESS)},
         at=clock.stamp_at(offset=TICK_START),
+    )
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_each_tick_takes_a_limit_of_its_own(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """AC-3, AC-1 (DL-003): two ``run_one`` ticks of one keeper, the second a minute after the first ended on its
+    clock; an observe stage ordered before the stage takes a quarter of the tick's deadline in the first tick and
+    nothing in the second, and the check exits 0 in both. Each tick's limit is ``TIME_SHARE`` of what remained of that
+    tick at the stage's start, so the first step of each tick, its check, has the timeout of that share of three
+    quarters of the deadline, then of the whole deadline: no limit is kept from an earlier tick. Both ticks are
+    healthy and the snapshot's outcome is the second tick's."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    marker = without_marker(monkeypatch=monkeypatch)
+    served = served_project(root=tmp_path.resolve() / "served")
+    answers = {(served, CHECK_SCRIPT): [StepAnswer(returncode=EXIT_CURRENT, stdout=printed(text=LINE_CURRENT))]}
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers))
+    root = tmp_path.resolve() / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(served,))
+    clock = fx.FakeClock()
+    spent = deadline_of(kit=kit) / SPENT_SHARES
+    spender = SpendEachTick(clock=clock, seconds=(spent, NO_SECONDS_SPENT))
+    earlier = fx.fake_stage(name=SPENDER_STAGE, stage_class=CLASS_OBSERVE, order=kit.update.ORDER - 1, run=spender.run)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(earlier, kit.update))
+    first = run_tick(keeper=keeper, clock=clock)
+    clock.advance(seconds=SECOND_TICK_OFFSET)
+    second_start = clock.offset
+    second = run_tick(keeper=keeper, clock=clock)
+    label = "the limit of each tick"
+    problems = clock_problems(label=label, clock=clock)
+    if [first, second] != [OUTCOME_HEALTHY, OUTCOME_HEALTHY]:
+        problems.append(f"{label}: the ticks answered {[first, second]!a}, not healthy twice")
+    if len(earlier.TICKS) != len(spender.seconds):
+        problems.append(f"{label}: the earlier stage ran in {len(earlier.TICKS)} ticks, not {len(spender.seconds)}")
+    limits = [limit_of(kit=kit, spent=spent), limit_of(kit=kit)]
+    expected_steps = [check_step(project=served), check_step(project=served)]
+    problems += calls_problems(
+        label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=max(limits)
+    )
+    problems += timeouts_problems(label=label, calls=double.calls, expected=limits)
+    problems += snapshot_outcome_problems(
+        label=label,
+        snapshot=read_snapshot(kit=kit, root=root),
+        expected={served: Outcome(step=STEP_CHECK, exit_status=EXIT_CURRENT, line=LINE_CURRENT)},
+        at=clock.stamp_at(offset=second_start),
     )
     assert not problems, LINE_FEED.join(problems)
 
@@ -2043,4 +2276,56 @@ def test_the_stage_writes_no_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
     )
     directories = (root / kit.hooklib.FLEET_DIRNAME, kit.paths.project_state_dir(framework_root=checkout))
     problems += stage_write_problems(label=label, before=before, after=after, base=base, directories=directories)
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_the_stage_makes_no_write_while_it_runs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """UB-4 ("the stage writes no file"): one ``run_one`` tick of the project-state stage with a ``FakeForge``, then the
+    stage, over two checkouts holding ``scripts/github_wrapper.py`` and both scripts: the first's check exits 10 and its
+    file step 0, the second's check exits 1 printing nothing (the WARNING path). A ``WriteSpy`` (``spy_on_writes``)
+    records every call that opens a file to write, append, create or update it, or creates, removes or renames a file
+    or a directory, anywhere and in any thread, armed only while each stage's own ``run`` runs. It records writes in
+    the project-state stage's run, which writes each checkout's issue cache and event log, so the spy sees writes made
+    through those calls; it records none in the stage's run: not one that is undone before the run ends, nor one outside
+    ``tmp_path``. The three steps run, the stage ``ran`` and the tick is healthy."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    forge_module = package.module(name=FORGE_MODULE, names=FORGE_NAMES)
+    marker = without_marker(monkeypatch=monkeypatch)
+    base = tmp_path.resolve()
+    filed: Path = fx.project(root=base / "a-filed", checkout=True, wrapper=GITHUB_WRAPPER)
+    failing: Path = fx.project(root=base / "b-failing", checkout=True, wrapper=GITHUB_WRAPPER)
+    for checkout in (filed, failing):
+        write_scripts(framework_root=checkout)
+    answers = {
+        (filed, CHECK_SCRIPT): [AVAILABLE_ANSWER],
+        (filed, FILE_SCRIPT): [FILED_ANSWER],
+        (failing, CHECK_SCRIPT): [StepAnswer(returncode=EXIT_ERROR, stderr=CHECK_ERROR_STDERR)],
+    }
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers))
+    root = base / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(filed, failing))
+    spy = spy_on_writes(monkeypatch=monkeypatch)
+    for module in (project_state, kit.update):
+        watch_stage(monkeypatch=monkeypatch, module=module, spy=spy)
+    clock = fx.FakeClock()
+    forge = fx.fake_forge(forge=forge_module)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(project_state, kit.update), forges=(forge,))
+    outcome = run_tick(keeper=keeper, clock=clock)
+    snapshot = read_snapshot(kit=kit, root=root)
+    label = "the writes while the stage runs"
+    problems = clock_problems(label=label, clock=clock) + healthy_problems(
+        label=label, outcome=outcome, snapshot=snapshot
+    )
+    problems += stage_result_problems(label=label, snapshot=snapshot, result=RESULT_RAN)
+    expected_steps = [check_step(project=filed), file_step(project=filed), check_step(project=failing)]
+    problems += calls_problems(
+        label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=limit_of(kit=kit)
+    )
+    if not spy.writes_of(stage=project_state.STAGE):
+        problems.append(f"{label}: the spy recorded no write in the project-state stage's run, which writes the caches")
+    own = spy.writes_of(stage=kit.update.STAGE)
+    if own:
+        problems.append(f"{label}: while the stage ran it made the writes {own!a}; it writes no file (UB-4)")
     assert not problems, LINE_FEED.join(problems)

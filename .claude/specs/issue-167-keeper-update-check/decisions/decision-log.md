@@ -125,3 +125,12 @@
 **Evidence:** review/adversarial-verifier/verify-iteration-01.md#Refutations; evidence/verify/coverage.txt
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-015 — 2027-01-01T00:36:01Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The proof is rejected a second time (verification iteration 02 REFUTED R6-R8); rework 2 adds a two-tick exact-limit row, a timed-out step whose double carries standard error as `subprocess.run` does, and a write-spy row over the stage's own run; the stage is unchanged.
+**Driver:** surviving mutants l1 (cached limit), t1 (timeout warning without standard error), w3 and w4 (writes inside the stage).
+**Alternatives considered:** none
+**Evidence:** review/adversarial-verifier/verify-iteration-02.md#Refutations; evidence/green/rework-2.txt
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_fleet_framework_update.py, decisions/decision-log.md
