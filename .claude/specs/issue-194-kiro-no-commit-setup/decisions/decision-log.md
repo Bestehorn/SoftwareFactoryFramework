@@ -204,3 +204,12 @@
 **Evidence:** tmp mutant run on the new pin: W1-M6 and W1-M7 each `1 failed, 52 passed`, survivors=[]; unmutated `53 passed`.
 **Supersedes:** none
 **Artifacts touched:** test/test_kiro_no_commit_texts.py; design.md § Testing Strategy (TXT-18 row and oracle)
+
+## DL-024 — 2027-01-01T13:01:02Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Diff review 01 (five lanes READY, best-practice 1 B): B1 accepted as its proposed text edit (Rule 8 and Step A's remedy run `install_mode.py exclude` from PowerShell or Command Prompt on Windows, and stop on an `excluded` line that differs from the entry given); security/best-practice C1 (the `dir` only the operator can write), test-architect C1/C2 (plain-form pins of the PART 13 marker and Rule 6 one-message sentences) and standards B1 (`split(sep=...)`) applied; the setup-claude twin of B1 goes to issue-intake; the rest to the ledger.
+**Driver:** review/best-practice/diff-iteration-01.md#B1 (a Git Bash probe: `exclude /venv` wrote `C:/Program Files/Git/venv`; AC-2.1, AC-2.2); review/standards/diff-iteration-01.md#B1.
+**Alternatives considered:** a guard in `install_mode.py exclude` refusing a rewritten entry — new behaviour beyond the frozen ask, and it would change setup-claude's path too; left to the intake issue.
+**Evidence:** review/*/diff-iteration-01.md; msys2.org/docs/filesystem-paths/; kiro.dev/docs/ide/chat/terminal/.
+**Supersedes:** none
+**Artifacts touched:** prompts/setup-kiro.txt (Rule 6, Rule 8, Step A's remedy); design.md (D3, D5, TXT-18); test/test_kiro_no_commit_texts.py

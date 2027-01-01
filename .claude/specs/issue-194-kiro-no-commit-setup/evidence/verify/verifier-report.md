@@ -21,9 +21,9 @@ xfailed test. `git ls-remote` shows the branch at a89a33f.
 | W2-M3 | `_refuse_tracked(relative=MARKER_RELATIVE)` | 1 failed | UNIT-4 |
 | W2-M4 | marker entry `/.claude/FRAMEWORK_COMMIT` always | e2e 2 failed; unit 1 failed | E2E-2, E2E-4; UNIT-3 |
 | W2-M5 | `_write` before `add_excludes` | 1 failed | `test_a_failed_exclude_leaves_the_written_file_absent[marker]` |
-| W2-M6 | `--client` default `kiro` | 3 failed | UB-4 rows (`test_marker_writes_its_line_after_its_entry` and 2 more) |
+| W2-M6 | `--client` default `kiro` | 3 failed | three UB-4 rows |
 | W2-M7 | `choices=CLIENTS` removed | 1 failed (`KeyError: 'codex'`) | UNIT-5 |
-| W1-M1 | Rule 7 "write nothing … until it is answered" → "write the framework files while it is open" | 2 failed | TXT-3, TXT-18[Rule 7] |
+| W1-M1 | Rule 7's write-nothing clause reversed | 2 failed | TXT-3, TXT-18[Rule 7] |
 | W1-M2 | R14 `skipped: #195` → `untracked only` | 2 failed | TXT-8[R14], TXT-18[Rule 8] |
 | W1-M3 | search bullet loses `--no-exclude-standard` | texts 2 failed; e2e 2 failed | TXT-11, TXT-18; E2E-1, E2E-5 |
 | W1-M4 | `/.kiro` entry bullet deleted | 2 failed | TXT-6, TXT-18 |
@@ -35,22 +35,18 @@ xfailed test. `git ls-remote` shows the branch at a89a33f.
 | W1-M10 | R19 → `skipped: #196` | 2 failed | TXT-8[R19], TXT-18 |
 | W1-M11 | Rule 6 heading reworded | 1 failed | TXT-1 (UB-3) |
 
-W1-M6 and W1-M7 ran together against both wave 1 commands of `tasks.md`, the text command (`1072 passed`) and
-`test/e2e_installer` (`59 passed`). Both survivors edit sections whose pins test phrase presence only:
-`_sentence_holding` and `_missing`, with no `_affirms`. DL-017 added the full-text pin TXT-18 for this failure
-class, but only for Rule 7, Rule 8 and item 14. W1-M8 is not a refutation because R24 of Rule 8 holds the same
-command, and Rule 8 governs every Part in the no-commit mode. W1-M2 and W1-M10 show that such rows are killed.
+Both survivors edit sections whose pins test phrase presence only (`_sentence_holding`, `_missing`, no `_affirms`).
+DL-017's full-text pin TXT-18 covers only Rule 7, Rule 8 and item 14. W1-M8 is no refutation: R24 of Rule 8 holds
+the same command, and Rule 8 governs every Part in the no-commit mode.
 
-Re-confirmed green after every restore: `test/test_kiro_no_commit_texts.py` plus `src/payload/test/test_install_mode.py`
-gave `192 passed`; `e2e_kiro_no_commit.py` gave `6 passed`.
+Green after the restores: texts plus unit `192 passed`; `e2e_kiro_no_commit.py` `6 passed`.
 
 ## 3. Vacuity scan
 
 None of the three test files has a skip, xfail, importorskip or deselect mark, or any `pytest.mark` other than
 `parametrize`. None has a commented-out test or a row that asserts nothing. The guards that pass on trunk are
 intended: UNIT-2, UNIT-5, TXT-17, E2E-1, E2E-5 and E2E-6. UNIT-5 kills W2-M7, and E2E-1 and E2E-5 kill W1-M3.
-E2E-5's layout half checks files its own fixture copies from `clients/` and `src/hooks/`, so it reaches no product
-text. AC-4.1 is held by TXT-8 rows R2 and R18 to R22 instead (W1-M10 killed).
+E2E-5's layout half checks only files its fixture copied; AC-4.1 is held by TXT-8 R2 and R18 to R22 (W1-M10).
 
 ## 4. Red for the right reason
 
@@ -89,13 +85,34 @@ text of `setup-kiro.txt` has a TXT row. The map and README lines serve D8, which
   tree" → "only the operator can write, never outside the target's working tree". Run
   `python scripts/run_tests.py test/test_kiro_no_commit_texts.py test/test_install_mode_texts.py
   test/test_framework_update_check_texts.py` → `117 passed`; the whole wave 1 command → `1072 passed`, e2e
-  `59 passed`. The text now places staging inside the target, and TXT-1 passes, because it checks only that the
-  phrases are present (`_sentence_holding`).
+  `59 passed`. TXT-1 checks phrase presence only (`_sentence_holding`).
 - **AC-2.7**: edit Part 6.2, "- `scripts/install_mode.py`: copy from" → "- `scripts/install_mode.py`: never copy
   from". Run `python scripts/run_tests.py test/test_kiro_no_commit_texts.py test/test_install_mode_texts.py
   test/test_framework_install_layout.py test/test_release_install_instructions.py` → `176 passed`; the whole wave 1
-  command → `1072 passed`, e2e `59 passed`. The committed install no longer copies the mode script, which DL-008
-  requires, and TXT-13 passes, because it checks only that the phrases are present (`_missing`). R13 still covers
-  the no-commit half.
+  command → `1072 passed`, e2e `59 passed`. The committed install's copy (DL-008) is gone; TXT-13 checks phrase
+  presence only (`_missing`). R13 still covers the no-commit half.
 
 Verdict: REFUTED (AC-1.1, AC-2.7)
+
+## Re-check at cc99e45
+
+DL-023 pins Rule 6's staging paragraph and Part 6.2's mode-script bullet in TXT-18. Each row: one Edit of the
+prompt, `python scripts/run_tests.py test/test_kiro_no_commit_texts.py`, `git checkout -- prompts/setup-kiro.txt`.
+
+| Id | Mutation | Result |
+|---|---|---|
+| R-M6 | W1-M6 ("never copy from") | 1 failed: TXT-18[Part 6.2 mode-script bullet] |
+| R-M7 | W1-M7 ("never outside") | 1 failed: TXT-18[Rule 6 staging paragraph] |
+| R-M12 | "a new directory created" → "an existing directory reused" | 1 failed: TXT-18[Rule 6] |
+| R-M13 | "…git directory, or inside the target where that is simpler" | 1 failed: TXT-18[Rule 6] |
+| R-M14 | "in every install but a committed one" | 1 failed: TXT-18[Part 6.2] |
+| R-M15 | the bullet gains "A committed install skips this copy." | 1 failed: TXT-18[Part 6.2] |
+| P1 | a new Part 6.2 bullet: "A committed install skips the … copy above." | 53 passed |
+| P2 | a new Rule 6 paragraph: "create `<staging>` inside" the target's `tmp/` | 53 passed |
+
+P1 and P2 add an instruction outside both pinned texts instead of rewording them. Only a whole-section pin catches
+that, and both sections hold other issues' text, so they refute neither claim. DL-023 swaps the labels W1-M6 and
+W1-M7. After each row `git diff -- prompts/setup-kiro.txt` is empty; the test module's `split(sep=…)` edit and
+`review/*/diff-iteration-01.md` are another session's files.
+
+Verdict: VERIFIED

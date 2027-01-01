@@ -301,10 +301,11 @@ Pin the framework as `prompts/update.txt` step 1 does: its newest release, the h
 `vYYYY.MM.DD[.N]` tag the framework's `origin` lists, exported once into a staging directory
 (in an update, the release step 1 pinned). The staging directory, `<staging>` below, is a new
 directory created for this setup that only the operator can write, outside the target's working
-tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where
-`tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html). Read this
-prompt and every framework file it installs from that export, never from the framework's
-working tree. PART 13 records the release in the marker.
+tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target that only the
+operator can write, where `tempfile.gettempdir()` lies inside it
+(docs.python.org/3/library/tempfile.html). Read this prompt and every framework file it installs
+from that export, never from the framework's working tree. PART 13 records the release in the
+marker.
 
 How the project takes later releases is the setting `update.mode`. Ask the operator once, at
 the start, in the five-line shape of `continuous-work.md` (Part 8.33), and go on with the
@@ -374,6 +375,12 @@ entries anchored by a leading `/`:
   file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the tool caches, `/reports/`, `tmp/`,
   `credentials/*`); the `!` lines and the build-output and root-directory lines (`build/`, `dist/`,
   `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out.
+
+On Windows, every `install_mode.py exclude` runs from PowerShell or Command Prompt, never from Git
+Bash. Git Bash's MSYS2 runtime rewrites an argument that starts with `/` into a Windows path before
+Python reads it (msys2.org/docs/filesystem-paths/): `exclude /venv` writes
+`C:/Program Files/Git/venv`. Every `excluded` line the command prints names an entry as given; one
+that does not stops setup before that Part writes.
 
 No entry is written to the global excludes file (`core.excludesFile`), whose paths Kiro's read tool
 refuses (kiro.dev/docs/kiroignore/). The kept lines also cover what the tools generate, such as the
@@ -451,8 +458,8 @@ files." reads:
 
 ```markdown
 For each file that doesn't belong, add an anchored entry for it to the clone's exclude file with
-`python scripts/install_mode.py exclude /<path>`, never to `.gitignore`, which the target tracks.
-Verify `git status` no longer lists it.
+`python scripts/install_mode.py exclude /<path>`, on Windows from PowerShell or Command Prompt,
+never to `.gitignore`, which the target tracks. Verify `git status` no longer lists it.
 ```
 
 ---

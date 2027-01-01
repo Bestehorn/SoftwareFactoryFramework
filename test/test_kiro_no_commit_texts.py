@@ -79,7 +79,9 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
   rewording that reverses an obligation passes every phrase check above; a mismatch names the first sentence, in
   folded form, where each side differs (design DL-017). The same pin holds Rule 6's staging paragraph to
   ``RULE_6_STAGING_TEXT`` (D3; AC-1.1, UB-3) and Part 6.2's mode-script bullet to ``MODE_SCRIPT_BULLET_TEXT`` (D6;
-  AC-2.7, UB-1), whose phrase checks TXT-1 and TXT-13 a negation passes (design DL-023).
+  AC-2.7, UB-1), whose phrase checks TXT-1 and TXT-13 a negation passes (design DL-023), and, in plain form, Rule 6's
+  one-message sentence to ``RULE_6_ONE_MESSAGE_TEXT`` (D3; AC-1.4) and PART 13's no-commit marker sentence to
+  ``NO_COMMIT_MARKER_TEXT`` (D7; AC-3.1), which a rewording passes TXT-5 and TXT-14 with (design DL-024).
 - ``test_the_map_names_the_kiro_no_commit_install`` (TXT-19; design D8): the one top-level bullet of the ``## Layout``
   of ``docs/forLLMConsumption.md`` that opens with ``src/payload/scripts/install_mode.py`` names
   ``.kiro/FRAMEWORK_COMMIT``, ``--client kiro``, ``prompts/setup-kiro.txt`` and ``e2e_kiro_no_commit.py``.
@@ -1175,7 +1177,12 @@ RULE_8_TEXT = (
     "directory appears when a later Part writes a file into it; - of PART 3's lines, only those that match what setup "
     "or a tool it installs writes go to the exclude file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the "
     "tool caches, `/reports/`, `tmp/`, `credentials/*`); the `!` lines and the build-output and root-directory lines "
-    "(`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out. No entry is written to the "
+    "(`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out. On Windows, every "
+    "`install_mode.py exclude` runs from PowerShell or Command Prompt, never from Git Bash. Git Bash's MSYS2 runtime "
+    "rewrites an argument that starts with `/` into a Windows path before Python reads it "
+    "(msys2.org/docs/filesystem-paths/): `exclude /venv` writes `C:/Program Files/Git/venv`. Every `excluded` line the "
+    "command prints names an entry as given; one that does not stops setup before that Part writes. No entry is "
+    "written to the "
     "global excludes file (`core.excludesFile`), whose paths Kiro's read tool refuses (kiro.dev/docs/kiroignore/). The "
     "kept lines also cover what the tools generate, such as the `scripts/__pycache__/` a script's own import writes; "
     "PART 13 item 14 catches a path setup created without an entry. | Diverging step | No-commit branch | |---|---| | "
@@ -1248,8 +1255,9 @@ RULE_8_TEXT = (
     "--no-exclude-standard -n -e <pattern> -- <framework path>`. ``` **Step A's remedy.** In `git-workflow-shared.md` "
     "(9.4), Step A's paragraph \"For each file that doesn't belong, add an entry to .gitignore (preserve existing). "
     "Verify `git status` no longer lists ignored files.\" reads: ```markdown For each file that doesn't belong, add an "
-    "anchored entry for it to the clone's exclude file with `python scripts/install_mode.py exclude /<path>`, never to "
-    "`.gitignore`, which the target tracks. Verify `git status` no longer lists it. ```"
+    "anchored entry for it to the clone's exclude file with `python scripts/install_mode.py exclude /<path>`, on "
+    "Windows from PowerShell or Command Prompt, never to `.gitignore`, which the target tracks. Verify `git status` "
+    "no longer lists it. ```"
 )
 ITEM_14_TEXT = (
     "14. **No-commit mode** (Rule 8) — `git status --porcelain --untracked-files=all` prints nothing (it lists one "
@@ -1264,10 +1272,10 @@ RULE_6_STAGING_TEXT = (
     "Pin the framework as `prompts/update.txt` step 1 does: its newest release, the highest `vYYYY.MM.DD[.N]` tag the "
     "framework's `origin` lists, exported once into a staging directory (in an update, the release step 1 pinned). The "
     "staging directory, `<staging>` below, is a new directory created for this setup that only the operator can write, "
-    "outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where "
-    "`tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html). Read this prompt and every "
-    "framework file it installs from that export, never from the framework's working tree. PART 13 records the release "
-    "in the marker."
+    "outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target that "
+    "only the operator can write, where `tempfile.gettempdir()` lies inside it "
+    "(docs.python.org/3/library/tempfile.html). Read this prompt and every framework file it installs from that "
+    "export, never from the framework's working tree. PART 13 records the release in the marker."
 )
 MODE_SCRIPT_BULLET_TEXT = (
     "- `scripts/install_mode.py`: copy from `src/payload/scripts/install_mode.py` in every install, with "
@@ -1282,7 +1290,7 @@ def _rule_6_staging_paragraph() -> str:
     """The one paragraph of Rule 6 that names the staging directory, as written."""
     paragraphs = [
         paragraph
-        for paragraph in RULE_6_SECTION.found().split(texts.PARAGRAPH_BREAK)
+        for paragraph in RULE_6_SECTION.found().split(sep=texts.PARAGRAPH_BREAK)
         if texts._names(text=texts._plain(text=paragraph), phrase=STAGING_DIRECTORY)
     ]
     assert len(paragraphs) == 1, (
@@ -1302,6 +1310,32 @@ def _mode_script_bullet() -> str:
         f"{AC_2_7}: {len(bullets)} bullets of {PART_6_2_SECTION.where} open with {MODE_SCRIPT_BULLET!r}, expected one"
     )
     return bullets[0]
+
+
+# Two sentences pinned in plain form, backticks dropped, as ``texts._units`` cuts them.
+RULE_6_ONE_MESSAGE_TEXT = "When Rule 7 asks the install-mode question, both questions go in one message."
+NO_COMMIT_MARKER_TEXT = (
+    "In the no-commit mode the marker is written with install_mode.py marker --client kiro (Rule 8)."
+)
+RULE_6_ONE_MESSAGE = (texts.ONE_MESSAGE, texts.RULE_7_NAME)
+
+
+def _one_sentence(*, section: Any, phrases: tuple[str, ...], criterion: str) -> str:
+    """The one sentence of ``section``, in plain form, that names every phrase."""
+    sentences = texts._units(text=section.found())
+    holding = _holding_indexes(sentences=sentences, phrases=phrases)
+    assert len(holding) == 1, (
+        f"{criterion}: {len(holding)} sentences of {section.where} hold all of {phrases}, expected one"
+    )
+    return sentences[holding[0]]
+
+
+def _rule_6_one_message_sentence() -> str:
+    return _one_sentence(section=RULE_6_SECTION, phrases=RULE_6_ONE_MESSAGE, criterion=AC_1_4)
+
+
+def _no_commit_marker_sentence() -> str:
+    return _one_sentence(section=PART_13_OPENING_SECTION, phrases=NO_COMMIT_MARKER_SENTENCE, criterion=AC_3_1)
 
 
 @dataclass(frozen=True)
@@ -1363,6 +1397,24 @@ REVIEWED_TEXTS = (
         design="D6",
         criteria=CRITERIA_SEPARATOR.join((AC_2_7, UB_1)),
     ),
+    ReviewedText(
+        label="Rule 6 one-message sentence",
+        where=f"{RULE_6_SECTION.where} one-message sentence",
+        found=_rule_6_one_message_sentence,
+        reviewed=RULE_6_ONE_MESSAGE_TEXT,
+        constant="RULE_6_ONE_MESSAGE_TEXT",
+        design="D3",
+        criteria=AC_1_4,
+    ),
+    ReviewedText(
+        label="PART 13 no-commit marker sentence",
+        where=f"{PART_13_OPENING_SECTION.where} no-commit marker sentence",
+        found=_no_commit_marker_sentence,
+        reviewed=NO_COMMIT_MARKER_TEXT,
+        constant="NO_COMMIT_MARKER_TEXT",
+        design="D7",
+        criteria=AC_3_1,
+    ),
 )
 
 
@@ -1381,6 +1433,8 @@ def _reviewed_text_report(*, reviewed: ReviewedText, found: str) -> str:
 
 @pytest.mark.parametrize(argnames="reviewed", argvalues=REVIEWED_TEXTS, ids=[text.label for text in REVIEWED_TEXTS])
 def test_rules_7_8_and_item_14_keep_their_reviewed_text(reviewed: ReviewedText) -> None:
+    """Each text of ``REVIEWED_TEXTS``, Rules 7 and 8, item 14 and the sentences DL-023 and DL-024 add, folded, is its
+    reviewed constant."""
     found = texts._folded(text=reviewed.found())
     assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
 

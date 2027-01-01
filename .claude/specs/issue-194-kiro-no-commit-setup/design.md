@@ -85,8 +85,8 @@ condition (UB-3). Two sentences are added:
 
 - After "(in an update, the release step 1 pinned).": "The staging directory, `<staging>` below, is a new directory
   created for this setup that only the operator can write, outside the target's working tree and git directory:
-  `tempfile.mkdtemp`, given a `dir` outside the target where `tempfile.gettempdir()` lies inside it
-  (docs.python.org/3/library/tempfile.html)."
+  `tempfile.mkdtemp`, given a `dir` outside the target that only the operator can write, where
+  `tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html)." (DL-024)
 - At the end of its last paragraph: "When Rule 7 asks the install-mode question, both questions go in one message."
 
 ### D4 — Rule 7: the install mode (AC-1.1 to AC-1.5, UB-2)
@@ -155,6 +155,12 @@ entries anchored by a leading `/`:
   file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the tool caches, `/reports/`, `tmp/`,
   `credentials/*`); the `!` lines and the build-output and root-directory lines (`build/`, `dist/`,
   `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out.
+
+On Windows, every `install_mode.py exclude` runs from PowerShell or Command Prompt, never from Git
+Bash. Git Bash's MSYS2 runtime rewrites an argument that starts with `/` into a Windows path before
+Python reads it (msys2.org/docs/filesystem-paths/): `exclude /venv` writes
+`C:/Program Files/Git/venv`. Every `excluded` line the command prints names an entry as given; one
+that does not stops setup before that Part writes.
 
 No entry is written to the global excludes file (`core.excludesFile`), whose paths Kiro's read tool
 refuses (kiro.dev/docs/kiroignore/). The kept lines also cover what the tools generate, such as the
@@ -268,8 +274,8 @@ files." reads:
 
 ```markdown
 For each file that doesn't belong, add an anchored entry for it to the clone's exclude file with
-`python scripts/install_mode.py exclude /<path>`, never to `.gitignore`, which the target tracks.
-Verify `git status` no longer lists it.
+`python scripts/install_mode.py exclude /<path>`, on Windows from PowerShell or Command Prompt,
+never to `.gitignore`, which the target tracks. Verify `git status` no longer lists it.
 ```
 ~~~
 
@@ -411,7 +417,7 @@ every new test is an example test.
 | TXT-15 | `test_part_13_item_14_checks_the_status` | AC-2.5, AC-2.9 | `verify` (`tests`) |
 | TXT-16 | `test_the_summary_names_mode_disclosure_and_skips` | AC-1.5, AC-2.9, AC-6.2 | `verify` (`tests`) |
 | TXT-17 | `test_the_committed_install_keeps_its_wording` | UB-1 | `verify` (`tests`) |
-| TXT-18 | `test_rules_7_8_and_item_14_keep_their_reviewed_text` | AC-1.1 to AC-1.3, AC-2.6, AC-2.7, AC-2.9, UB-1, UB-3 | `verify` (`tests`) |
+| TXT-18 | `test_rules_7_8_and_item_14_keep_their_reviewed_text` | AC-1.1 to AC-1.4, AC-2.6, AC-2.7, AC-2.9, AC-3.1, UB-1, UB-3 | `verify` (`tests`) |
 | TXT-19 | `test_the_map_names_the_kiro_no_commit_install` | D8 | `verify` (`tests`) |
 | E2E-1 | `test_the_kiro_no_commit_install_leaves_the_tree_as_it_was` | AC-2.1 | `installer-e2e` |
 | E2E-2 | `test_every_written_path_is_excluded_by_the_clone_exclude_file` | AC-2.2 | `installer-e2e` |
@@ -453,7 +459,9 @@ and Rule 8 question blocks, and the map's `## Layout`. Oracles:
 - TXT-18 holds the folded text of Rule 7, Rule 8 and PART 13 item 14 equal to `RULE_7_TEXT` (D4), `RULE_8_TEXT` (D5:
   its prose, rows R1 to R27 and its fenced blocks) and `ITEM_14_TEXT` (D7), and Rule 6's staging paragraph and
   Part 6.2's mode-script bullet equal to `RULE_6_STAGING_TEXT` (D3) and `MODE_SCRIPT_BULLET_TEXT` (D6), whose phrase
-  checks TXT-1 and TXT-13 a negation passes (DL-023). It names the first sentence that differs, as
+  checks TXT-1 and TXT-13 a negation passes (DL-023), and, in plain form, Rule 6's one-message sentence and PART 13's
+  no-commit marker sentence equal to `RULE_6_ONE_MESSAGE_TEXT` and `NO_COMMIT_MARKER_TEXT` (DL-024). It names the
+  first sentence that differs, as
   `test/test_install_mode_texts.py` `test_rules_6_and_7_keep_their_reviewed_text` does.
 
 **The end-to-end check** (`test/e2e_installer/e2e_kiro_no_commit.py`) follows `e2e_install_mode.py`: the update
