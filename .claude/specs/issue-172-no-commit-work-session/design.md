@@ -185,7 +185,8 @@ Step 0 and Step 1 and says:
   the same way.
   - A run whose wait exits 10 and that has a failed job (GitLab: the failed jobs of pipeline `<id>` read with
     `ci grep <pattern> <id> --failed-only`, not with `pipeline log`, which reads the project's newest pipeline) is
-    fixed as Step 7 fixes a red run, pushed once, and the new head's runs are listed the same way.
+    fixed, once a listing taken after the last wait adds no run, as Step 7 fixes a red run, pushed once, and the new
+    head's runs are listed the same way.
   - Any other run that does not conclude with success: the row `blocked: CI run <id> did not pass`, with an
     `AWAITING_USER` line naming the pull request.
   - Only a second empty listing gives the row `blocked: no CI run on the head`, with an `AWAITING_USER` line naming
@@ -398,10 +399,11 @@ The fixture deletes the repository, and its `remove_tree` of the workspace remov
     of `issue-tracking.md`;
   - AC-3.1 to AC-3.3, AC-5.1 to AC-5.4, AC-6.5: the work-issue block, which holds every token of each criterion but
     AC-5.2's loop clause; the orchestrator section, for what it maps (no SPEC PUSH, code and tests, the uncommitted
-    ledger rows, `get --disclosure` and no `install_mode.py set`, `ci runs --sha`, `mr checks`, PR step 5 not run, the
-    end state, the single-issue `Phase: DONE` and `Status: COMPLETED`, and the loop's `pull request open` in
-    `issue_queue.md` and refresh → LOAD_ISSUES); AC-3.2 also the rows sentence of `issue-filing-discipline.md` "The
-    findings ledger";
+    ledger rows, `get --disclosure` and no `install_mode.py set`, `ci runs --sha`, `mr checks`, `leaving out every
+    pipeline`, PR step 5 not run, the end state, the single-issue `Phase: DONE` and `Status: COMPLETED`, and the
+    loop's `pull request open` in `issue_queue.md` and refresh → LOAD_ISSUES); AC-3.2 also the rows sentence of
+    `issue-filing-discipline.md` "The findings ledger" (there `issue-filing-gate`, `refuses every create`, `no
+    companion bound`, `stays uncommitted`);
   - AC-5.5: the work-issue block (every token, `CronDelete` and Step 2's lock stop included); the orchestrator section
     (the four kept items, `pushes nothing`, SELECT's `.locks/issue-<N>.lock` skip); the close-session block's Step 6
     bullet (`keeps what work-issue's close-out keeps`, `pushes nothing`, `releases no claim`); the worktree bullet of
