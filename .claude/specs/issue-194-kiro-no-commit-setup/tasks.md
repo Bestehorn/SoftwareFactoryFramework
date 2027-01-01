@@ -31,7 +31,7 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 The two suites start together and hold every module that reads `prompts/setup-kiro.txt`: the new module is among
 `test/test_*_texts.py`, and the `installer-e2e` modules copy the tracked `prompts/` into their release fixture.
 
-- [ ] 1.1 TEST: `test/test_kiro_no_commit_texts.py` (new), TXT-1 to TXT-18 as design § Testing Strategy "Text pins"
+- [x] 1.1 TEST: `test/test_kiro_no_commit_texts.py` (new), TXT-1 to TXT-18 as design § Testing Strategy "Text pins"
   writes them, following `test/test_install_mode_texts.py` (its `Cut`, `Section`, `_units`, `_names` and `_affirms`,
   loaded by path under a `sys.modules` key of its own, as `test/test_git_hooks_texts.py` `_load_helpers` loads them):
   `SUBSECTION_END_RE` for Rules 6 to 8; `DIVERGING_STEPS` for R1 to R27 and `SKIP_ISSUES = {195, 196}`; TXT-2 and
