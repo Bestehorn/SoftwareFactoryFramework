@@ -1,5 +1,6 @@
-"""F:claim_race (issue #101, design.md D9; AC-1.1 to AC-1.4, AC-2.1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-4.1, P1, P2):
-the product wrapper's claim verbs, raced and released against this run's repository on github.com.
+"""F:claim_race (issue #101, design.md D9; AC-1.1 to AC-1.4, AC-2.1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-4.1, P1, P2;
+issue #191 design C8, AC-7.1): the product wrapper's claim verbs, raced and released against this run's repository on
+github.com, and, in a team, on the run's claims place.
 
 Everything goes through the product wrapper, which ``ephemeral_repository.wrapper`` starts with the test marker in the
 fixture clone, so every record targets the clone's ``origin``, the run's ``sff-test-<run id>`` repository, and no
@@ -8,7 +9,10 @@ invocation names a repository. Concurrent starts go through the same runner's ``
 ``Invocation``s in argument order. Every issue a test claims is a fresh one it creates (``create-issue``, sent by the
 support module's ``create_issue``, issue #215 AC-7; the support module is ``sys.modules["forge_ephemeral"]``, which
 ``conftest.py`` registers when it loads ``ephemeral.py`` by path, read inside the test body, DL-005), and every claim
-label, claim record comment and assignment lives in the run's repository, which the session's teardown deletes.
+label, claim record comment and assignment lives in the run's repository, which the session's teardown deletes. The
+team race's claim labels live on the claims place, which the support module creates and deletes: its clone's
+``origin`` is the run's repository too, and the place is named only in that clone's mode record, so no invocation here
+names a repository either.
 
 The claimers are ``--host forge-host-<i> --run-id forge-run-<i>``. What a claim leaves behind is this module's own
 literals (design D2), never read from the code under test: the repository label ``sff-claim-<N>`` of issue N, read
@@ -39,6 +43,19 @@ the test naming the claimer and what it printed.
 - ``test_claim_check_counts_the_claim_label``: on a fresh, unclaimed issue ``claim-check`` exits 3; with its claim label
   made by ``call issues/create-label`` it exits 0, ``claimed`` true; with the label deleted again by ``call
   issues/delete-label`` it exits 3, ``claimed`` false (AC-4.1).
+- ``test_team_claimers_race_on_the_claims_place`` (issue #191 design C8 steps 1 to 8, AC-7.1): a fresh issue N made
+  through the fixture's clone; inside the support module's ``claims_repository``, the run's second repository
+  ``sff-test-<run id>-claims``, deleted when the ``with`` ends, a no-commit clone of the run's repository in
+  ``<workspace>/team-claims-clone``, prepared as ``forge_no_commit_session.py`` ``_no_commit_clone`` prepares its own,
+  where the product ``install_mode.py set --mode no-commit --disclosure not-required --claims <place>`` records the
+  place. Issue N's state, label names, assignee logins and comment ids, the run's repository's labels (``call
+  issues/list-labels-for-repo``) and its branch heads (``git ls-remote --heads origin``, authenticated) are read
+  through the fixture's clone. In the team clone ``claim-check`` exits 3; two claimers start N together: exactly one
+  exits 0, its verdict naming the place, and the other exits 1 with a claim refusal; ``claim-check`` exits 0, and
+  ``list-claims``, read again as the comments are until it lists N, lists exactly the winner's entry ``{number, host,
+  run}``, while the run's repository holds no claim label, label or assignee of N. The winner's release, the other
+  claimer's start and its release each exit 0, and ``list-claims``, read again within the same bound, lists no N.
+  The first reads, read again, are equal.
 
 The race stays within GitHub's secondary rate limits, with a few issues and a few claimers each, started together
 only within one issue (docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
@@ -53,8 +70,9 @@ import re
 import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from types import ModuleType
-from typing import Any, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -156,6 +174,47 @@ RETIRE_TITLE = "Claim retire-by-host of the forge run {run_id}"
 CHECK_TITLE = "Claim check of the forge run {run_id}"
 ISSUE_BODY = "An issue the forge suite's claim tests claim and release."
 
+# Issue #191 design C8: the team race on the run's claims place. The list verb and the keys of the team verdicts and
+# of a list entry (design C3), this module's own literals; the claimers, an index per role as above; the team clone's
+# directory under the session's workspace, beside the fixture's clone and the no-commit session's.
+CMD_LIST_CLAIMS = "list-claims"
+OPERATION_LIST_LABELS = "issues/list-labels-for-repo"
+FIELD_STATE = "state"
+KEY_CLAIMS = "claims"
+KEY_HOST = "host"
+KEY_RUN = "run"
+PLACE_SEPARATOR = "/"
+STATE_OPEN = "open"
+TEAM_FIRST_INDEX = 11
+TEAM_SECOND_INDEX = 12
+TEAM_CLAIMER_INDEXES = (TEAM_FIRST_INDEX, TEAM_SECOND_INDEX)
+TEAM_TITLE = "Team claim race on the claims place of the forge run {run_id}"
+TEAM_DIRECTORY = "team-claims-clone"
+
+# The mode script (issue #172 design C2, issue #191 design C1) under the checkout, started as
+# forge_no_commit_session.py `_set_mode` starts it; its `set`, the lines it prints, and the mode record it writes in
+# the clone's git common directory.
+MODE_SCRIPT_PARTS = ("src", "payload", "scripts", "install_mode.py")
+INTERPRETER_OPTION = "-X"
+TEST_MARKER_OPTION = "sff_test_marker"
+MODE_SET = "set"
+OPTION_MODE = "--mode"
+OPTION_DISCLOSURE = "--disclosure"
+OPTION_CLAIMS = "--claims"
+MODE_NO_COMMIT = "no-commit"
+DISCLOSURE_NOT_REQUIRED = "not-required"
+MODE_EXIT_OK = 0
+LINE_RECORDED = "recorded {mode}"
+LINE_RECORDED_DISCLOSURE = "recorded disclosure {answer}"
+LINE_RECORDED_CLAIMS = "recorded claims {place}"
+RECORD_FILENAME = "framework-install-mode.json"
+
+# The git commands of the team race: the branch heads of the run's repository, read through the fixture's clone.
+GIT_EXIT_OK = 0
+GIT_LS_REMOTE = "ls-remote"
+GIT_HEADS_OPTION = "--heads"
+ORIGIN_REMOTE = "origin"
+
 
 @dataclass(frozen=True)
 class Claimer:
@@ -188,6 +247,32 @@ class Claimer:
         """The claim record comment this claimer posts when it creates ``label``, as the wrapper stores it: marked."""
         text = CLAIM_RECORD_FORMAT.format(host=self.host, run=self.run_id, label=label)
         return text + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+
+
+@dataclass(frozen=True)
+class TeamClone:
+    """Issue #191 design C8 step 2: the no-commit clone of the run's repository, its git runner and product-wrapper
+    runner bound to it, and its mode record in its git common directory. The module's helpers take it as their
+    ``repository``, of which they read only ``wrapper``."""
+
+    clone: Path
+    git: Any
+    wrapper: Any
+    record: Path
+
+
+@dataclass(frozen=True)
+class TargetRead:
+    """Issue #191 design C8 steps 3 and 8: what the team race must leave as it was in the run's repository: issue N's
+    state, its label names and assignee logins, each sorted, its comment ids in their order, the repository's labels
+    as sorted pairs of name and description, and its branch heads, the sorted lines of ``git ls-remote --heads``."""
+
+    state: str
+    labels: Tuple[str, ...]
+    assignees: Tuple[str, ...]
+    comments: Tuple[Any, ...]
+    repository_labels: Tuple[Tuple[str, Any], ...]
+    heads: Tuple[str, ...]
 
 
 def _support() -> ModuleType:
@@ -592,3 +677,251 @@ def test_claim_check_counts_the_claim_label(ephemeral_repository: Any) -> None:
     assert retired[0] == CLAIM_CHECK_UNCLAIMED and retired[1].get(KEY_CLAIMED) is False, (
         f"`{CMD_CLAIM_CHECK} {number}` after {label} was deleted answered {retired}"
     )
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The team race on the run's claims place (issue #191 design C8)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _git_output(*, git: Any, arguments: Sequence[str], authenticated: bool = False) -> str:
+    """The standard output, stripped, of git run with ``arguments`` through ``git`` (with D3's credential helper
+    when ``authenticated``), after asserting its exit 0."""
+    invocation = git.run(arguments=list(arguments), authenticated=authenticated)
+    assert invocation.returncode == GIT_EXIT_OK, (
+        f"`git {_command(arguments=arguments)}` did not exit {GIT_EXIT_OK}: {_printed(invocation=invocation)}"
+    )
+    return str(invocation.stdout).strip()
+
+
+def _team_clone(*, repository: Any) -> TeamClone:
+    """C8 step 2: the clone ``<workspace>/team-claims-clone``, the workspace the parent of the fixture's clone,
+    prepared as ``forge_no_commit_session.py`` ``_no_commit_clone`` prepares its own (``prepare_clone`` with the test
+    token, then ``fetch_seed`` of the default branch), its product-wrapper runner bound to it, and its mode record in
+    the git common directory that ``git rev-parse --path-format=absolute --git-common-dir`` names there."""
+    support = _support()
+    clone = repository.clone.parent / TEAM_DIRECTORY
+    git = support.SubprocessGitRunner(clone=clone)
+    token = support.read_test_token(path=support.find_test_credential(checkout=support.CHECKOUT))
+    support.prepare_clone(clone=clone, token=token, name=repository.name, git=git)
+    support.fetch_seed(git=git, default_branch=repository.default_branch)
+    common = Path(_git_output(git=git, arguments=support.GIT_COMMON_DIR_ARGUMENTS))
+    logger.info("Prepared the team clone %s", clone)
+    return TeamClone(
+        clone=clone,
+        git=git,
+        wrapper=support.SubprocessWrapperRunner(directory=clone),
+        record=common / RECORD_FILENAME,
+    )
+
+
+def _mode_script() -> Path:
+    """This checkout's ``src/payload/scripts/install_mode.py``, an absolute path built from ``CHECKOUT``; a script
+    that is not a file fails."""
+    script = _support().CHECKOUT.joinpath(*MODE_SCRIPT_PARTS)
+    assert script.is_file(), f"the mode script {script} is not a file"
+    return script
+
+
+def _record_team_mode(*, team: TeamClone, place: str) -> None:
+    """C8 step 2: ``install_mode.py set --mode no-commit --disclosure not-required --claims <place>`` in the team
+    clone, started as ``sys.executable -X sff_test_marker <script> ...`` through the support module's
+    ``_invoke_together``, the clone its one working directory, each stream read as ``_as_text`` reads it: it exits 0
+    printing ``recorded no-commit``, ``recorded disclosure not-required`` and ``recorded claims <place>``, and the mode
+    record is a file."""
+    support = _support()
+    disclosure = [OPTION_DISCLOSURE, DISCLOSURE_NOT_REQUIRED]
+    arguments = [MODE_SET, OPTION_MODE, MODE_NO_COMMIT, *disclosure, OPTION_CLAIMS, place]
+    argv = [sys.executable, INTERPRETER_OPTION, TEST_MARKER_OPTION, str(_mode_script()), *arguments]
+    completed = support._invoke_together(argv_lists=[argv], directory=None, directories=[team.clone])
+    assert len(completed) == 1, f"`_invoke_together` answered {len(completed)} processes for one mode script run"
+    invocation = support.Invocation(
+        returncode=completed[0].returncode,
+        stdout=support._as_text(data=completed[0].stdout),
+        stderr=support._as_text(data=completed[0].stderr),
+    )
+    command = _command(arguments=arguments)
+    logger.info("The team clone: `%s` exited %s: %s", command, invocation.returncode, invocation.stdout.strip())
+    assert invocation.returncode == MODE_EXIT_OK, (
+        f"`install_mode.py {command}` in the team clone did not exit {MODE_EXIT_OK}: {_printed(invocation=invocation)}"
+    )
+    expected = [
+        LINE_RECORDED.format(mode=MODE_NO_COMMIT),
+        LINE_RECORDED_DISCLOSURE.format(answer=DISCLOSURE_NOT_REQUIRED),
+        LINE_RECORDED_CLAIMS.format(place=place),
+    ]
+    printed = invocation.stdout.splitlines()
+    assert printed == expected, f"`install_mode.py {command}` printed {printed}, not {expected}"
+    assert team.record.is_file(), f"`install_mode.py {command}` left no mode record {team.record}"
+
+
+def _target_read(*, repository: Any, number: int) -> TargetRead:
+    """C8 steps 3 and 8, through the fixture's clone: issue ``number`` (``get-issue``, ``get-issue-comments``), the
+    run's repository's labels (``call issues/list-labels-for-repo``, every page) and its branch heads (``git
+    ls-remote --heads origin``, authenticated)."""
+    issue = _record(repository=repository, arguments=[CMD_GET_ISSUE, str(number)])
+    comments = _comments(repository=repository, number=number)
+    labels = _records(repository=repository, arguments=[CMD_CALL, OPERATION_LIST_LABELS])
+    heads = _git_output(
+        git=repository.git, arguments=[GIT_LS_REMOTE, GIT_HEADS_OPTION, ORIGIN_REMOTE], authenticated=True
+    )
+    described = {str(label[FIELD_NAME]): label.get(FIELD_DESCRIPTION) for label in labels}
+    return TargetRead(
+        state=str(issue.get(FIELD_STATE)),
+        labels=tuple(sorted(str(label[FIELD_NAME]) for label in issue[FIELD_LABELS])),
+        assignees=tuple(sorted(str(user[FIELD_LOGIN]) for user in issue[FIELD_ASSIGNEES])),
+        comments=tuple(comment[FIELD_ID] for comment in comments),
+        repository_labels=tuple(sorted(described.items())),
+        heads=tuple(sorted(heads.splitlines())),
+    )
+
+
+def _assert_on_place(*, verdict: Any, place: str, command: str) -> None:
+    """A team verdict names the claims place ``place`` under ``claims`` (design C3)."""
+    assert isinstance(verdict, dict) and verdict.get(KEY_CLAIMS) == place, (
+        f"`{command}` printed {verdict!r}, its {KEY_CLAIMS} not the claims place {place}"
+    )
+
+
+def _team_check(*, team: TeamClone, number: int, place: str, expected: int) -> None:
+    """``claim-check <number>`` in the team clone exits ``expected``, its verdict ``claimed`` exactly when that is 0,
+    and names the claims place ``place``."""
+    exit_code, verdict = _claim_check(repository=team, number=number)
+    claimed = expected == CLAIM_CHECK_CLAIMED
+    assert exit_code == expected and verdict.get(KEY_CLAIMED) is claimed, (
+        f"`{CMD_CLAIM_CHECK} {number}` in the team clone exited {exit_code} printing {verdict}, not {expected} with "
+        f"{KEY_CLAIMED} {claimed}"
+    )
+    _assert_on_place(verdict=verdict, place=place, command=f"{CMD_CLAIM_CHECK} {number}")
+
+
+def _assert_team_start(*, invocation: Any, arguments: Sequence[str], place: str) -> None:
+    """``invocation``, a team start, exited 0 with a claimed and verified verdict naming the claims place
+    ``place``."""
+    _assert_start_verdict(invocation=invocation, arguments=arguments)
+    _assert_on_place(verdict=invocation.json(), place=place, command=_command(arguments=arguments))
+
+
+def _team_claim(*, team: TeamClone, number: int, claimer: Claimer, place: str) -> None:
+    """``claimer``'s start of issue ``number`` in the team clone exits 0 with a claimed and verified verdict naming
+    the claims place ``place``."""
+    arguments = _start_arguments(number=number, claimer=claimer)
+    _assert_team_start(invocation=_run(repository=team, arguments=arguments), arguments=arguments, place=place)
+
+
+def _team_release(*, team: TeamClone, number: int, claimer: Claimer, place: str) -> None:
+    """``claimer``'s plain release of issue ``number`` in the team clone exits 0 printing a verdict whose ``claimed``
+    is false and which names the claims place ``place``."""
+    arguments = _release_arguments(number=number, claimer=claimer)
+    verdict = _record(repository=team, arguments=arguments)
+    assert verdict.get(KEY_CLAIMED) is False, (
+        f"`{_command(arguments=arguments)}` printed {verdict}, its {KEY_CLAIMED} not False"
+    )
+    _assert_on_place(verdict=verdict, place=place, command=_command(arguments=arguments))
+
+
+def _team_race(*, team: TeamClone, number: int, place: str) -> Tuple[Claimer, Claimer]:
+    """C8 step 5: the two team claimers start issue ``number`` together in the team clone (``run_together``): exactly
+    one exits 0 with a claimed and verified verdict naming the claims place, and the other exits 1 with a claim
+    refusal naming the winner's host or the claim label (``_is_claim_refusal``). Answers the winner and the other."""
+    claimers = [Claimer.numbered(index=index) for index in TEAM_CLAIMER_INDEXES]
+    label = _label_name(number=number)
+    argument_lists = [_start_arguments(number=number, claimer=claimer) for claimer in claimers]
+    invocations = list(team.wrapper.run_together(argument_lists=argument_lists))
+    assert len(invocations) == len(claimers), (
+        f"`run_together` answered {len(invocations)} invocations for {len(claimers)} team claimers of issue #{number}"
+    )
+    results = list(zip(claimers, invocations))
+    everyone = "\n".join(f"{claimer.shown}: {_printed(invocation=invocation)}" for claimer, invocation in results)
+    winners = [(claimer, invocation) for claimer, invocation in results if invocation.returncode == WRAPPER_EXIT_OK]
+    assert len(winners) == 1, f"{len(winners)} team claimers of issue #{number} exited 0, not one:\n{everyone}"
+    winner, won = winners[0]
+    logger.info("Issue #%s went to %s on the claims place %s", number, winner.shown, place)
+    _assert_team_start(invocation=won, arguments=_start_arguments(number=number, claimer=winner), place=place)
+    others = [(claimer, invocation) for claimer, invocation in results if claimer != winner]
+    refused_otherwise = [
+        f"{claimer.shown}: {_printed(invocation=invocation)}"
+        for claimer, invocation in others
+        if not _is_claim_refusal(invocation=invocation, holder=winner, label=label)
+    ]
+    assert not refused_otherwise, (
+        f"issue #{number} went to {winner.shown} on the claims place {place}, and these team claimers did not exit "
+        f"{WRAPPER_API_FAILURE} with a claim refusal naming {winner.host} or {label}:\n" + "\n".join(refused_otherwise)
+    )
+    return winner, others[0][0]
+
+
+def _claim_entry(*, number: int, claimer: Claimer) -> Dict[str, Any]:
+    """The list verb's entry of issue ``number`` held by ``claimer`` (design C3): ``{number, host, run}``."""
+    return {FIELD_NUMBER: number, KEY_HOST: claimer.host, KEY_RUN: claimer.run_id}
+
+
+def _entries_of(*, team: TeamClone, number: int) -> List[Mapping[str, Any]]:
+    """The entries for issue ``number`` of ``list-claims`` in the team clone, in their order."""
+    entries = _records(repository=team, arguments=[CMD_LIST_CLAIMS])
+    return [entry for entry in entries if entry.get(FIELD_NUMBER) == number]
+
+
+def _entries_once_listed(*, team: TeamClone, number: int, listed: bool) -> List[Mapping[str, Any]]:
+    """C8 steps 6 and 7, the bounded re-read of ``_comments_once_recorded``: the entries for issue ``number`` of
+    ``list-claims`` in the team clone once there is one (``listed``) or none (not ``listed``), read again
+    ``COMMENT_PAUSE_SECONDS`` later (``time.sleep``) until ``COMMENT_DEADLINE_SECONDS`` after the first read began
+    (``time.monotonic``), when the test fails showing the last entries."""
+    wanted = "an entry" if listed else "no entry"
+    deadline = time.monotonic() + COMMENT_DEADLINE_SECONDS
+    while True:
+        entries = _entries_of(team=team, number=number)
+        if bool(entries) is listed:
+            return entries
+        assert time.monotonic() < deadline, (
+            f"`{CMD_LIST_CLAIMS}` in the team clone lists not {wanted} for issue #{number} "
+            f"{COMMENT_DEADLINE_SECONDS:g} seconds after the first read; its entries for it are {entries}"
+        )
+        logger.info("`%s` does not list %s for issue #%s yet; reading it again", CMD_LIST_CLAIMS, wanted, number)
+        time.sleep(COMMENT_PAUSE_SECONDS)
+
+
+def test_team_claimers_race_on_the_claims_place(ephemeral_repository: Any) -> None:
+    """Issue #191 AC-7.1 (design C8 steps 1 to 8): on the run's claims place, a second ``sff-test-*`` repository the
+    support module creates and deletes, recorded in a no-commit clone of the run's repository, two claimers with
+    different ``--host`` values start one open issue together: exactly one exits 0 and the other exits 1 naming the
+    holder or the claim label; the list verb shows the holder; after the holder's release the other's start exits 0.
+    Issue N's state, labels, assignees and comments, the run's repository's labels and its branch heads are the same
+    after the race as before it."""
+    repository = ephemeral_repository
+    support = _support()
+    number = _fresh_issue(repository=repository, title=TEAM_TITLE.format(run_id=repository.run_id))
+    with support.claims_repository(repository=repository) as created:
+        place = created.owner + PLACE_SEPARATOR + created.name
+        team = _team_clone(repository=repository)
+        _record_team_mode(team=team, place=place)
+        before = _target_read(repository=repository, number=number)
+        assert (before.state, before.labels, before.assignees, before.comments) == (STATE_OPEN, (), (), ()), (
+            f"issue #{number}, read through the fixture's clone, is not open, unlabelled, unassigned and without "
+            f"comments: {before}"
+        )
+
+        _team_check(team=team, number=number, place=place, expected=CLAIM_CHECK_UNCLAIMED)
+        winner, other = _team_race(team=team, number=number, place=place)
+        _team_check(team=team, number=number, place=place, expected=CLAIM_CHECK_CLAIMED)
+        entries = _entries_once_listed(team=team, number=number, listed=True)
+        expected = _claim_entry(number=number, claimer=winner)
+        assert entries == [expected], (
+            f"`{CMD_LIST_CLAIMS}` lists {entries} for issue #{number}, won by {winner.shown}, not exactly [{expected}]"
+        )
+        held = _claim_state(repository=repository, number=number)
+        assert held == (None, [], []), (
+            f"issue #{number}, held by {winner.shown} on the claims place {place}, has in the run's repository the "
+            f"claim label, labels and assignees {held}, not none"
+        )
+
+        _team_release(team=team, number=number, claimer=winner, place=place)
+        _team_claim(team=team, number=number, claimer=other, place=place)
+        _team_release(team=team, number=number, claimer=other, place=place)
+        entries = _entries_once_listed(team=team, number=number, listed=False)
+        assert entries == [], f"`{CMD_LIST_CLAIMS}` lists {entries} for issue #{number} after both releases"
+
+        after = _target_read(repository=repository, number=number)
+        assert after == before, (
+            f"the run's repository read {before} before the team race on the claims place {place} and {after} after it"
+        )

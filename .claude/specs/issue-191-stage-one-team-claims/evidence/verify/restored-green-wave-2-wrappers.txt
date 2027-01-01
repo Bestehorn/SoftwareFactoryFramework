@@ -1,0 +1,178 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --cov=src --cov-report=term-missing --cov-fail-under=80 src/payload/test/test_github_wrapper_compat.py src/payload/test/test_github_wrapper_marker.py src/payload/test/test_github_wrapper_no_commit.py src/payload/test/test_github_wrapper_team_claims.py src/payload/test/test_wrapper_delivery.py test/test_github_wrapper_contract.py test/test_github_wrapper_fork_parity.py test/test_github_wrapper_coverage.py src/payload/test/test_github_api_label.py src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_gitlab_wrapper_marker.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_team_claims.py test/test_gitlab_wrapper_contract.py test/test_gitlab_api_properties.py src/payload/test/test_gitlab_api_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1511 items]
+
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+.......................................................................  [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.2-final-0 _______________
+
+Name                                                                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------------------------------------------------------
+src\payload\scripts\framework_settings.py                                    1027    461    55%   574, 580-583, 588, 633-636, 641, 689-690, 696-698, 706-708, 718-720, 725-729, 746, 751-753, 763, 785-786, 804, 808, 825-835, 840-844, 863, 865, 882, 897, 907-914, 929-931, 940-949, 980-987, 1036-1037, 1041, 1081, 1096-1098, 1103, 1109-1120, 1125-1142, 1151-1152, 1158-1172, 1176-1181, 1186-1190, 1197-1207, 1216, 1238, 1266, 1288-1291, 1298-1301, 1306-1309, 1314-1318, 1325-1331, 1337-1352, 1356, 1361, 1367-1378, 1383-1388, 1395, 1399-1404, 1408-1410, 1414-1420, 1424, 1438, 1444-1445, 1453, 1459-1472, 1482-1499, 1507-1511, 1517-1524, 1533-1550, 1554-1558, 1562, 1566-1577, 1581-1590, 1593-1595, 1600-1606, 1614-1626, 1630-1641, 1647-1658, 1682, 1686, 1689, 1692-1694, 1697, 1700, 1705, 1717-1721, 1734-1736, 1769, 1777, 1779, 1781, 1784-1785, 1800-1803, 1816, 1823-1831, 1838-1846, 1856-1859, 1866, 1870, 1874-1879, 1883-1886, 1890-1900, 1904-1906, 1910-1915, 1919-1921, 1927-1935, 1939-1994, 2002-2010, 2014-2015
+src\payload\scripts\framework_update_check.py                                 526    333    37%   108, 283, 293, 300-303, 309-315, 319-322, 327-328, 332, 338-342, 348-355, 360-361, 367-372, 378-381, 390-391, 396-402, 406, 412-413, 417, 422, 429, 436-441, 446, 451-457, 461, 465-471, 476-488, 492-494, 500-510, 515, 526-535, 542-549, 556, 562-565, 570-575, 595-612, 617-620, 625-628, 633-642, 661-665, 671, 682-686, 692-695, 701-716, 722-736, 746-752, 761-776, 782-796, 802-805, 813-827, 831-834, 838-841, 847-854, 859-868, 874-901, 911-920, 925-933, 939-957, 964-967, 974-985, 994-1004, 1008-1009
+src\payload\scripts\github_api\__init__.py                                      0      0   100%
+src\payload\scripts\github_api\claim_label.py                                  50      2    96%   101, 103
+src\payload\scripts\github_api\commands\__init__.py                             0      0   100%
+src\payload\scripts\github_api\commands\_ci_contract.py                       337     95    72%   88-89, 145-151, 156, 361-367, 373, 379, 387-388, 395-402, 408-412, 492, 570, 575, 582-588, 593, 603-608, 630-632, 649-653, 673-678, 684-686, 691-693, 697-706, 714-727, 732-737, 743-745, 752-756
+src\payload\scripts\github_api\commands\_common.py                             49      2    96%   115-116
+src\payload\scripts\github_api\commands\_issue_list.py                         37      1    97%   67
+src\payload\scripts\github_api\commands\_issue_search.py                      288    152    47%   201, 206-208, 213-216, 221-224, 239-257, 262-265, 272-275, 281-289, 297-302, 307-312, 318-322, 328, 334, 340-343, 359-361, 369, 376-380, 392-411, 416-417, 429, 435-442, 447, 453-462, 486, 493-497, 502-505, 518-520, 525, 537-540, 544-546, 554-569, 573-578, 583-586, 591, 596-601, 612-622
+src\payload\scripts\github_api\commands\_search_contract.py                   289    109    62%   207, 218-224, 230-236, 241-243, 251-257, 264-286, 302-310, 317, 323, 344-348, 409, 413-419, 424-428, 432-434, 439-445, 453, 463-465, 484-496, 505, 511-513, 520-521, 542, 558, 574, 588, 639, 643-647, 662-665, 670-678, 687-697
+src\payload\scripts\github_api\commands\call.py                               259     46    82%   280, 282, 294, 303-304, 314-315, 323-332, 340-345, 371-376, 385, 398, 410, 431-432, 447-454, 490, 492, 495, 523, 541-543
+src\payload\scripts\github_api\commands\ci.py                                 323      5    98%   200, 352-353, 420-421
+src\payload\scripts\github_api\commands\ci_group.py                           205     83    60%   171, 178, 180, 182, 188, 194-197, 202, 217-221, 236, 241, 247-250, 256-266, 274-275, 281-286, 292, 300-312, 338, 340, 342, 345, 351-357, 369-372, 376, 382-389, 399-405, 409, 418, 423, 425, 434-436, 450
+src\payload\scripts\github_api\commands\claim.py                              474      2    99%   366, 466
+src\payload\scripts\github_api\commands\issues.py                             228      1    99%   154
+src\payload\scripts\github_api\commands\label.py                               59      1    98%   87
+src\payload\scripts\github_api\commands\list_prs.py                            36      0   100%
+src\payload\scripts\github_api\commands\pulls.py                              134      0   100%
+src\payload\scripts\github_api\comment_marker.py                               17      1    94%   45
+src\payload\scripts\github_api\errors.py                                        9      0   100%
+src\payload\scripts\github_api\families\__init__.py                             0      0   100%
+src\payload\scripts\github_api\families\actions.py                              7      0   100%
+src\payload\scripts\github_api\families\activity.py                             7      0   100%
+src\payload\scripts\github_api\families\agent_automations.py                    7      0   100%
+src\payload\scripts\github_api\families\agent_merge.py                          7      0   100%
+src\payload\scripts\github_api\families\agent_tasks.py                          7      0   100%
+src\payload\scripts\github_api\families\agents.py                               7      0   100%
+src\payload\scripts\github_api\families\api_insights.py                         7      0   100%
+src\payload\scripts\github_api\families\apps.py                                 7      0   100%
+src\payload\scripts\github_api\families\billing.py                              7      0   100%
+src\payload\scripts\github_api\families\campaigns.py                            7      0   100%
+src\payload\scripts\github_api\families\checks.py                               7      0   100%
+src\payload\scripts\github_api\families\classroom.py                            7      0   100%
+src\payload\scripts\github_api\families\code_quality.py                         7      0   100%
+src\payload\scripts\github_api\families\code_scanning.py                        7      0   100%
+src\payload\scripts\github_api\families\code_security.py                        9      0   100%
+src\payload\scripts\github_api\families\codes_of_conduct.py                     7      0   100%
+src\payload\scripts\github_api\families\codespaces.py                           7      0   100%
+src\payload\scripts\github_api\families\copilot.py                              7      0   100%
+src\payload\scripts\github_api\families\copilot_spaces.py                       7      0   100%
+src\payload\scripts\github_api\families\credentials.py                          7      0   100%
+src\payload\scripts\github_api\families\dependabot.py                           7      0   100%
+src\payload\scripts\github_api\families\dependency_graph.py                     7      0   100%
+src\payload\scripts\github_api\families\emojis.py                               7      0   100%
+src\payload\scripts\github_api\families\gists.py                                7      0   100%
+src\payload\scripts\github_api\families\git.py                                  7      0   100%
+src\payload\scripts\github_api\families\gitignore.py                            7      0   100%
+src\payload\scripts\github_api\families\hosted_compute.py                       7      0   100%
+src\payload\scripts\github_api\families\interactions.py                         7      0   100%
+src\payload\scripts\github_api\families\issues.py                               7      0   100%
+src\payload\scripts\github_api\families\licenses.py                             7      0   100%
+src\payload\scripts\github_api\families\markdown.py                             7      0   100%
+src\payload\scripts\github_api\families\meta.py                                 7      0   100%
+src\payload\scripts\github_api\families\migrations.py                           7      0   100%
+src\payload\scripts\github_api\families\oidc.py                                 7      0   100%
+src\payload\scripts\github_api\families\orgs.py                                 7      0   100%
+src\payload\scripts\github_api\families\packages.py                             7      0   100%
+src\payload\scripts\github_api\families\private_registries.py                   8      0   100%
+src\payload\scripts\github_api\families\projects.py                             7      0   100%
+src\payload\scripts\github_api\families\pull_request_stacks.py                  7      0   100%
+src\payload\scripts\github_api\families\pulls.py                                7      0   100%
+src\payload\scripts\github_api\families\rate_limit.py                           7      0   100%
+src\payload\scripts\github_api\families\reactions.py                            7      0   100%
+src\payload\scripts\github_api\families\repos.py                                7      0   100%
+src\payload\scripts\github_api\families\search.py                               8      0   100%
+src\payload\scripts\github_api\families\secret_scanning.py                      7      0   100%
+src\payload\scripts\github_api\families\security_advisories.py                  7      0   100%
+src\payload\scripts\github_api\families\teams.py                                7      0   100%
+src\payload\scripts\github_api\families\users.py                                7      0   100%
+src\payload\scripts\github_api\graphql_only.py                                 20      0   100%
+src\payload\scripts\github_api\registry.py                                    130      7    95%   146, 163, 184, 200, 234, 258, 332
+src\payload\scripts\github_api\text_file.py                                    30      3    90%   52, 72-73
+src\payload\scripts\github_api\transport.py                                   354     66    81%   155-156, 183, 199-200, 212, 214, 217-220, 231-232, 265, 290, 296, 315-316, 326, 340-341, 344, 348, 366, 377, 395-410, 418-431, 440, 442, 461, 463-464, 472, 477-480, 490, 498, 503, 507, 564, 569, 603-604, 612-615, 660, 726, 736, 738, 743
+src\payload\scripts\github_wrapper.py                                         358      4    99%   229, 681, 916-917
+src\payload\scripts\gitlab_api\__init__.py                                      0      0   100%
+src\payload\scripts\gitlab_api\claim_label.py                                  50      2    96%   101, 103
+src\payload\scripts\gitlab_api\commands\__init__.py                             0      0   100%
+src\payload\scripts\gitlab_api\commands\_ci_contract.py                       337     97    71%   88-89, 145-151, 156, 361-367, 373, 379, 387-388, 395-402, 408-412, 492, 570, 575, 582-588, 593, 603-608, 630-633, 641, 649-653, 673-678, 684-686, 691-693, 697-706, 714-727, 732-737, 743-745, 752-756
+src\payload\scripts\gitlab_api\commands\_common.py                             50      3    94%   107, 124-125
+src\payload\scripts\gitlab_api\commands\_issue_search.py                      171     97    43%   146-148, 153-156, 161-164, 169, 176-187, 195, 219-225, 235-241, 247-248, 260-289, 299-300, 305-311, 315-318, 322-327, 337-341, 346-349, 353-359, 363, 367, 378-387
+src\payload\scripts\gitlab_api\commands\_search_contract.py                   289    109    62%   207, 218-224, 230-236, 241-243, 251-257, 264-286, 302-310, 317, 323, 344-348, 409, 413-419, 424-428, 432-434, 439-445, 453, 463-465, 484-496, 505, 511-513, 520-521, 542, 558, 574, 588, 639, 643-647, 662-665, 670-678, 687-697
+src\payload\scripts\gitlab_api\commands\branch.py                              18      0   100%
+src\payload\scripts\gitlab_api\commands\call.py                               336     48    86%   392, 394, 407, 417-418, 437-446, 461, 475, 477-478, 546-549, 612, 631, 675-682, 702, 716-720, 737, 756-763, 775, 789, 829, 833
+src\payload\scripts\gitlab_api\commands\ci.py                                 129     52    60%   171-179, 185-199, 207-213, 224, 234, 240, 292, 297-304, 312-318, 322, 334, 339, 341, 350-352, 354-355, 366
+src\payload\scripts\gitlab_api\commands\issue.py                              474      2    99%   220, 682
+src\payload\scripts\gitlab_api\commands\label.py                               50      0   100%
+src\payload\scripts\gitlab_api\commands\mr.py                                  56      0   100%
+src\payload\scripts\gitlab_api\commands\pipeline.py                           128      7    95%   108, 115, 123, 147, 260-261, 263
+src\payload\scripts\gitlab_api\comment_marker.py                               17      1    94%   45
+src\payload\scripts\gitlab_api\container_registry.py                           39      5    87%   67, 86-88, 106
+src\payload\scripts\gitlab_api\errors.py                                       12      0   100%
+src\payload\scripts\gitlab_api\families\__init__.py                             0      0   100%
+src\payload\scripts\gitlab_api\families\agent_foundations.py                    8      0   100%
+src\payload\scripts\gitlab_api\families\ai_clients.py                           6      0   100%
+src\payload\scripts\gitlab_api\families\ai_coding.py                            7      0   100%
+src\payload\scripts\gitlab_api\families\analytics.py                            6      0   100%
+src\payload\scripts\gitlab_api\families\create.py                              20      0   100%
+src\payload\scripts\gitlab_api\families\data_access.py                          6      0   100%
+src\payload\scripts\gitlab_api\families\deploy.py                               7      0   100%
+src\payload\scripts\gitlab_api\families\developer_experience.py                 6      0   100%
+src\payload\scripts\gitlab_api\families\facilitated_functionality.py            6      0   100%
+src\payload\scripts\gitlab_api\families\fulfillment.py                          6      0   100%
+src\payload\scripts\gitlab_api\families\gitlab_dedicated.py                    11      0   100%
+src\payload\scripts\gitlab_api\families\gitlab_delivery.py                      6      0   100%
+src\payload\scripts\gitlab_api\families\growth.py                               6      0   100%
+src\payload\scripts\gitlab_api\families\no_stage_assigned.py                    6      0   100%
+src\payload\scripts\gitlab_api\families\openapi_only.py                         7      0   100%
+src\payload\scripts\gitlab_api\families\orbit.py                                6      0   100%
+src\payload\scripts\gitlab_api\families\package.py                             13      0   100%
+src\payload\scripts\gitlab_api\families\plan.py                                 9      0   100%
+src\payload\scripts\gitlab_api\families\runtime.py                              6      0   100%
+src\payload\scripts\gitlab_api\families\security_factory.py                     6      0   100%
+src\payload\scripts\gitlab_api\families\security_governance.py                  6      0   100%
+src\payload\scripts\gitlab_api\families\security_platform.py                    6      0   100%
+src\payload\scripts\gitlab_api\families\security_risk_management.py             6      0   100%
+src\payload\scripts\gitlab_api\families\software_supply_chain_security.py       6      0   100%
+src\payload\scripts\gitlab_api\families\tenant_scale.py                        11      0   100%
+src\payload\scripts\gitlab_api\families\verify.py                               8      0   100%
+src\payload\scripts\gitlab_api\graphql_only.py                                 33      0   100%
+src\payload\scripts\gitlab_api\registry.py                                    402     35    91%   334-335, 391, 401, 454, 464, 467, 477, 490-494, 506, 509, 561, 621, 635, 638, 677, 681, 758-759, 761-766, 799, 804, 825, 830, 880, 883, 942, 964, 967, 977
+src\payload\scripts\gitlab_api\text_file.py                                    30      0   100%
+src\payload\scripts\gitlab_api\transport.py                                   451    107    76%   256, 269, 276-279, 291-292, 297, 308-310, 314, 345-351, 387-388, 401, 406-412, 419-421, 427-433, 443-444, 446, 463-465, 472-475, 486, 504-507, 537-538, 560, 576, 611-612, 621, 631-636, 786, 801, 825, 828-829, 845, 852, 865-876, 910, 926, 930, 943-948, 953-962, 968-987, 991-1001
+src\payload\scripts\gitlab_wrapper.py                                         291      7    98%   255, 377-378, 412, 864, 897-898
+src\payload\scripts\install_mode.py                                          1276    796    38%   165, 551, 556, 561, 589, 594-597, 602-621, 625-626, 642-643, 656-657, 684, 690-696, 723-729, 741-753, 796-799, 804-820, 825-829, 834-839, 845-858, 865-874, 879-882, 889-894, 909-915, 922-927, 936-941, 949-959, 965-968, 975-980, 999, 1003-1007, 1011-1012, 1020-1040, 1046-1050, 1056-1058, 1063, 1072-1075, 1081-1093, 1104-1118, 1123, 1137-1138, 1143-1149, 1155-1161, 1166-1172, 1177-1180, 1188-1195, 1202-1210, 1216-1229, 1237-1241, 1258-1271, 1280-1284, 1292-1300, 1307-1316, 1321-1322, 1334-1341, 1354, 1358-1359, 1364-1367, 1373-1383, 1387-1392, 1396-1398, 1403-1406, 1411-1415, 1421-1425, 1432-1439, 1443-1446, 1453-1464, 1472-1478, 1483-1489, 1497, 1502-1504, 1509-1511, 1520-1523, 1533-1539, 1544-1549, 1555-1556, 1563-1570, 1578-1581, 1586-1587, 1594-1600, 1607-1614, 1628-1645, 1658-1663, 1668-1682, 1685-1688, 1705-1709, 1715-1721, 1749-1758, 1763-1765, 1771-1779, 1805-1836, 1853, 1867, 1884, 1889-1899, 1904-1907, 1912-1914, 1921-1937, 1943-1952, 1958-1973, 1980-2009, 2018, 2024-2031, 2036-2040, 2049-2063, 2068-2077, 2083-2092, 2099-2105, 2109, 2115-2125, 2131-2138, 2144-2153, 2160-2176, 2185-2193, 2199-2207, 2211-2213, 2217-2219, 2223-2225, 2230-2234, 2240-2252, 2259-2275, 2279-2281, 2285-2345, 2350-2391, 2403-2409, 2413-2414
+src\payload\scripts\suite_semaphore.py                                        320    249    22%   115-119, 123-124, 129-134, 143-158, 163-177, 190, 205-211, 214, 217, 221-229, 232-246, 250-268, 272-274, 286-296, 299-300, 303, 306-315, 318-325, 330-350, 355-360, 369-400, 407-415, 426, 436-439, 443-452, 456-466, 472-532, 536-554, 558
+src\payload\test\github_wrapper_fixtures.py                                  1037     44    96%   93-100, 154-156, 163-164, 224-225, 229, 441-442, 448, 458-459, 463, 4205, 4208, 4244-4245, 4272, 4277-4284, 4305-4313
+src\payload\test\gitlab_wrapper_fixtures.py                                   144      5    97%   134, 145, 211, 228, 237
+src\payload\test\test_github_api_label.py                                     215      7    97%   70-75, 307
+src\payload\test\test_github_wrapper_compat.py                                418      2    99%   56, 408
+src\payload\test\test_github_wrapper_marker.py                                156     13    92%   44-49, 169-171, 229-230, 269-270
+src\payload\test\test_github_wrapper_no_commit.py                             609     17    97%   67-72, 259, 364-365, 420, 425-426, 744, 780, 786, 790, 1499
+src\payload\test\test_github_wrapper_team_claims.py                           428     10    98%   51-56, 232-233, 293-294
+src\payload\test\test_gitlab_api_label.py                                     251      8    97%   69-74, 193, 533
+src\payload\test\test_gitlab_wrapper_compat.py                               1083      4    99%   236, 310, 369, 2066
+src\payload\test\test_gitlab_wrapper_marker.py                                197      8    96%   50-55, 250-251
+src\payload\test\test_gitlab_wrapper_no_commit.py                             522      9    98%   71-76, 83, 655-656
+src\payload\test\test_gitlab_wrapper_team_claims.py                           495      8    98%   62-67, 542-543
+src\payload\test\test_wrapper_delivery.py                                     320      2    99%   337-338
+---------------------------------------------------------------------------------------------------------
+TOTAL                                                                       16610   3128    81%
+Required test coverage of 80% reached. Total coverage: 81.17%
+====================== 1511 passed in 424.89s (0:07:04) =======================
+exit=0

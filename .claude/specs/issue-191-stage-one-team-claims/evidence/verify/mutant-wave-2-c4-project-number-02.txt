@@ -1,0 +1,26 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_team_claims.py src/payload/test/test_gitlab_wrapper_no_commit.py test/test_gitlab_api_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [209 items]
+
+........................................................................ [ 34%]
+....F................................................................... [ 68%]
+.................................................................        [100%]
+================================== FAILURES ===================================
+_______________ test_a_boolean_project_id_is_not_the_project_1 ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1153: in test_a_boolean_project_id_is_not_the_project_1
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ['issue claims: the claims place 1 (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-534/popen-gw1/test_a_boolean_project_id_is_n0/clone/.git/framework-install-mode.json) is the target project; nothing was sent']
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=('issue claims: the claims place 1 (D:/Users/bestem/AppDa...gw1/test_a_boolean_project_id_is_n0/clone/.git/framework-install-mode.json) is the target project; nothing was sent',)).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:890 issue claims: the claims place 1 (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-534/popen-gw1/test_a_boolean_project_id_is_n0/clone/.git/framework-install-mode.json) is the target project; nothing was sent
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_boolean_project_id_is_not_the_project_1
+======================= 1 failed, 208 passed in 41.86s ========================
+exit=1

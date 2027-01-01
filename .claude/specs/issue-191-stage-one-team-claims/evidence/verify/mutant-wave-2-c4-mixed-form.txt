@@ -1,0 +1,303 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_team_claims.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [119 items]
+
+.......................................................................F [ 60%]
+.FFFFFFFFFFFFFFFFFFFFF.F.F.F.F.................                          [100%]
+================================== FAILURES ===================================
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-numeric-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-text-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...0550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-text-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-text-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...0550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-numeric-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-numeric-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...0550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; logged ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-text-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; logged ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-numeric-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; logged ['GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 GET https://gitlab.example.com/api/v4/projects/7700550011/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-numeric-target] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1095: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=answers), outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "iid": 7,\n  "state": "opened",\n  "claims": "group/claims",\n  "claimed": true\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7', 'GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false', 'POST https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels', 'GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false']; logged []
+E   assert [('GET', 'htt..., 'false'),))] == [('GET', 'htt..., 'false'),))]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/8086421/issues/7[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-path-target] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1095: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=answers), outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "iid": 7,\n  "state": "opened",\n  "claims": "7700550011",\n  "claimed": true\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7', 'GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false', 'POST https://gitlab.example.com/api/v4/projects/7700550011/labels', 'GET https://gitlab.example.com/api/v4/projects/7700550011/labels/sff-claim-7?include_ancestor_groups=false']; logged []
+E   assert [('GET', 'htt..., 'false'),))] == [('GET', 'htt..., 'false'),))]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mtarget/issues/7[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-numeric-target]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-path-target]
+======================= 26 failed, 93 passed in 23.27s ========================
+exit=1

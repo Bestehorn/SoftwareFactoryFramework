@@ -42,6 +42,10 @@ replace the parts of the steps they name; every other part reads as written:
 - Step 6 keeps what work-issue's close-out keeps — the worktree, the local branch, the remote branch
   where one exists and the local lock — pushes nothing and releases no claim; its row is ✅
   `kept for open PR #<n>`, or ✅ `kept: disclosure stop, no pull request` after a disclosure stop.
+  Where `python scripts/install_mode.py get --claims` prints a claims place, the kept lock keeps its
+  team claim on that claims place, released with `release-issue <N> --run-id <run id>` /
+  `issue release <iid> --run-id <run id>` right before the lock is removed, the operator's removal
+  after the pull request is merged or closed included.
 - Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
 
 **Read `.claude/docs/run-identity.md` BEFORE this run's first state write.** It is the

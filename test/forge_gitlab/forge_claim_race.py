@@ -32,11 +32,32 @@ plan#retrieve-a-project-label --path label_id=sff-claim-<N> --query include_ance
 - ``test_claim_check_counts_the_claim_label`` (AC-4.1): ``issue claim-check`` of a fresh issue exits 3; a claim label
   made with ``call plan#create-a-project-label`` makes it exit 0 with ``claimed`` true; once ``issue release <N>
   --claim-host`` of the label's host retires it, it exits 3 again.
+- ``test_team_claimers_race_on_the_claims_place`` (issue #191 AC-7.1, design C8): a team of two claimers races on the
+  claims place of a no-commit clone. 1. A fresh issue N through the fixture's committed clone. 2. The support
+  module's ``claims_project`` entered, the run's claims place ``bestehorn-sff-test/sff-test-<run id>-claims``; the
+  team clone, a clone of the run's project in a directory of its own under the session's workspace, prepared as
+  ``forge_no_commit_session.py`` ``_no_commit_clone`` prepares its clone, with its own product-wrapper runner; the
+  product ``install_mode.py set --mode no-commit --disclosure not-required --claims <place>`` run there through
+  ``_REUSED._invoke_together``, printing its three ``recorded`` lines. 3. Through the committed clone, issue N's
+  state, labels, assignees and notes that are no system notes (as ``_claim_state`` reads them), the project's labels
+  (``label list``, each its ``id``, ``name`` and ``description``) and its branch heads (an authenticated ``git
+  ls-remote --heads origin``); the issue open, unlabelled, unassigned and without notes. 4. ``issue claim-check <N>``
+  in the team clone exits 3, printing ``{iid, state, claims, claimed}`` with ``claimed`` false. 5. Claimers 1 and 2
+  start N together in the team clone (``run_together``): exactly one exits 0, printing ``claimed`` true, and the other
+  is refused by the claim as the race above judges a loser (``_refusal_problem``). 6. The claim check exits 0 with
+  ``claimed`` true, and ``issue claims``, the list verb, re-read until it lists an entry for N (bounded as
+  ``_await_claim_records``), lists exactly ``{iid, host, run}`` of the winner for N; step 3's reads are unchanged. 7.
+  The winner's plain release exits 0 with ``claimed`` false, the other claimer's start then exits 0, its release exits
+  0, and the list verb, re-read within the same bound until it lists no entry for N, lists none. 8. Step 3's reads
+  again, equal to the first. The team clone's invocations, too, take the run's project from the clone's
+  ``config/gitlab.json``; the claims place is named only in its mode record, and only the support module creates,
+  reads by ``id`` or deletes it.
 
-Every issue, note and label is created inside the run's project, which the session's teardown deletes; nothing here
-pushes, so no pipeline starts (``forge_subcommands.py`` ``test_no_pipeline_has_run``). The token's scope ``api``
-covers every invocation. The bounded re-read is ``time.monotonic`` deadline and a pause between reads, as the support
-module's ``wait_until_checked`` polls.
+Every issue and note is created inside the run's project, and every label inside it but the team race's claim labels,
+which live on the claims place that ``claims_project`` deletes; the session's teardown deletes the run's project and
+removes the team clone with the workspace. Nothing here pushes, so no pipeline starts (``forge_subcommands.py``
+``test_no_pipeline_has_run``). The token's scope ``api`` covers every invocation. The bounded re-read is
+``time.monotonic`` deadline and a pause between reads, as the support module's ``wait_until_checked`` polls.
 
 Run: ``python scripts/run_tests.py --workers 1 test/forge_gitlab`` (with the test credential file,
 ``docs/forge-suite.md``).
@@ -46,10 +67,13 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any, List, Mapping, Optional, Sequence, Tuple
+from pathlib import Path
+from types import ModuleType
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import pytest
 
@@ -163,6 +187,41 @@ ID_MENTION_AFTER = r"(?![\w-]|\.[\w-])"
 CLAIM_RECORD_PAUSE_SECONDS = 2.0
 CLAIM_RECORD_DEADLINE_SECONDS = 60.0
 
+# Issue #191 design C8, the team race: the ``sys.modules`` key of the by-path load of ``ephemeral.py`` that
+# ``conftest.py`` registers, the team clone's directory under the session's workspace beside the fixture's clone, the
+# claimers racing, and the purpose of the race's issue.
+SUPPORT_MODULE = "forge_gitlab_ephemeral"
+TEAM_DIRECTORY = "team-clone"
+TEAM_CLAIMERS = 2
+TEAM_PURPOSE = "team"
+# The mode script (issue #172 design C2, issue #191 design C1), relative to the support module's ``CHECKOUT``, started
+# as ``forge_no_commit_session.py`` ``_set_mode`` starts it, its ``set`` and the lines it prints, in their order.
+MODE_SCRIPT_PATH = Path("src") / "payload" / "scripts" / "install_mode.py"
+INTERPRETER_OPTION = "-X"
+TEST_MARKER = "sff_test_marker"
+MODE_SET = "set"
+OPTION_MODE = "--mode"
+OPTION_DISCLOSURE = "--disclosure"
+OPTION_CLAIMS = "--claims"
+MODE_NO_COMMIT = "no-commit"
+DISCLOSURE_NOT_REQUIRED = "not-required"
+MODE_EXIT_OK = 0
+LINE_RECORDED = "recorded {mode}"
+LINE_RECORDED_DISCLOSURE = "recorded disclosure {answer}"
+LINE_RECORDED_CLAIMS = "recorded claims {place}"
+# The list verb, ``issue claims``, and the keys a team verb and the list verb print (issue #191 design C4): ``claims``
+# the claims place, ``host`` and ``run`` a claim label's holder.
+ACTION_CLAIMS = "claims"
+FIELD_CLAIMS = "claims"
+FIELD_HOST = "host"
+FIELD_RUN = "run"
+# C8 step 3: the branch heads of the run's project, read with an authenticated ``git ls-remote --heads origin`` in the
+# fixture's clone.
+GIT_EXIT_OK = 0
+GIT_LS_REMOTE = "ls-remote"
+GIT_HEADS_OPTION = "--heads"
+ORIGIN_REMOTE = "origin"
+
 
 @dataclass(frozen=True)
 class Claimer:
@@ -203,6 +262,33 @@ class ClaimState:
     labels: Tuple[str, ...]
     assignees: Tuple[str, ...]
     notes: Tuple[Any, ...]
+
+
+@dataclass(frozen=True)
+class TeamClone:
+    """Issue #191 design C8 step 2: the team clone, a no-commit clone of the run's project whose mode record names the
+    claims place: its directory, the git runner and the product-wrapper runner bound to it, and the claims place's
+    full path."""
+
+    clone: Path
+    git: Any
+    wrapper: Any
+    place: str
+
+
+@dataclass(frozen=True)
+class TargetRead:
+    """Issue #191 design C8 step 3, what a team's claims leave as it was on the run's project: issue N's state, its
+    label names and its assignees' usernames, each sorted, and the sorted ids of its notes that are no system notes;
+    the project's labels, each its ``id``, ``name`` and ``description``, in their ``repr`` order; and its branch heads,
+    each a line of ``git ls-remote --heads origin``, sorted."""
+
+    state: str
+    labels: Tuple[str, ...]
+    assignees: Tuple[str, ...]
+    notes: Tuple[Any, ...]
+    project_labels: Tuple[Tuple[Any, Any, Any], ...]
+    heads: Tuple[str, ...]
 
 
 def _command(*, arguments: Sequence[str]) -> str:
@@ -653,3 +739,264 @@ def test_claim_check_counts_the_claim_label(ephemeral_project: Any) -> None:
     label = _claim_label(project=project, iid=iid)
     assert label is None, f"after `{_command(arguments=retire)}`, the claim label {name} is live: {label}"
     _assert_claim_check(project=project, iid=iid, claimed=False)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The team race on the claims place (issue #191 design C8)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _support() -> ModuleType:
+    """The GitLab forge suite's support module ``ephemeral.py``, as ``conftest.py`` registered its by-path load; read
+    inside the test body, so loading this module needs no support module."""
+    module = sys.modules.get(SUPPORT_MODULE)
+    assert module is not None, f"no {SUPPORT_MODULE} in sys.modules: conftest.py did not load ephemeral.py"
+    return module
+
+
+def _team_clone(*, project: Any, place: str) -> TeamClone:
+    """C8 step 2: the clone ``<workspace>/team-clone``, the workspace the parent of the fixture's clone, prepared as
+    ``forge_no_commit_session.py`` ``_no_commit_clone`` prepares its clone (``prepare_clone`` with the test token, then
+    ``fetch_seed`` of the default branch), its git runner given ``CLONE_GIT_HELPER`` and its product-wrapper runner
+    bound to it; ``place`` is the claims place its mode record is to name."""
+    support = _support()
+    clone = project.clone.parent / TEAM_DIRECTORY
+    git = support.SubprocessGitRunner(clone=clone, helper=support.CLONE_GIT_HELPER)
+    credential = support.find_test_credential(checkout=support.CHECKOUT, credential_file=support.TEST_CREDENTIAL_FILE)
+    support.prepare_clone(clone=clone, token=support.read_test_token(path=credential), path=project.path, git=git)
+    support.fetch_seed(git=git, default_branch=project.default_branch)
+    logger.info("Prepared the team clone %s", clone)
+    return TeamClone(clone=clone, git=git, wrapper=support.SubprocessWrapperRunner(directory=clone), place=place)
+
+
+def _mode_script() -> Path:
+    """This checkout's ``src/payload/scripts/install_mode.py``, an absolute path built from the support module's
+    ``CHECKOUT``; a script that is not a file fails."""
+    script = _support().CHECKOUT / MODE_SCRIPT_PATH
+    assert script.is_file(), f"the mode script {script} is not a file"
+    return script
+
+
+def _record_team(*, team: TeamClone) -> None:
+    """C8 step 2: ``install_mode.py set --mode no-commit --disclosure not-required --claims <place>`` in the team
+    clone, started as ``sys.executable -X sff_test_marker <script> ...`` through ``_REUSED._invoke_together``, the
+    clone its one working directory, and decoded by the support module's ``_invocation``: it exits 0 printing exactly
+    ``recorded no-commit``, ``recorded disclosure not-required`` and ``recorded claims <place>``."""
+    support = _support()
+    arguments = [
+        MODE_SET,
+        OPTION_MODE,
+        MODE_NO_COMMIT,
+        OPTION_DISCLOSURE,
+        DISCLOSURE_NOT_REQUIRED,
+        OPTION_CLAIMS,
+        team.place,
+    ]
+    argv = [sys.executable, INTERPRETER_OPTION, TEST_MARKER, str(_mode_script()), *arguments]
+    completed = support._REUSED._invoke_together(argv_lists=[argv], directory=None, directories=[team.clone])
+    assert len(completed) == 1, f"`_invoke_together` answered {len(completed)} processes for one mode script run"
+    invocation = support._invocation(
+        returncode=completed[0].returncode, stdout=completed[0].stdout, stderr=completed[0].stderr
+    )
+    command = _command(arguments=arguments)
+    assert invocation.returncode == MODE_EXIT_OK, (
+        f"`install_mode.py {command}` in the team clone exited {invocation.returncode}, not {MODE_EXIT_OK}: "
+        f"{invocation.stderr.strip()}"
+    )
+    expected = [
+        LINE_RECORDED.format(mode=MODE_NO_COMMIT),
+        LINE_RECORDED_DISCLOSURE.format(answer=DISCLOSURE_NOT_REQUIRED),
+        LINE_RECORDED_CLAIMS.format(place=team.place),
+    ]
+    printed = invocation.stdout.splitlines()
+    assert printed == expected, f"`install_mode.py {command}` printed {printed}, not {expected}"
+    logger.info("The team clone records the claims place %s", team.place)
+
+
+def _branch_heads(*, project: Any) -> Tuple[str, ...]:
+    """The run's project's branch heads, the lines of an authenticated ``git ls-remote --heads origin`` in the
+    fixture's clone, sorted; an exit other than 0 fails the test with git's standard error."""
+    arguments = [GIT_LS_REMOTE, GIT_HEADS_OPTION, ORIGIN_REMOTE]
+    invocation = project.git.run(arguments=arguments, authenticated=True)
+    assert invocation.returncode == GIT_EXIT_OK, (
+        f"`git {_command(arguments=arguments)}` in the fixture's clone exited {invocation.returncode}, not "
+        f"{GIT_EXIT_OK}: {invocation.stderr.strip()}"
+    )
+    return tuple(sorted(line.strip() for line in invocation.stdout.splitlines() if line.strip()))
+
+
+def _project_labels(*, project: Any) -> Tuple[Tuple[Any, Any, Any], ...]:
+    """The run's project's labels, ``label list`` (every page) in the fixture's clone: each its integer ``id``, its
+    ``name`` and its ``description``, in their ``repr`` order."""
+    arguments = [LABEL_GROUP, ACTION_LIST]
+    listed = _records(project=project, arguments=arguments)
+    labels = [(item.get(FIELD_ID), item.get(FIELD_NAME), item.get(FIELD_DESCRIPTION)) for item in listed]
+    unnumbered = [label for label in labels if not isinstance(label[0], int) or isinstance(label[0], bool)]
+    assert not unnumbered, f"`{_command(arguments=arguments)}` lists labels with no integer {FIELD_ID}: {unnumbered}"
+    return tuple(sorted(labels, key=repr))
+
+
+def _target_read(*, project: Any, iid: int) -> TargetRead:
+    """C8 steps 3 and 8, through the fixture's committed clone: issue ``iid`` (``issue show``), its notes that are no
+    system notes (``call plan#list-all-issue-notes``, every page), the project's labels and its branch heads."""
+    issue = _issue(project=project, iid=iid)
+    posted = [note.get(FIELD_ID) for note in _notes(project=project, iid=iid) if note.get(FIELD_SYSTEM) is not True]
+    assert all(isinstance(note_id, int) and not isinstance(note_id, bool) for note_id in posted), (
+        f"a note of issue #{iid} has no integer {FIELD_ID}: {posted}"
+    )
+    return TargetRead(
+        state=str(issue.get(FIELD_STATE)),
+        labels=tuple(sorted(_labels(issue=issue))),
+        assignees=tuple(sorted(_assignee_names(issue=issue))),
+        notes=tuple(sorted(posted)),
+        project_labels=_project_labels(project=project),
+        heads=_branch_heads(project=project),
+    )
+
+
+def _assert_target_unchanged(*, project: Any, iid: int, before: TargetRead, after: str) -> None:
+    """After ``after``, the run's project reads as ``before`` (``_target_read``): the team's claims wrote nothing to
+    it (AC-2.1, AC-2.3, AC-7.1)."""
+    read = _target_read(project=project, iid=iid)
+    assert read == before, f"after {after}, the run's project and its issue #{iid} read {read}, not as before, {before}"
+
+
+def _team_output(*, team: TeamClone, iid: int, claimed: bool, state: bool) -> Dict[str, Any]:
+    """What a team verb in ``team`` prints for issue ``iid`` (issue #191 design C4): ``{iid, state, claims, claimed}``
+    for a start and a claim check (``state``, the issue open), ``{iid, claims, claimed}`` for a release."""
+    printed: Dict[str, Any] = {FIELD_IID: iid}
+    if state:
+        printed[FIELD_STATE] = STATE_OPENED
+    printed.update({FIELD_CLAIMS: team.place, FIELD_CLAIMED: claimed})
+    return printed
+
+
+def _assert_team_claim_check(*, team: TeamClone, iid: int, claimed: bool) -> None:
+    """``issue claim-check <iid>`` of the open issue ``iid`` in the team clone exits 0 and prints ``claimed`` true when
+    ``claimed``, else exits 3 and prints it false, the claims place named (AC-2.4)."""
+    arguments = [ISSUE_GROUP, ACTION_CLAIM_CHECK, str(iid)]
+    expected = WRAPPER_EXIT_OK if claimed else CLAIM_CHECK_UNCLAIMED
+    printed = _assert_exit(project=team, arguments=arguments, expected=expected).json()
+    wanted = _team_output(team=team, iid=iid, claimed=claimed, state=True)
+    assert printed == wanted, f"`{_command(arguments=arguments)}` in the team clone printed {printed!r}, not {wanted}"
+
+
+def _assert_team_started(*, team: TeamClone, iid: int, claimer: Claimer) -> None:
+    """``claimer``'s ``issue start <iid>`` in the team clone exits 0, printing the claim on the claims place."""
+    arguments = _start_arguments(iid=iid, claimer=claimer)
+    printed = _record(project=team, arguments=arguments)
+    wanted = _team_output(team=team, iid=iid, claimed=True, state=True)
+    assert printed == wanted, f"`{_command(arguments=arguments)}` in the team clone printed {printed}, not {wanted}"
+
+
+def _assert_team_released(*, team: TeamClone, iid: int, claimer: Claimer) -> None:
+    """``claimer``'s plain ``issue release <iid>`` in the team clone exits 0, printing no claim left standing."""
+    arguments = _release_arguments(iid=iid, claimer=claimer)
+    printed = _record(project=team, arguments=arguments)
+    wanted = _team_output(team=team, iid=iid, claimed=False, state=False)
+    assert printed == wanted, f"`{_command(arguments=arguments)}` in the team clone printed {printed}, not {wanted}"
+
+
+def _listed_claims(*, team: TeamClone, iid: int) -> List[Mapping[str, Any]]:
+    """The entries for issue ``iid`` of the list verb, ``issue claims``, in the team clone (AC-3.1)."""
+    listed = _records(project=team, arguments=[ISSUE_GROUP, ACTION_CLAIMS])
+    return [entry for entry in listed if entry.get(FIELD_IID) == iid]
+
+
+def _await_listed_claims(*, team: TeamClone, iid: int, listed: bool) -> List[Mapping[str, Any]]:
+    """C8 steps 6 and 7, the bounded re-read of ``_await_claim_records``: issue ``iid``'s entries of the list verb in
+    the team clone, once it lists one when ``listed``, or once it lists none otherwise.
+
+    The list verb is read ``CLAIM_RECORD_PAUSE_SECONDS`` apart (``time.sleep``); a last read still otherwise
+    ``CLAIM_RECORD_DEADLINE_SECONDS`` after the first read began (``time.monotonic``) fails the test with its entries.
+    """
+    wanted = "an entry" if listed else "no entry"
+    deadline = time.monotonic() + CLAIM_RECORD_DEADLINE_SECONDS
+    while True:
+        entries = _listed_claims(team=team, iid=iid)
+        if bool(entries) == listed:
+            return entries
+        assert time.monotonic() < deadline, (
+            f"`{ISSUE_GROUP} {ACTION_CLAIMS}` in the team clone lists {entries} for issue #{iid}, not {wanted}, "
+            f"{CLAIM_RECORD_DEADLINE_SECONDS:g} seconds after the first read"
+        )
+        logger.debug("`%s %s` lists %s for issue #%s; reading it again", ISSUE_GROUP, ACTION_CLAIMS, entries, iid)
+        time.sleep(CLAIM_RECORD_PAUSE_SECONDS)
+
+
+def _race_on_the_claims_place(*, team: TeamClone, iid: int, claimers: Sequence[Claimer]) -> Claimer:
+    """C8 step 5: ``claimers`` start issue ``iid`` together in the team clone (``run_together``). Exactly one exits 0,
+    printing the claim on the claims place; every other is refused by the claim (``_refusal_problem``: exit 1 naming
+    the winner's host, or the claim label outside a transport answer). Answers the winner."""
+    argument_lists = [_start_arguments(iid=iid, claimer=claimer) for claimer in claimers]
+    invocations = list(team.wrapper.run_together(argument_lists=argument_lists))
+    assert len(invocations) == len(claimers), (
+        f"`run_together` of {len(claimers)} team starts of issue #{iid} answered {len(invocations)} invocations"
+    )
+    outcomes = _outcomes(claimers=claimers, invocations=invocations)
+    started = list(zip(claimers, invocations, argument_lists))
+    winners = [claimer for claimer, invocation, _ in started if invocation.returncode == WRAPPER_EXIT_OK]
+    assert len(winners) == 1, (
+        f"{len(winners)} of {len(claimers)} concurrent team starts of issue #{iid} exited {WRAPPER_EXIT_OK}, not "
+        f"exactly one:\n{outcomes}"
+    )
+    holder = winners[0]
+    printed = invocations[claimers.index(holder)].json()
+    wanted = _team_output(team=team, iid=iid, claimed=True, state=True)
+    assert printed == wanted, (
+        f"the winning team start of issue #{iid} by {holder.description} printed {printed!r}, not {wanted}"
+    )
+    problems: List[str] = []
+    for claimer, invocation, arguments in started:
+        if claimer == holder:
+            continue
+        problem = _refusal_problem(
+            invocation=invocation, claimer=claimer, holder=holder, iid=iid, command=_command(arguments=arguments)
+        )
+        if problem is not None:
+            problems.append(problem)
+    assert not problems, (
+        f"a loser of the team race for issue #{iid}, won by {holder.description}, was not refused by the claim:\n"
+        + LINE_SEPARATOR.join(problems)
+        + f"\nevery claimer:\n{outcomes}"
+    )
+    return holder
+
+
+def test_team_claimers_race_on_the_claims_place(ephemeral_project: Any) -> None:
+    """Issue #191 AC-7.1 (design C8 steps 1 to 8): two claimers of a no-commit clone recorded with a claims place race
+    for one open issue; exactly one holds it on the claims place, the list verb shows the holder, the other claims it
+    once the holder releases, and the run's project, its issue, labels and branch heads, stay as they were."""
+    project = ephemeral_project
+    iid = _create_issue(project=project, purpose=TEAM_PURPOSE)
+    with _support().claims_project(project=project) as place:
+        team = _team_clone(project=project, place=place.full_path)
+        _record_team(team=team)
+        before = _target_read(project=project, iid=iid)
+        created = (before.state, before.labels, before.assignees, before.notes)
+        assert created == (STATE_OPENED, (), (), ()), (
+            f"issue #{iid} reads {before}, not open, unlabelled, unassigned and without notes"
+        )
+
+        _assert_team_claim_check(team=team, iid=iid, claimed=False)
+        claimers = [Claimer(index=index) for index in range(FIRST_CLAIMER, FIRST_CLAIMER + TEAM_CLAIMERS)]
+        holder = _race_on_the_claims_place(team=team, iid=iid, claimers=claimers)
+        successor = next(claimer for claimer in claimers if claimer != holder)
+
+        _assert_team_claim_check(team=team, iid=iid, claimed=True)
+        entries = _await_listed_claims(team=team, iid=iid, listed=True)
+        held = [{FIELD_IID: iid, FIELD_HOST: holder.host, FIELD_RUN: holder.run_id}]
+        assert entries == held, (
+            f"`{ISSUE_GROUP} {ACTION_CLAIMS}` in the team clone lists {entries} for issue #{iid}, not exactly the "
+            f"holder {holder.description}'s {held}"
+        )
+        _assert_target_unchanged(project=project, iid=iid, before=before, after=f"the claim of {holder.description}")
+
+        _assert_team_released(team=team, iid=iid, claimer=holder)
+        _assert_team_started(team=team, iid=iid, claimer=successor)
+        _assert_team_released(team=team, iid=iid, claimer=successor)
+        _await_listed_claims(team=team, iid=iid, listed=False)
+
+        _assert_target_unchanged(
+            project=project, iid=iid, before=before, after="the team's claims and releases on the claims place"
+        )

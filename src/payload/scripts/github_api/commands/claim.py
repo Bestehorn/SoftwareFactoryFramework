@@ -1,6 +1,6 @@
 """The claim subcommands of the GitHub wrapper (design D5): ``start-issue``, ``release-issue``, ``claim-check``,
-``label-add``, ``label-remove`` and ``assign``, each also spelled ``issue start|release|claim-check|label-add|
-label-remove|assign`` in the nested ``issue`` group.
+``label-add``, ``label-remove``, ``assign`` and the list verb ``list-claims`` (issue #191 DL-006), each also spelled
+``issue start|release|claim-check|label-add|label-remove|assign|claims`` in the nested ``issue`` group.
 
 The two spellings of a verb are one ``ClaimSubcommand`` (``CLAIM_SUBCOMMANDS``): ONE argument helper and ONE handler,
 so they can never accept different flags or behave differently, as the fork's ``ISSUE_GROUP_DISPATCH`` maps every
@@ -52,6 +52,31 @@ claim label's, and writes the fork handler's indented-JSON standard output:
 - ``label-add``: ``issues/add-labels``; ``label-remove``: ``issues/remove-label``, the name percent-encoded as one
   path segment; ``assign``: ``issues/add-assignees`` for ``--me`` (``users/get-authenticated``) or ``--user``, or for
   ``--unassign`` an ``issues/get`` and ``issues/remove-assignees`` of the current assignees.
+- ``list-claims``: every page of ``issues/list-labels-for-repo`` (``per_page`` ``_issue_list.GITHUB_MAX_PER_PAGE``),
+  writing nothing, and one indented JSON list sorted by number of the labels whose name ``claim_label.issue_of_label``
+  reads: ``{number, host, run}`` where ``claimer_of`` reads the description, else ``{number, description}``.
+
+Team mode (issue #191 design C3): in a no-commit install whose mode record names a claims place, the entry script's
+``_refuse_no_commit`` checks the place and stores it on ``args`` as ``DEST_CLAIMS_PLACE``, a ``ClaimsRepository``;
+outside team mode it stores ``None`` and every verb above runs as described. With a place, ``start-issue``,
+``release-issue`` and ``claim-check`` run their team functions, which call the same label helpers with the place's
+owner and repository and read the target only through ``issues/get``:
+
+- ``_team_start``: ``issues/get`` of the target issue, refusing one that is not open; the claimer; ``issues/get-label``
+  on the place; none: the create of ``_acquire_claim_label`` on the place, its race handling unchanged; a label: the
+  refusal of another claimer or none, ``--force`` or not, and of this claimer under ``--strict``; then a fresh
+  ``issues/get-label`` on the place that must name this claimer, else exit 1. It prints ``{number, state, claims,
+  claimed, verified}``; no login read, assignment, ``in-progress`` label or claim record.
+- ``_team_release``: ``issues/get-label`` on the place; none prints ``{number, claims, claimed: false}``; a label is
+  retired on the place as a plain release or ``--claim-host H`` decides above, its ``404`` counting as retired, and
+  otherwise left, ``claimed`` true. Nothing is sent to the target.
+- ``_team_claim_check``: ``issues/get`` of the target issue and ``issues/get-label`` on the place; ``claimed`` is the
+  place's label alone, the target's ``in-progress`` label and assignees not counted; exit 3 when the issue is open and
+  unclaimed, else 0. It prints today's keys and ``claims``.
+
+``list-claims`` reads the place's labels in team mode, the target's otherwise. A team refusal over a label that names
+no claimer names the label and the claims place, to be deleted there by a person who can write there, in place of
+the ``call`` it names outside team mode.
 
 Every refusal raises ``GitHubAPIError`` (exit 1), its message naming the claim's holder or the claim label.
 """
@@ -77,9 +102,10 @@ from github_api.claim_label import (
     claimer_of,
     claimer_run,
     description_of,
+    issue_of_label,
 )
 from github_api.commands._common import FIELD_BODY, FIELD_LABELS, FIELD_NAME, FIELD_NUMBER, FIELD_STATE, print_json
-from github_api.commands._issue_list import add_list_verb
+from github_api.commands._issue_list import GITHUB_MAX_PER_PAGE, add_list_verb
 from github_api.commands._issue_search import add_search_verb
 from github_api.errors import GitHubAPIError
 from github_api.transport import Transport
@@ -103,6 +129,9 @@ OP_GET_LABEL = "issues/get-label"
 OP_CREATE_LABEL = "issues/create-label"
 OP_DELETE_LABEL = "issues/delete-label"
 OP_CREATE_COMMENT = "issues/create-comment"
+#: The list verb's record (issue #191 design C3; ``rest/issues.md`` "List labels for a repository").
+OP_LIST_LABELS = "issues/list-labels-for-repo"
+QUERY_PER_PAGE = "per_page"
 
 PATH_OWNER = "owner"
 PATH_REPO = "repo"
@@ -122,6 +151,15 @@ KEY_VERIFIED = "verified"
 KEY_UNASSIGNED = "unassigned"
 #: The claim label a refusal's details name.
 KEY_CLAIM_LABEL = "claim_label"
+#: The claims place a team verdict names (issue #191 design C3), and a list entry's holder.
+KEY_CLAIMS = "claims"
+KEY_HOST = "host"
+KEY_RUN = "run"
+#: The ``argparse.Namespace`` attribute the entry script stores the claims place under (issue #191 design C3, DL-007):
+#: a ``ClaimsRepository`` in team mode, else ``None``.
+DEST_CLAIMS_PLACE = "claims_place"
+#: What separates a claims place's owner from its name.
+PLACE_SEPARATOR = "/"
 
 #: The canonical "someone is working this issue" label (the fork's ``LABEL_IN_PROGRESS``).
 LABEL_IN_PROGRESS = "in-progress"
@@ -152,6 +190,9 @@ CMD_ASSIGN = "assign"
 CMD_ISSUE_GROUP = "issue"
 CMD_ISSUE_GROUP_START = "start"
 CMD_ISSUE_GROUP_RELEASE = "release"
+#: The list verb's two spellings (issue #191 DL-006).
+CMD_LIST_CLAIMS = "list-claims"
+CMD_ISSUE_GROUP_CLAIMS = "claims"
 CMD_CALL = "call"
 #: The ``argparse`` ``dest`` of the verb chosen inside the nested group (the fork's ``DEST_ISSUE_SUBCOMMAND``).
 DEST_ISSUE_SUBCOMMAND = "issue_subcommand"
@@ -196,8 +237,12 @@ LABEL_ADD_HELP = (
 LABEL_REMOVE_HELP = "REMOVE exactly one label, leaving every other label intact (DELETE .../labels/{name})"
 ASSIGN_HELP = "Set or clear the assignee via the additive assignees endpoints (--me / --user LOGIN / --unassign)"
 ISSUE_GROUP_HELP = (
-    "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>', the backlog search "
-    "'issue search QUERY' and the issue listing 'issue list'"
+    "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>', the claim listing "
+    "'issue claims', the backlog search 'issue search QUERY' and the issue listing 'issue list'"
+)
+LIST_CLAIMS_HELP = (
+    "READ-ONLY: list every claim label sff-claim-<N> of the repository (in team mode, of the claims place) as one JSON "
+    "list sorted by N, each naming its holder's host and run, or its description when it names none"
 )
 FORCE_HELP = (
     "Claim an issue assigned to another login, or carrying a claim made without a claim label (a deliberate take-over; "
@@ -235,6 +280,28 @@ class ClaimLabel:
         if self.description is None:
             return None
         return claimer_of(description=self.description)
+
+
+@dataclass(frozen=True)
+class ClaimsRepository:
+    """A team's claims place (issue #191 design C3): the repository ``owner``/``repo``, not the target, on which the
+    claim verbs take, check and retire the claim labels in team mode. The entry script's ``_refuse_no_commit`` builds
+    it from the mode record's ``claims`` member and stores it on ``args`` as ``DEST_CLAIMS_PLACE``."""
+
+    owner: str
+    repo: str
+
+    @property
+    def full_name(self) -> str:
+        """How a verdict and a message name the place: ``<owner>/<name>``."""
+        return f"{self.owner}{PLACE_SEPARATOR}{self.repo}"
+
+
+def _claims_place_of(*, args: argparse.Namespace) -> Optional[ClaimsRepository]:
+    """The claims place the entry script stored on ``args`` (``DEST_CLAIMS_PLACE``); ``None`` outside team mode, and
+    for a namespace no entry script filled."""
+    place: Optional[ClaimsRepository] = getattr(args, DEST_CLAIMS_PLACE, None)
+    return place
 
 
 def _issue_params(*, owner: str, repo: str, issue_number: int) -> Dict[str, Any]:
@@ -458,11 +525,17 @@ def _holder_text(*, label: ClaimLabel) -> str:
     return _claimer_text(claimer=holder)
 
 
-def _retire_hint(*, issue_number: int, label: ClaimLabel) -> str:
+def _retire_hint(*, issue_number: int, label: ClaimLabel, place: Optional[ClaimsRepository] = None) -> str:
     """How a refusal tells the operator to free an abandoned claim: the retire-by-host of its holder's host, or, for a
-    label that names no claimer, its deletion."""
+    label that names no claimer, its deletion: with the wrapper's ``call`` outside team mode, and in team mode
+    (``place``, issue #191 design C3) by a person who can write on the claims place, where no ``call`` reaches it."""
     holder = label.holder
     if holder is None:
+        if place is not None:
+            return (
+                f"only deleting the label {label.name} on the claims place {place.full_name}, by a person who can "
+                "write there, frees the issue"
+            )
         deletion = f"{CMD_CALL} {OP_DELETE_LABEL} {OPTION_PATH} {PATH_LABEL_NAME}={label.name}"
         return f"only deleting the label frees the issue ('{deletion}')"
     retire = f"{CMD_RELEASE_ISSUE} {issue_number} {OPTION_CLAIM_HOST} {holder.host}"
@@ -474,9 +547,39 @@ def _label_details(*, issue_number: int, label: ClaimLabel) -> Dict[str, Any]:
     return {FIELD_NUMBER: issue_number, KEY_CLAIM_LABEL: label.name, FIELD_DESCRIPTION: label.description}
 
 
+def _team_claim_check(
+    *, transport: Transport, owner: str, repo: str, args: argparse.Namespace, place: ClaimsRepository
+) -> int:
+    """The claim check in team mode (issue #191 design C3, AC-2.4): read target issue N and the claims place's claim
+    label, write nothing, print today's verdict keys and ``claims``, ``claimed`` the place's label alone, and return 3
+    when the issue is open and the place holds no claim label, else 0."""
+    number = args.issue_number
+    issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
+    label = _read_claim_label(transport=transport, owner=place.owner, repo=place.repo, issue_number=number)
+    state = issue.get(FIELD_STATE)
+    claimed = label is not None
+    exit_code = EXIT_OPEN_AND_UNCLAIMED if state == ISSUE_STATE_OPEN and not claimed else EXIT_OK
+    print_json(
+        value={
+            FIELD_NUMBER: number,
+            FIELD_STATE: state,
+            FIELD_LABELS: _label_names(issue=issue),
+            FIELD_ASSIGNEES: _assignee_logins(issue=issue),
+            KEY_CLAIMED: claimed,
+            KEY_EXIT_CODE: exit_code,
+            KEY_CLAIMS: place.full_name,
+        }
+    )
+    return exit_code
+
+
 def cmd_claim_check(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> int:
     """Print the issue's claim verdict and return 3 when it is open and unclaimed (no claim label, no ``in-progress``
-    label, no assignee), else 0; writes nothing."""
+    label, no assignee), else 0; writes nothing. In team mode the claims place's label alone decides
+    (``_team_claim_check``)."""
+    place = _claims_place_of(args=args)
+    if place is not None:
+        return _team_claim_check(transport=transport, owner=owner, repo=repo, args=args, place=place)
     issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=args.issue_number)
     label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=args.issue_number)
     state = issue.get(FIELD_STATE)
@@ -511,16 +614,20 @@ def _refuse_another_assignee(*, args: argparse.Namespace, assignees: List[str], 
     )
 
 
-def _refuse_held_claim_label(*, args: argparse.Namespace, label: ClaimLabel, claimer: Claimer) -> None:
+def _refuse_held_claim_label(
+    *, args: argparse.Namespace, label: ClaimLabel, claimer: Claimer, place: Optional[ClaimsRepository] = None
+) -> None:
     """Raise when ``label`` names another claimer or none, ``--force`` or not, or names this claimer under
-    ``--strict`` (design D3 step 4); nothing has been written at this point."""
+    ``--strict`` (design D3 step 4); nothing has been written at this point. ``place`` is the claims place a team
+    start read ``label`` on, which the hint names."""
     number = args.issue_number
     if label.holder != claimer:
+        hint = _retire_hint(issue_number=number, label=label, place=place)
         raise GitHubAPIError(
             message=(
                 f"Issue #{number} is claimed: its claim label {label.name} names {_holder_text(label=label)}, not this "
                 f"claimer ({_claimer_text(claimer=claimer)}) — not starting; nothing was written. {OPTION_FORCE} never "
-                f"takes over a live claim; {_retire_hint(issue_number=number, label=label)}."
+                f"takes over a live claim; {hint}."
             ),
             details=_label_details(issue_number=number, label=label),
         )
@@ -636,19 +743,84 @@ def _verify_claim(
     )
 
 
-def cmd_start_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
-    """Claim the issue (design D3): refuse one that is not open, assigned to another login, held by another claimer's
-    claim label, or carrying a claim made without one; create the claim label and post the claim record when it is
-    absent; add the label and assign the working identity where not yet done; then raise unless a fresh re-read shows
-    all three; print the verified verdict."""
-    number = args.issue_number
-    issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
-    state = issue.get(FIELD_STATE)
+def _refuse_not_open(*, number: int, state: Any) -> None:
+    """Raise when issue ``number``'s ``state`` is not ``open`` (design D3 step 1); nothing has been written."""
     if state != ISSUE_STATE_OPEN:
         raise GitHubAPIError(
             message=f"Issue #{number} is not open (state={state}) — refusing to claim work that is not outstanding.",
             details={FIELD_NUMBER: number, FIELD_STATE: state},
         )
+
+
+def _verify_claims_label(*, transport: Transport, place: ClaimsRepository, issue_number: int, claimer: Claimer) -> None:
+    """A team start's verification (issue #191 design C3, AC-2.2): a fresh read of the claims place's claim label,
+    raising unless it names ``claimer``."""
+    label = _read_claim_label(transport=transport, owner=place.owner, repo=place.repo, issue_number=issue_number)
+    if label is not None and label.holder == claimer:
+        return
+    shown = "absent" if label is None else f"naming {_holder_text(label=label)}"
+    raise GitHubAPIError(
+        message=(
+            f"Claim on issue #{issue_number} did NOT land: a re-read of the claims place {place.full_name} shows its "
+            f"claim label {claim_label_name(issue_number=issue_number)} {shown} (expected it naming "
+            f"{_claimer_text(claimer=claimer)}). Do NOT start work on an unverified claim."
+        ),
+        details={
+            FIELD_NUMBER: issue_number,
+            KEY_CLAIMS: place.full_name,
+            KEY_CLAIM_LABEL: None if label is None else label.description,
+            KEY_VERIFIED: False,
+        },
+    )
+
+
+def _team_start(
+    *, transport: Transport, owner: str, repo: str, args: argparse.Namespace, place: ClaimsRepository
+) -> None:
+    """The start in team mode (issue #191 design C3, AC-2.1, AC-2.2): read target issue N and refuse it unless it is
+    open; read the claims place's claim label, creating it for this claimer where there is none
+    (``_acquire_claim_label``) and otherwise refusing another claimer or none, and this claimer under ``--strict``
+    (``_refuse_held_claim_label``); then raise unless a fresh read of the place shows the label naming this claimer
+    (``_verify_claims_label``); print ``{number, state, claims, claimed, verified}``. The target is only read: no
+    login, assignee, in-progress label, legacy claim or claim record step."""
+    number = args.issue_number
+    issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
+    state = issue.get(FIELD_STATE)
+    _refuse_not_open(number=number, state=state)
+    claimer = resolve_claimer(host=args.host, run_id=args.run_id)
+    label = _read_claim_label(transport=transport, owner=place.owner, repo=place.repo, issue_number=number)
+    if label is None:
+        _acquire_claim_label(
+            transport=transport, owner=place.owner, repo=place.repo, issue_number=number, claimer=claimer
+        )
+    else:
+        _refuse_held_claim_label(args=args, label=label, claimer=claimer, place=place)
+    _verify_claims_label(transport=transport, place=place, issue_number=number, claimer=claimer)
+    print_json(
+        value={
+            FIELD_NUMBER: number,
+            FIELD_STATE: state,
+            KEY_CLAIMS: place.full_name,
+            KEY_CLAIMED: True,
+            KEY_VERIFIED: True,
+        }
+    )
+
+
+def cmd_start_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
+    """Claim the issue (design D3): refuse one that is not open, assigned to another login, held by another claimer's
+    claim label, or carrying a claim made without one; create the claim label and post the claim record when it is
+    absent; add the label and assign the working identity where not yet done; then raise unless a fresh re-read shows
+    all three; print the verified verdict. In team mode the claim is the claims place's label alone
+    (``_team_start``)."""
+    place = _claims_place_of(args=args)
+    if place is not None:
+        _team_start(transport=transport, owner=owner, repo=repo, args=args, place=place)
+        return
+    number = args.issue_number
+    issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
+    state = issue.get(FIELD_STATE)
+    _refuse_not_open(number=number, state=state)
     claimer = resolve_claimer(host=args.host, run_id=args.run_id)
     me = _authenticated_login(transport=transport)
     labels_before = _label_names(issue=issue)
@@ -685,10 +857,11 @@ def _print_release_verdict(*, issue_number: int, labels: List[str], claimed: boo
     )
 
 
-def _release_retires(*, args: argparse.Namespace, label: ClaimLabel) -> bool:
+def _release_retires(*, args: argparse.Namespace, label: ClaimLabel, place: Optional[ClaimsRepository] = None) -> bool:
     """Whether this release retires ``label`` (design D4): with ``--claim-host H``, when it names host H whatever its
     run (``--host`` and ``--run-id`` not read); plainly, when it names this claimer, the release being refused with
-    nothing written when it names another claimer or none."""
+    nothing written when it names another claimer or none. ``place`` is the claims place a team release read
+    ``label`` on, which the hint names."""
     if args.claim_host is not None:
         holder = label.holder
         return holder is not None and holder.host == args.claim_host
@@ -699,11 +872,28 @@ def _release_retires(*, args: argparse.Namespace, label: ClaimLabel) -> bool:
             message=(
                 f"Issue #{number}'s claim label {label.name} names {_holder_text(label=label)}, not this claimer "
                 f"({_claimer_text(claimer=claimer)}) — not releasing; nothing was written; "
-                f"{_retire_hint(issue_number=number, label=label)}."
+                f"{_retire_hint(issue_number=number, label=label, place=place)}."
             ),
             details=_label_details(issue_number=number, label=label),
         )
     return True
+
+
+def _team_release(*, transport: Transport, args: argparse.Namespace, place: ClaimsRepository) -> None:
+    """The release in team mode (issue #191 design C3, AC-2.3): read the claims place's claim label; with none, print
+    ``{number, claims, claimed: false}``, nothing written. A label this release retires (``_release_retires``: this
+    claimer's, or with ``--claim-host H`` host H's) is retired on the place, a ``404`` counting as retired; one it
+    does not retire is left, ``claimed`` true; another claimer's or none is refused by a plain release. Nothing is
+    sent to the target."""
+    number = args.issue_number
+    label = _read_claim_label(transport=transport, owner=place.owner, repo=place.repo, issue_number=number)
+    claimed = False
+    if label is not None:
+        if _release_retires(args=args, label=label, place=place):
+            _retire_claim_label(transport=transport, owner=place.owner, repo=place.repo, issue_number=number)
+        else:
+            claimed = True
+    print_json(value={FIELD_NUMBER: number, KEY_CLAIMS: place.full_name, KEY_CLAIMED: claimed})
 
 
 def _clear_issue(*, transport: Transport, owner: str, repo: str, issue_number: int, issue: Mapping[str, Any]) -> None:
@@ -739,7 +929,12 @@ def cmd_release_issue(*, transport: Transport, owner: str, repo: str, args: argp
     own claimer's, or with ``--claim-host H`` host H's) is retired first, then the issue is cleared, unless the retire
     answers ``404`` (another release retired it and clears the issue): then nothing more is written. A plain release
     refuses another claimer's claim label; ``--claim-host`` writes nothing when it retires none. With no claim label,
-    a plain release clears the issue."""
+    a plain release clears the issue. In team mode only the claims place's label is read and retired
+    (``_team_release``)."""
+    place = _claims_place_of(args=args)
+    if place is not None:
+        _team_release(transport=transport, args=args, place=place)
+        return
     number = args.issue_number
     label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=number)
     issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
@@ -784,6 +979,48 @@ def cmd_assign(*, transport: Transport, owner: str, repo: str, args: argparse.Na
     login = _authenticated_login(transport=transport) if args.me else args.user
     data = _add_assignees(transport=transport, owner=owner, repo=repo, issue_number=number, assignees=[login])
     print_json(value={FIELD_NUMBER: number, FIELD_ASSIGNEES: _assignee_logins(issue=data)})
+
+
+def _listed_claim(*, label: Any) -> Optional[Dict[str, Any]]:
+    """The list verb's entry for one label of ``issues/list-labels-for-repo``: ``{number, host, run}`` for a claim
+    label whose description names a claimer, ``{number, description}`` for one whose description names none; ``None``
+    for a label whose name is no claim label's (``claim_label.issue_of_label``)."""
+    name = label.get(FIELD_NAME) if isinstance(label, dict) else None
+    number = issue_of_label(name=name) if isinstance(name, str) else None
+    if number is None:
+        return None
+    description = label.get(FIELD_DESCRIPTION)
+    holder = claimer_of(description=description) if isinstance(description, str) else None
+    if holder is None:
+        return {FIELD_NUMBER: number, FIELD_DESCRIPTION: description}
+    return {FIELD_NUMBER: number, KEY_HOST: holder.host, KEY_RUN: holder.run_id}
+
+
+def _claim_number(entry: Mapping[str, Any]) -> int:
+    """The issue number a list entry is sorted by; ``sorted`` passes the entry positionally."""
+    number: int = entry[FIELD_NUMBER]
+    return number
+
+
+def cmd_issue_claims(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
+    """The list verb (issue #191 design C3, DL-006, AC-3.1): read every page of the claims place's labels, or the
+    target's outside team mode (``issues/list-labels-for-repo``, ``per_page`` ``GITHUB_MAX_PER_PAGE``), and print the
+    claim labels among them (``_listed_claim``) as one indented JSON list sorted by number; sends read requests only."""
+    place = _claims_place_of(args=args)
+    listed_owner, listed_repo = (owner, repo) if place is None else (place.owner, place.repo)
+    labels = registry.pages(
+        transport=transport,
+        operation_id=OP_LIST_LABELS,
+        path_params=_repository_params(owner=listed_owner, repo=listed_repo),
+        query={QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE},
+    )
+    claims = [entry for entry in (_listed_claim(label=label) for label in labels) if entry is not None]
+    print_json(value=sorted(claims, key=_claim_number))
+
+
+def _add_no_arguments(*, parser: argparse.ArgumentParser) -> None:
+    """The list verb's arguments: none (issue #191 design C3)."""
+    del parser  # the verb takes no argument; its parser keeps only argparse's own help option
 
 
 def _add_issue_number_argument(*, parser: argparse.ArgumentParser) -> None:
@@ -848,7 +1085,8 @@ class ClaimSubcommand:
     handler: Handler
 
 
-#: Every claim verb, in the fork's nested order (``_register_issue_group_subcommands``).
+#: Every claim verb, in the fork's nested order (``_register_issue_group_subcommands``), then the list verb, which the
+#: fork does not have (issue #191 DL-006).
 CLAIM_SUBCOMMANDS: Tuple[ClaimSubcommand, ...] = (
     ClaimSubcommand(
         flat_name=CMD_CLAIM_CHECK,
@@ -898,6 +1136,14 @@ CLAIM_SUBCOMMANDS: Tuple[ClaimSubcommand, ...] = (
         add_arguments=_add_assign_arguments,
         handler=cmd_assign,
     ),
+    ClaimSubcommand(
+        flat_name=CMD_LIST_CLAIMS,
+        nested_name=CMD_ISSUE_GROUP_CLAIMS,
+        flat_help=LIST_CLAIMS_HELP,
+        nested_help=LIST_CLAIMS_HELP,
+        add_arguments=_add_no_arguments,
+        handler=cmd_issue_claims,
+    ),
 )
 
 
@@ -916,7 +1162,7 @@ def _add_spelling(
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """Add each claim verb's flat spelling and the nested ``issue`` group to the entry script's ``subparsers``, the
-    group holding the claim verbs, then ``issue search`` and ``issue list``."""
+    group holding the claim verbs and the list verb ``issue claims``, then ``issue search`` and ``issue list``."""
     for subcommand in CLAIM_SUBCOMMANDS:
         _add_spelling(
             subparsers=subparsers, name=subcommand.flat_name, help_text=subcommand.flat_help, subcommand=subcommand

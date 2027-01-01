@@ -11,7 +11,11 @@ questions, answers, and remaining work are kept ON THE ISSUE, updated continuous
 Trackers differ (GitHub, GitLab): use what the wrapper/host supports, skip a missing
 optional field cleanly and note it — never treat one as a blocker; in a no-commit install
 the target's tracker takes no write: the claim is the local lock, and the notes, questions
-and answers go to the spec's `qa_log.md` and the run's `resume_state.md`.
+and answers go to the spec's `qa_log.md` and the run's `resume_state.md`. Where
+`python scripts/install_mode.py get --claims` prints a claims place, the claim is also the
+claim label there: GitHub `start-issue <n> --run-id <run id>` / GitLab
+`issue start <iid> --run-id <run id>` takes it, and `release-issue <n> --run-id <run id>` /
+`issue release <iid> --run-id <run id>` releases it right before the lock is removed.
 
 ## Checklists
 

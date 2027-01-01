@@ -1,0 +1,27 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_team_claims.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [119 items]
+
+...............F........................................................ [ 60%]
+...............................................                          [100%]
+================================== FAILURES ===================================
+___________ test_team_start_loses_a_concurrent_create[409-no-label] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:771: in test_team_start_loses_a_concurrent_create
+    assert naming(run=run, texts=race.named) != [], outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7', 'GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false', 'POST https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels', 'GET https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels/sff-claim-7?include_ancestor_groups=false']; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels answered 409: Label already exists', '{"message": "Label already exists"}']
+E   assert [] != []
+E    +  where [] = naming(run=Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fclaims/labels answered 409: Label already exists', '{"message": "Label already exists"}')), texts=('sff-claim-7',))
+E    +    where ('sff-claim-7',) = CreateRace(status=409, body={'message': 'Label already exists'}, reread=Answer(method='GET', url='https://gitlab.examp...', body={'message': '404 Label Not Found'}, status=404, headers=()), named=('sff-claim-7',), unnamed=('answered 409',)).named
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:836 POST https://gitlab.example.com/api/v4/projects/group%2Fclaims/labels answered 409: Label already exists
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:838 {"message": "Label already exists"}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[409-no-label]
+======================= 1 failed, 118 passed in 20.18s ========================
+exit=1
