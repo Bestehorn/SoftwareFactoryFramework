@@ -251,3 +251,12 @@
 **Evidence:** design.md P-4.1
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-029 — 2027-01-01T02:50:06Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The two readings the waves made of the task text are accepted: the e2e uses its own bounded `run_child` with an `env` mapping, not `run_bounded`, and Part 13.1b item 3 says "right after the worktree's `git worktree add`", since the item names no earlier add.
+**Driver:** task 1.2 demands both `run_bounded` and an `env`-only child environment, and `run_bounded` takes no `env`; D8's "that `git worktree add`" has no antecedent in item 3.
+**Alternatives considered:** add an `env` parameter to `test_framework_update_check_e2e.py` `run_bounded` (outside 1.2's Files).
+**Evidence:** test/e2e_installer/e2e_worktree_install.py `run_child`; prompts/setup-claude.txt Part 13.1b item 3; evidence/green/wave-1.txt, evidence/green/wave-2.txt
+**Supersedes:** none
+**Artifacts touched:** tasks.md (ticks 1.1 to 2.5)

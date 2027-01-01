@@ -216,3 +216,10 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | fleet keeper update stage | a held tick shows no update line; keeping the outcome across it needs a stored outcome | #167 change.md Residuals | beyond the ask | open |
 | 2027-01-01 | framework update check | a failed listing writes no stamp, so the keeper lists an unlistable source every tick | #167 change.md Residuals | bounding it is the check's (#90); no incident | open |
 | 2027-01-01 | fleet keeper tests | test_status_snapshot_round_trips failed once (write_status False) during a verify mutant run | #167 review/adversarial-verifier/verify-iteration-03.md | passed 27 reruns; not reproduced | open |
+| 2027-01-01 | worktree no-commit install | Claude Code keeps the local settings file with the worktree when the root, .git or .claude is not user-owned; hooklib encodes Windows only | #178 requirements.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | on macOS/Linux a worktree session's temp residue lands in the main checkout's tmp/os-temp | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | a worktree session has no .claude/docs, marker or config/framework.json; CLAUDE.local.md only via the directory walk | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | on Windows the copied ./-relative Read deny rules (Part 5.1) anchor at the worktree | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | a branch tracking .claude/agents, commands or skills loads only its own copy in a worktree | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | a worktree-install refusal the main checkout or trunk causes recurs for every issue selected next | #178 design.md Residuals | not this ask; no incident | open |
+| 2027-01-01 | worktree no-commit install | R8 relies on check-ignore honouring a ! re-include (fixed in git 2.26.0); no minimum git is named | #178 design.md Residuals | not this ask | open |

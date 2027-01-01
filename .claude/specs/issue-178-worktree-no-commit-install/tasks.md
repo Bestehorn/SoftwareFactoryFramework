@@ -56,7 +56,7 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 The commands hold every module that runs, loads or reads `install_mode.py`, the third as the `installer-e2e` job runs
 it; CI runs the rest of the suite.
 
-- [ ] 1.1 TEST: `src/payload/test/test_install_mode_worktree.py` (new), design § Testing Strategy "Unit", with its
+- [x] 1.1 TEST: `src/payload/test/test_install_mode_worktree.py` (new), design § Testing Strategy "Unit", with its
   fixtures and row names, `LOCAL_SETTINGS_PER_WORKTREE` set by `monkeypatch` for each branch. U1 P-2.3,
   property-based over layouts, with the `placed` and `installed` lines; U2 P-2.2; U3 P-1.2; U4 P-2.5, property-based
   over `local_settings_bytes`, then the command with the constant true and false; U5 P-4.1, P-6.2, P-8.1, one example
@@ -67,7 +67,7 @@ it; CI runs the rest of the suite.
   Red: `worktree-install` exits with argparse's usage status; `require` fails on `local_settings_bytes`. — Files:
   src/payload/test/test_install_mode_worktree.py — Validates: AC-1.2, AC-2.2, AC-2.3, AC-2.5, AC-3.3, AC-4.1,
   AC-6.1, AC-6.2, AC-6.3, AC-6.4, UB-1, UB-3 — Pair: 1.3
-- [ ] 1.2 TEST: `test/e2e_installer/e2e_worktree_install.py` (new), design § Testing Strategy "End to end": fixture
+- [x] 1.2 TEST: `test/e2e_installer/e2e_worktree_install.py` (new), design § Testing Strategy "End to end": fixture
   steps 1 and 2 with their fixture checks, E1 to E7 and its five rows, with the oracles of P-2.1, P-2.2, P-2.4, P-2.5,
   P-3.1, P-3.2, P-6.1 and P-6.2; `src/payload/test/test_framework_update_check_e2e.py` loaded by path under a
   `sys.modules` key of its own for `run_bounded`, `child_environment` and `UpdateProject.identity`'s options; no
@@ -79,7 +79,7 @@ it; CI runs the rest of the suite.
   neither file changed. Red: E3's `worktree-install` exits with argparse's usage status. — Files:
   test/e2e_installer/e2e_worktree_install.py — Validates: AC-1.3, AC-2.1, AC-2.2, AC-2.4, AC-2.5, AC-3.1, AC-3.2,
   AC-3.3, AC-5.1, AC-6.1, AC-6.2, UB-2, UB-3 — Pair: 1.3
-- [ ] 1.3 IMPL: D1 to D5: `CMD_WORKTREE_INSTALL` registered in `_parser` with `_add_command`, `OPTION_PATH` with
+- [x] 1.3 IMPL: D1 to D5: `CMD_WORKTREE_INSTALL` registered in `_parser` with `_add_command`, `OPTION_PATH` with
   metavar `WORKTREE`, `_command_worktree_install`, `worktree_request` (R1 to R3), `worktree_plan` (R4 to R6 on the
   sources, their bytes read, R9, then R7 and R8 on the destinations, every reason collected with `_collected`),
   `place_worktree` (`_write`, the read-back, `_undo`), `LINE_PLACED` and `LINE_INSTALLED`; D3's `carried_roots` and
@@ -104,7 +104,7 @@ python scripts/run_tests.py test/test_*_texts.py test/test_setup_prompts_*.py te
 
 The command holds `test/test_worktree_install_texts.py` and every `test/` module that reads an edited text or the map.
 
-- [ ] 2.1 TEST: `test/test_worktree_install_texts.py` (new), design § Testing Strategy "Text": the passages it lists,
+- [x] 2.1 TEST: `test/test_worktree_install_texts.py` (new), design § Testing Strategy "Text": the passages it lists,
   cut as `test_companion_texts.py` cuts them (`Cut`, `Section`, folded text, backticks dropped); T1 P-1.1, T2 P-4.2,
   T3 P-7.1, T4 P-7.2, T5 P-8.2, the step's command as each creation passage states it, with `src/hooks/gate_claim.py`
   loaded by path, `src/hooks/` first on `sys.path` and restored after, T6 P-8.3 (pins), T7 P-5.1 (pins: 1.2 wrote the
@@ -114,23 +114,23 @@ The command holds `test/test_worktree_install_texts.py` and every `test/` module
   `test_rule_8_keeps_its_text` differs at Rule 8's "lacks capabilities" sentence. — Files:
   test/test_worktree_install_texts.py, test/test_companion_texts.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-4.2,
   AC-5.1, AC-5.2, AC-7.1, AC-7.2, UB-1, UB-4, UB-5 — Pair: 2.2, 2.3, 2.4
-- [ ] 2.2 IMPL: `work-issue.md` (D7): Step 3's new bullet after the `git worktree add` bullet, before the
+- [x] 2.2 IMPL: `work-issue.md` (D7): Step 3's new bullet after the `git worktree add` bullet, before the
   `WORKTREE`/`BRANCH` record bullet and the venv bullet, holding the step's text as D7 lists it (the condition, the
   command, the failure path to "Escalation and the ambiguous-issue path"); Step 8's rework sentence "as Step 3 cuts
   it"; the carried-install clause in "Close out — every mode" and the escalation's first bullet, no command changed.
   — Files: clients/claude/commands/work-issue.md — Validates: AC-1.1, AC-1.2, AC-1.3, AC-4.2, AC-7.1, UB-1, UB-4 —
   Pair: 2.1
-- [ ] 2.3 IMPL: the orchestrator and `/close-session` (D7): `## PREPARE` step 2's sentences, the step's text as D7
+- [x] 2.3 IMPL: the orchestrator and `/close-session` (D7): `## PREPARE` step 2's sentences, the step's text as D7
   lists it, after the `git worktree add …` command sentence and before "Resolve and record", no step renumbered, its
   escalation `# Escalation`; `## MERGE_CLEANUP` step 4 "as PREPARE step 2 cuts it"; the carried-install clause in
   `## MERGE_CLEANUP` step 2, `## HAND_OFF` step 4's parenthesis and `close-session.md` Step 6, no command changed. —
   Files: clients/claude/agents/issue-work-orchestrator.md, clients/claude/commands/close-session.md — Validates:
   AC-1.1, AC-1.2, AC-1.3, AC-4.2, AC-7.1, UB-1, UB-4 — Pair: 2.1
-- [ ] 2.4 IMPL: `prompts/setup-claude.txt` (D8): Rule 8's sentence "The no-commit mode also lacks capabilities …"
+- [x] 2.4 IMPL: `prompts/setup-claude.txt` (D8): Rule 8's sentence "The no-commit mode also lacks capabilities …"
   without "the per-issue worktree's install (#178), ", its other clauses as the base holds them; Part 13's paragraph
   and the `/work-issue` mode's item 3 each gain D8's sentence. — Files: prompts/setup-claude.txt — Validates: AC-7.2
   — Pair: 2.1
-- [ ] 2.5 IMPL: D10: the `install_mode.py` entry names `worktree-install --path WORKTREE`, the `installer-e2e`
+- [x] 2.5 IMPL: D10: the `install_mode.py` entry names `worktree-install --path WORKTREE`, the `installer-e2e`
   sentence `test/e2e_installer/e2e_worktree_install.py`, every phrase this wave's `test/` modules read kept, the map
   under its cap. — Files: docs/forLLMConsumption.md — Validates: none (D10; `post-activity.md` item 3) — Pair: none;
   this wave's command keeps the map's existing pins green
