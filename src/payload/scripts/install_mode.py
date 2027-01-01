@@ -1,5 +1,6 @@
 """install_mode.py - the install mode of one clone, the worktree install (issue #178), the local writes of the
-no-commit install (issue #177), and the commands of the companion repository that holds the work products (issue #174).
+no-commit install (issue #177; the Kiro marker and the Kiro install state, issue #194), and the commands of the
+companion repository that holds the work products (issue #174).
 
 Installed from ``src/payload/scripts/install_mode.py`` to ``scripts/install_mode.py``, beside ``framework_settings.py``,
 ``framework_update_check.py`` and ``suite_semaphore.py``; it imports all three from its own directory, the last for the
@@ -10,8 +11,8 @@ export of the pinned release, before anything of the framework exists in the tar
 
 USAGE (from the project root)
   python scripts/install_mode.py get
-      prints one line: the mode the record holds; with no record, committed where .claude/FRAMEWORK_COMMIT exists,
-      else not-installed
+      prints one line: the mode the record holds; with no record, committed where .claude/FRAMEWORK_COMMIT or
+      .kiro/FRAMEWORK_COMMIT exists, else not-installed (issue #194)
   python scripts/install_mode.py get --disclosure
       prints one line: the record's "disclosure" member, required or not-required; unasked where there is no record
       or it holds no such member (issue #172)
@@ -22,9 +23,9 @@ USAGE (from the project root)
   python scripts/install_mode.py exclude ENTRY...
       appends, once each and in the order given, every ENTRY the clone's exclude file does not hold as a whole line;
       prints "excluded <entry>" for each entry appended, and writes nothing when every entry is present
-  python scripts/install_mode.py marker --line "<commit sha> <YYYY-MM-DD> <release tag>"
-      excludes /.claude/FRAMEWORK_COMMIT, then writes LINE and a line feed to .claude/FRAMEWORK_COMMIT; prints
-      "wrote .claude/FRAMEWORK_COMMIT"
+  python scripts/install_mode.py marker [--client {claude,kiro}] --line "<commit sha> <YYYY-MM-DD> <release tag>"
+      excludes /<marker>, then writes LINE and a line feed to <marker>: .claude/FRAMEWORK_COMMIT, or
+      .kiro/FRAMEWORK_COMMIT with --client kiro (issue #194); prints "wrote <marker>"
   python scripts/install_mode.py instructions --from FILE
       excludes /CLAUDE.local.md, then writes CLAUDE.local.md: the line @AGENTS.md and an empty line first where the
       root holds a file AGENTS.md and no line of FILE is exactly @AGENTS.md, then FILE's text with a final line feed;
@@ -169,7 +170,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple, TypeVar
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Set, Tuple, TypeVar
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/install_mode.py`, the interpreter already put this directory first; loaded by path, it
@@ -218,11 +219,13 @@ INFO_DIR_NAME = "info"
 EXCLUDE_FILENAME = "exclude"
 CLAUDE_DIR_NAME = ".claude"
 MARKER_RELATIVE = f"{CLAUDE_DIR_NAME}/{framework_update_check.MARKER_FILENAME}"
+#: Issue #194 design D2: the Kiro install's marker, which `marker --client kiro` writes.
+KIRO_DIR_NAME = ".kiro"
+KIRO_MARKER_RELATIVE = f"{KIRO_DIR_NAME}/{framework_update_check.MARKER_FILENAME}"
 LOCAL_INSTRUCTIONS = "CLAUDE.local.md"
 AGENTS_FILE = "AGENTS.md"
 IMPORT_LINE = f"@{AGENTS_FILE}".encode(encoding=TEXT_ENCODING)
 ENTRY_ANCHOR = "/"
-MARKER_ENTRY = f"{ENTRY_ANCHOR}{MARKER_RELATIVE}"
 INSTRUCTIONS_ENTRY = f"{ENTRY_ANCHOR}{LOCAL_INSTRUCTIONS}"
 
 # --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
@@ -246,6 +249,14 @@ MARKER_FIELD_PATTERNS: Tuple[re.Pattern[str], ...] = (
     framework_update_check.CALENDAR_DATE_RE,
     framework_update_check.RELEASE_TAG_RE,
 )
+
+# --- The clients' markers (issue #194, design D2) -------------------------------------------------------------------
+CLIENT_CLAUDE = "claude"
+CLIENT_KIRO = "kiro"
+CLIENTS: Tuple[str, ...] = (CLIENT_CLAUDE, CLIENT_KIRO)
+#: Each client to the marker `marker --client` writes, relative to the root: the `as_posix()` forms of
+#: `framework_update_check.MARKER_PATHS`, the markers `read_mode` reads where there is no record.
+MARKER_OF: Mapping[str, str] = {CLIENT_CLAUDE: MARKER_RELATIVE, CLIENT_KIRO: KIRO_MARKER_RELATIVE}
 
 # --- Git ------------------------------------------------------------------------------------------------------------
 GIT_PROGRAM = "git"
@@ -422,6 +433,8 @@ STEP_PREFIX = f"{CMD_WORKTREE_INSTALL}: "
 OPTION_MODE = "--mode"
 OPTION_DISCLOSURE = "--disclosure"
 OPTION_LINE = "--line"
+#: Issue #194 design D2: the client whose marker `marker` writes, one of `CLIENTS`.
+OPTION_CLIENT = "--client"
 OPTION_FROM = "--from"
 OPTION_MESSAGE_FILE = "--message-file"
 OPTION_SPEC = "--spec"
@@ -702,12 +715,14 @@ def _recorded_mode(*, path: Path) -> Optional[str]:
 
 
 def read_mode(*, clone: Clone) -> str:
-    """The install state: the record's mode; with no record, `committed` where the marker exists under the root, else
-    `not-installed`."""
+    """The install state: the record's mode; with no record, `committed` where `.claude/FRAMEWORK_COMMIT` or
+    `.kiro/FRAMEWORK_COMMIT` (`framework_update_check.MARKER_PATHS`) exists under the root, else `not-installed`. The
+    record is read first, so a malformed one raises `ModeRecordError` before any marker is looked at (issue #194
+    design D1)."""
     recorded = _recorded_mode(path=clone.record_path)
     if recorded is not None:
         return recorded
-    if (clone.root / MARKER_RELATIVE).exists():
+    if any((clone.root / marker).exists() for marker in framework_update_check.MARKER_PATHS):
         return MODE_COMMITTED
     return STATE_NOT_INSTALLED
 
@@ -901,14 +916,15 @@ def _refuse_marker_line(*, line: str) -> None:
         )
 
 
-def write_marker(*, clone: Clone, line: str) -> Path:
-    """Exclude `/.claude/FRAMEWORK_COMMIT`, then write `line` and a line feed to the marker; return its path. A
+def write_marker(*, clone: Clone, line: str, relative: str = MARKER_RELATIVE) -> Path:
+    """Exclude `/<relative>`, then write `line` and a line feed to the marker `relative` (a value of `MARKER_OF`:
+    `.claude/FRAMEWORK_COMMIT` by default, `.kiro/FRAMEWORK_COMMIT` for Kiro, issue #194 design D2); return its path. A
     malformed line or a tracked marker is refused before any write."""
     _refuse_marker_line(line=line)
-    _refuse_tracked(clone=clone, relative=MARKER_RELATIVE)
-    add_excludes(clone=clone, entries=(MARKER_ENTRY,))
-    path = clone.root / MARKER_RELATIVE
-    _write(path=path, data=(line + LINE_END).encode(encoding=TEXT_ENCODING), name=MARKER_RELATIVE)
+    _refuse_tracked(clone=clone, relative=relative)
+    add_excludes(clone=clone, entries=(f"{ENTRY_ANCHOR}{relative}",))
+    path = clone.root / relative
+    _write(path=path, data=(line + LINE_END).encode(encoding=TEXT_ENCODING), name=relative)
     return path
 
 
@@ -2557,8 +2573,10 @@ def _command_exclude(*, arguments: argparse.Namespace, root: Path) -> int:
 
 
 def _command_marker(*, arguments: argparse.Namespace, root: Path) -> int:
-    write_marker(clone=Clone.at(root=root), line=arguments.line)
-    _emit(text=LINE_WROTE.format(path=MARKER_RELATIVE))
+    """Issue #194 design D2: the marker of `--client` (`MARKER_OF`) written, then `wrote <marker>`."""
+    relative = MARKER_OF[arguments.client]
+    write_marker(clone=Clone.at(root=root), line=arguments.line, relative=relative)
+    _emit(text=LINE_WROTE.format(path=relative))
     return EXIT_OK
 
 
@@ -2666,8 +2684,16 @@ def _parser() -> argparse.ArgumentParser:
     marker = _add_command(
         commands=commands,
         name=CMD_MARKER,
-        help_text="exclude and write the untracked .claude/FRAMEWORK_COMMIT",
+        help_text=f"exclude and write the untracked {MARKER_RELATIVE}, or {KIRO_MARKER_RELATIVE} with {OPTION_CLIENT} "
+        f"{CLIENT_KIRO}",
         handler=_command_marker,
+    )
+    marker.add_argument(
+        OPTION_CLIENT,
+        choices=CLIENTS,
+        default=CLIENT_CLAUDE,
+        help=f"the client whose marker is written: {CLIENT_CLAUDE} ({MARKER_RELATIVE}, the default) or {CLIENT_KIRO} "
+        f"({KIRO_MARKER_RELATIVE})",
     )
     marker.add_argument(OPTION_LINE, required=True, help="'<commit sha> <YYYY-MM-DD> <release tag>'")
     instructions = _add_command(

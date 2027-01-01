@@ -90,14 +90,14 @@ its `set` (`test/forge/forge_no_commit_session.py`, `test/forge_gitlab/forge_no_
   `src/payload/scripts/install_mode.py` holds D8's `.kiro/FRAMEWORK_COMMIT`, `--client kiro`, `prompts/setup-kiro.txt`
   and `e2e_kiro_no_commit.py`. Red: today's bullet names none of them. — Files: `test/test_kiro_no_commit_texts.py`
   — Validates: D8 (no criterion) — Pair: 2.5
-- [ ] 2.4 IMPL: D1: `read_mode`'s fallback over `framework_update_check.MARKER_PATHS` under `clone.root`, the record
+- [x] 2.4 IMPL: D1: `read_mode`'s fallback over `framework_update_check.MARKER_PATHS` under `clone.root`, the record
   read first and `ModeRecordError` raised before any marker is looked at; `get`'s USAGE line and `read_mode`'s
   docstring. D2: `OPTION_CLIENT`, `CLIENT_CLAUDE`, `CLIENT_KIRO`, `CLIENTS`, `KIRO_DIR_NAME`, `KIRO_MARKER_RELATIVE`,
   `MARKER_OF`; `write_marker(*, clone, line, relative=MARKER_RELATIVE)`, `_refuse_marker_line` and `_refuse_tracked`
   before `add_excludes`; `MARKER_ENTRY` removed; `marker --client` parsed with `choices=CLIENTS`, default `claude`,
   `_command_marker` printing `wrote <relative>`; `marker`'s USAGE line and help text. Standard library only.
   — Files: `src/payload/scripts/install_mode.py` — Validates: AC-3.1, UB-2, UB-4, UB-5 — Pair: 2.1, 2.2
-- [ ] 2.5 IMPL: D8: the map's `src/payload/scripts/install_mode.py` bullet, keeping the phrases
+- [x] 2.5 IMPL: D8: the map's `src/payload/scripts/install_mode.py` bullet, keeping the phrases
   `test/test_install_mode_texts.py` `test_the_map_names_the_script` reads, the map under its cap; the
   `scripts/install_mode.py` row of `templates/README.md`, its "When to use" cell still starting with "Always" and
   naming "setup-claude's Rules 6, 8 and 9 and setup-kiro's Rules 7 and 8". — Files: `docs/forLLMConsumption.md`,

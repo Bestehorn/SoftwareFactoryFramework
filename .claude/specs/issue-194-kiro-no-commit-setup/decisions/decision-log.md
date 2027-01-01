@@ -177,3 +177,12 @@
 **Evidence:** review/spec-review/tasks-iteration-01.md; review/test-architect/tasks-iteration-01.md
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-021 — 2027-01-01T09:41:42Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The trunk 7ca1346 (#178's `worktree-install`) is merged into the branch (7943484) after wave 2's red commit and before its IMPL tasks, and wave 2's green capture adds `src/payload/test/test_install_mode_worktree.py`, the merged reader of `install_mode.py`.
+**Driver:** #178 landed in the two files tasks 2.4 and 2.5 edit (`src/payload/scripts/install_mode.py`, the map's install_mode bullet); `git merge-tree` reported no conflict.
+**Alternatives considered:** merge at F.1 step 1 only — the IMPL tasks would write against a base the trunk has left, and the conflict would come later in the same lines.
+**Evidence:** `git merge-tree --write-tree --name-only origin/main HEAD` exit 0; merge commit 7943484
+**Supersedes:** none
+**Artifacts touched:** the merge commit; evidence/green/wave-2.txt (its command list)
