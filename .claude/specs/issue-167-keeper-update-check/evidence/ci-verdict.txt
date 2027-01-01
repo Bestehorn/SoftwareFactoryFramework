@@ -1,0 +1,25 @@
+CI verdict on the pushed head f81c60da55b71f7bc2191662f38ec668164582a1 (PR #224), read through scripts/github_wrapper.py.
+
+$ python scripts/github_wrapper.py wait-run 53074135551 --timeout-seconds 540
+{"run_id": 53074135551, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53074135551"}
+exit=0
+
+$ python scripts/github_wrapper.py wait-run 53074135547 --timeout-seconds 540
+{"run_id": 53074135547, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53074135547"}
+exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53074135551
+164348320914   completed    success      e2e
+164348321137   completed    success      forge-gitlab
+164348321145   completed    success      verify (types)
+164348321284   completed    success      verify (security)
+164348321286   completed    success      installer-e2e (ubuntu-latest)
+164348321306   completed    success      verify (tests)
+164348321324   completed    success      forge
+164348321329   completed    success      verify (lint)
+164348321343   completed    success      installer-e2e (windows-latest)
+164352309329   completed    success      report
+
+From python scripts/github_wrapper.py get-logs 53074135551:
+- verify (tests): 11277 passed in 236.69s
+- e2e: test/e2e/e2e_keeper_update.py . ; 3 passed in 34.06s; CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
