@@ -152,3 +152,11 @@
 **Evidence:** test/test_install_mode_texts.py `test_rules_6_and_7_keep_their_reviewed_text`, `RULE_6_TEXT`, `RULE_7_TEXT`; design.md § Testing Strategy (TXT-18)
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-018 — 2027-01-01T07:42:56Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The design is approved after iteration 02 (all six lanes 0 A, 0 B), with its three C/D findings applied once by the orchestrator, and goes to TASKS.
+**Driver:** review/<lane>/iteration-02.md, every lane CLEAN; iteration 01's two B (security B1, test-architect B1) closed.
+**Evidence:** review/review-latest.md; review/security/iteration-02.md; review/test-architect/iteration-02.md
+**Supersedes:** none
+**Artifacts touched:** design.md, review/review-latest.md

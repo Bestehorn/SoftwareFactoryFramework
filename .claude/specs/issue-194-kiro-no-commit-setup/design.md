@@ -472,13 +472,15 @@ child whose working directory is the target, the checkout's `src/payload/scripts
    `src/hooks/` files of 8A.2's copy list into `.kiro/hooks-bin/` and `tests/`; `clients/common/phases/` into
    `.kiro/specs/_workflow/phases/` and `review-contract`, `delivery`, `wrapper-text` of `clients/common/docs/` into
    `.kiro/docs/`, both with the `kiro` rewrites of `framework_installer/layout.json`. Then, under `.kiro/steering/`,
-   the files taken from `prompts/setup-kiro.txt` with the cuts of TXT-11, TXT-12 and TXT-17:
+   the files taken from `prompts/setup-kiro.txt` with the section cuts of `test/test_kiro_no_commit_texts.py`
+   (TXT-11, TXT-12, TXT-17), that module loaded by path as the update check's end-to-end module is:
    `native-tools-over-shell.md` (8.37's fenced block, Rule 8's search bullet after its search bullet) and
    `git-workflow-shared.md` (9.4's fenced block, Step A's paragraph replaced by Rule 8's remedy); and the files the
    fixture writes itself: `git-commit.kiro.hook` under `.kiro/hooks/` (9.5's fields as JSON),
    `.kiro/settings/mcp.json` (Part 0.1, an empty `mcpServers`), `.kiro/settings.json` (PART 11). The module reads
-   the prompt with `Path.read_text`, whose universal newlines (docs.python.org/3/library/functions.html#open) give
-   the Windows leg's CRLF checkout the same cuts and the same replacement.
+   the prompt with `Path.read_text(encoding="utf-8")`, whose universal newlines
+   (docs.python.org/3/library/functions.html#open) give the Windows leg's CRLF checkout the same cuts and the same
+   replacement.
 6. `marker --client kiro --line <MARKER_LINE>`, its sha one repeated digit so the secret scan passes it.
 7. `get` and `get --disclosure` from `T/scripts/install_mode.py`.
 
@@ -529,7 +531,8 @@ excluded or deleted.
 ## Residuals
 
 - Work-session texts of a no-commit install → #196: 9.1's SKIPPED remedy edits `pyproject.toml`; 9.4's Steps C to F
-  commit and push, Step E under `required` too, where `-o merge_request.create` opens a GitLab merge request unrefused.
+  commit and push, Step E under `required` too, and a push that carries GitLab's `-o merge_request.create` opens a
+  merge request with no wrapper call.
 - The update of a Kiro no-commit install writes its marker with `install_mode.py marker --client kiro` → #195.
 - A target that tracks `.kiro` as a symlink gets every `.kiro/` write outside its tree → ledger.
 - A `.gitignore` that re-includes `/.kiro` itself makes item 14's delete rule remove the install → ledger.
