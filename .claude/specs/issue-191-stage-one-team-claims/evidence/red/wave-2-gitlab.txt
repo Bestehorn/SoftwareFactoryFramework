@@ -1,0 +1,946 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_gitlab_wrapper_marker.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_team_claims.py test/test_gitlab_wrapper_contract.py test/test_gitlab_api_properties.py src/payload/test/test_gitlab_api_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [470 items]
+
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+...........................................F............................ [ 61%]
+...............F....F.F.F......F.F.F.FFF.F.F.FFF.F.F.FF.F.F.FFF.F.F.FFFF [ 76%]
+FFFFFFFFFF.F.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.F.F.F.F...F.F... [ 91%]
+......................................                                   [100%]
+================================== FAILURES ===================================
+_____________________ test_every_subcommand_is_classified _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_wrapper_no_commit.py:782: in test_every_subcommand_is_classified
+    assert missing == [], f"{fx.WRAPPER_FILE} does not define design C3's and C4's {missing}"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_wrapper.py does not define design C3's and C4's ['CLAIMS_WRITE', 'CLAIMS_READ']
+E   assert ['CLAIMS_WRIT...'CLAIMS_READ'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mCLAIMS_WRITE[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-json-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_ test_an_import_of_install_mode_that_raises_refuses_naming_it[issue-claims-module-not-found-naming-another-module] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_no_commit.py:1125: in test_an_import_of_install_mode_that_raises_refuses_naming_it
+    assert control.requests or control.steward_calls, f"the control run sent nothing: {outcome_of(run=control)}"
+E   AssertionError: the control run sent nothing: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; steward []; logged []
+E   assert (() or ())
+E    +  where () = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar..., claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), steward_calls=(), messages=()).requests
+E    +  and   () = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar..., claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), steward_calls=(), messages=()).steward_calls
+_ test_an_import_of_install_mode_that_raises_refuses_naming_it[issue-claims-runtime-error] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_no_commit.py:1125: in test_an_import_of_install_mode_that_raises_refuses_naming_it
+    assert control.requests or control.steward_calls, f"the control run sent nothing: {outcome_of(run=control)}"
+E   AssertionError: the control run sent nothing: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; steward []; logged []
+E   assert (() or ())
+E    +  where () = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar..., claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), steward_calls=(), messages=()).requests
+E    +  and   () = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar..., claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), steward_calls=(), messages=()).steward_calls
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-utf-8-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[another-mode-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+__ test_team_start_claims_on_the_place_and_only_reads_the_target[both-paths] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:644: in test_team_start_claims_on_the_place_and_only_reads_the_target
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_claims_on_the_0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_claims_on_the_0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_start_claims_on_the_place_and_only_reads_the_target[both-numeric] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:644: in test_team_start_claims_on_the_place_and_only_reads_the_target
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_claims_on_the_1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_claims_on_the_1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______________ test_team_start_refuses_an_issue_that_is_not_open ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:659: in test_team_start_refuses_an_issue_that_is_not_open
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_refuses_an_iss0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_refuses_an_iss0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-null-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_______ test_team_start_refuses_another_holder_or_none[another-claimer] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:684: in test_team_start_refuses_another_holder_or_none
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_refuses_anothe0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_refuses_anothe0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_start_refuses_another_holder_or_none[no-claimer] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:684: in test_team_start_refuses_another_holder_or_none
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_refuses_anothe1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_refuses_anothe1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___________________ test_team_start_reclaims_its_own_label ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:702: in test_team_start_reclaims_its_own_label
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_reclaims_its_o0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_reclaims_its_o0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_______ test_team_start_loses_a_concurrent_create[409-another-claimer] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:769: in test_team_start_loses_a_concurrent_create
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_loses_a_concur0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_loses_a_concur0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-number-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+___________ test_team_start_loses_a_concurrent_create[409-no-label] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:769: in test_team_start_loses_a_concurrent_create
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_loses_a_concur1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_loses_a_concur1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___________ test_team_start_loses_a_concurrent_create[403-no-label] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:769: in test_team_start_loses_a_concurrent_create
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_loses_a_concur2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_loses_a_concur2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________ test_team_start_fails_when_the_fresh_read_shows_no_label ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:789: in test_team_start_fails_when_the_fresh_read_shows_no_label
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_fails_when_the0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_start_fails_when_the0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-list-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+____________ test_team_release_retires_its_own_label_on_the_place _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:814: in test_team_release_retires_its_own_label_on_the_place
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_retires_its_0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_retires_its_0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______ test_team_release_refuses_another_or_no_claimer[another-claimer] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:829: in test_team_release_refuses_another_or_no_claimer
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_refuses_anot0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_refuses_anot0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_release_refuses_another_or_no_claimer[no-claimer] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:829: in test_team_release_refuses_another_or_no_claimer
+    assert run.exit_code == EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_refuses_anot1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_refuses_anot1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+________________ test_team_release_of_no_label_writes_nothing _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:842: in test_team_release_of_no_label_writes_nothing
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_of_no_label_0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_of_no_label_0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-one-part-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+___________ test_team_release_by_claim_host[another-host-matching] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:872: in test_team_release_by_claim_host
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___________ test_team_release_by_claim_host[this-host-another-run] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:872: in test_team_release_by_claim_host
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_release_by_claim_host[another-host-not-matching] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:872: in test_team_release_by_claim_host
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________________ test_team_release_by_claim_host[no-claimer] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:872: in test_team_release_by_claim_host
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-whitespace-issue-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:986: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert_read_as_the_control(run=run, control=control, record=harness.shown_record)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:608: in assert_read_as_the_control
+    assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+__________________ test_team_release_by_claim_host[no-label] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:872: in test_team_release_by_claim_host
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos4/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_by_claim_hos4/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue start', 'group/target'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___________________ test_team_release_counts_a_404_retired ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:887: in test_team_release_counts_a_404_retired
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_counts_a_4040/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_team_release_counts_a_4040/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-path-in-other-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue start', 'Group/TARGET'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-no-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:923: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert run.exit_code == exit_code, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 3
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue start', '8086421'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:923: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert run.exit_code == exit_code, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 0
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-id-with-a-leading-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue start', '08086421'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-no-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:923: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert run.exit_code == exit_code, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 0
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse4/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue release', 'group/target'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse4/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:923: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert run.exit_code == exit_code, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 0
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-path-in-other-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse5/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue release', 'Group/TARGET'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse5/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse6/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue release', '8086421'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse6/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-id-with-a-leading-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse7/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('issue release', '08086421'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_bad_claims_place_refuse7/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1008: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-numeric-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-path-in-other-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1008: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1008: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-id-with-a-leading-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1008: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()), texts=('issue claims', 'group/target'))
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-path-in-other-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()), texts=('issue claims', 'Group/TARGET'))
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-text-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/8086421/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()), texts=('issue claims', '8086421'))
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-id-with-a-leading-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1010: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert len(naming(run=run, texts=(verb_words(argv=argv), place))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()), texts=('issue claims', '08086421'))
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-numeric-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1080: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...tlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-text-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-text-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-numeric-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re4/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re4/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-numeric-target] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1094: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re14/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re14/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-numeric-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re5/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re5/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-start-path-target] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1094: in test_a_mixed_form_target_is_refused_after_one_read
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re15/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_a_mixed_form_target_is_re15/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re6/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re6/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________ test_the_list_verb_prints_every_claim_label_of_the_place ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1150: in test_the_list_verb_prints_every_claim_label_of_the_place
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re7/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...0550011', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/7700550011[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re7/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______ test_the_list_verb_reads_the_target_outside_team_mode[no-record] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1172: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re8/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re8/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______ test_the_list_verb_reads_the_target_outside_team_mode[committed] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1172: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_ test_the_list_verb_reads_the_target_outside_team_mode[no-commit-without-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1172: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()).exit_code
+_ test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-text-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1081: in test_a_mixed_form_target_is_refused_after_one_read
+    assert sent(run=run) == expected(answers=(read,)), outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re9/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == [('GET', 'htt...Fclaims', ())]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/group[39;49;00m[33m%2F[39;49;00m[33mclaims[39;49;00m[33m'[39;49;00m, ())[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw1/test_a_mixed_form_target_is_re9/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-start-a-path-outside-the-test-prefix] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1199: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert len(naming(run=run, texts=(place, MARKER_OPTION))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('group/real', 'sff_test_marker'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai0/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-start-a-numeric-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1199: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert len(naming(run=run, texts=(place, MARKER_OPTION))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue start: this clone is a no-commit install (D:/User...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('123', 'sff_test_marker'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue start: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai1/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-release-a-path-outside-the-test-prefix] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1199: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert len(naming(run=run, texts=(place, MARKER_OPTION))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('group/real', 'sff_test_marker'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai2/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-release-a-numeric-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1199: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert len(naming(run=run, texts=(place, MARKER_OPTION))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; logged ["issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(), messages=("issue release: this clone is a no-commit install (D:/Us...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)), texts=('123', 'sff_test_marker'))
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:798 issue release: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_the_marker_refuses_a_clai3/clone/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claim-check-a-path-outside-the-test-prefix] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1197: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claim-check-a-numeric-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1197: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7']; logged ['GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:747 GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target/issues/7 answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:749 {"message": "403 Forbidden"}
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claims-a-path-outside-the-test-prefix] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1199: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert len(naming(run=run, texts=(place, MARKER_OPTION))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()), texts=('group/real', 'sff_test_marker'))
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claims-a-numeric-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1199: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert len(naming(run=run, texts=(place, MARKER_OPTION))) == 1, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'claims' (choose from list, show, create, comment, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []; logged []
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...ent, search, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=(), messages=()), texts=('123', 'sff_test_marker'))
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_subcommand_is_classified
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-json-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_import_of_install_mode_that_raises_refuses_naming_it[issue-claims-module-not-found-naming-another-module]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_import_of_install_mode_that_raises_refuses_naming_it[issue-claims-runtime-error]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-utf-8-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[another-mode-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_claims_on_the_place_and_only_reads_the_target[both-paths]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_claims_on_the_place_and_only_reads_the_target[both-numeric]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_refuses_an_issue_that_is_not_open
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-null-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_refuses_another_holder_or_none[another-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_refuses_another_holder_or_none[no-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_reclaims_its_own_label
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[409-another-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-number-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[409-no-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[403-no-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_start_fails_when_the_fresh_read_shows_no_label
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-list-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_retires_its_own_label_on_the_place
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_refuses_another_or_no_claimer[another-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_refuses_another_or_no_claimer[no-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_of_no_label_writes_nothing
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-one-part-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_by_claim_host[another-host-matching]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_by_claim_host[this-host-another-run]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_by_claim_host[another-host-not-matching]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_by_claim_host[no-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-whitespace-issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_by_claim_host[no-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_release_counts_a_404_retired
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-path-in-other-case]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-no-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-start-the-target-id-with-a-leading-zero]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-no-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-label]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-path-in-other-case]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-release-the-target-id-with-a-leading-zero]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-path-in-other-case]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claim-check-the-target-id-with-a-leading-zero]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-path-in-other-case]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[issue-claims-the-target-id-with-a-leading-zero]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claim-check-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-claims-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-no-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-numeric-target]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-answering-a-numeric-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-start-path-target]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_list_verb_prints_every_claim_label_of_the_place
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-the-target-path]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[no-record]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-no-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[committed]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[no-commit-without-claims]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_a_mixed_form_target_is_refused_after_one_read[issue-release-answering-a-text-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-start-a-path-outside-the-test-prefix]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-start-a-numeric-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-release-a-path-outside-the-test-prefix]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-release-a-numeric-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claim-check-a-path-outside-the-test-prefix]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claim-check-a-numeric-id]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claims-a-path-outside-the-test-prefix]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[issue-claims-a-numeric-id]
+================= 89 failed, 381 passed in 280.65s (0:04:40) ==================
+exit=1

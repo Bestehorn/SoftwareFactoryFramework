@@ -15,7 +15,10 @@
 * a no-commit install (issue #172, design C4): where the clone's git common directory holds the mode record naming
   `no-commit`, the claim gate allows an issue's worktree without running the wrapper, and the loop gate releases a
   single-issue run at a completion value without asking `check-handoff`. A malformed or `committed` record keeps
-  today's behaviour (UB-1). That arena is a real checkout too, for the same reason.
+  today's behaviour (UB-1). That arena is a real checkout too, for the same reason;
+* team mode (issue #191, design C5): where that no-commit record also holds a claims place, the claim gate runs the
+  wrapper's one `issue claim-check` as a committed install does; a no-commit record with no claims place keeps the
+  allow without the wrapper (UB-2).
 """
 
 from __future__ import annotations
@@ -216,6 +219,17 @@ NO_COMMIT_INSTALL_TEXT = "no-commit install"
 DONE_SINGLE_ISSUE_RUN = "MODE: SINGLE_ISSUE\nStatus: IN_PROGRESS\nPhase: DONE\nCURRENT_ISSUE: 7\n"
 CHECK_HANDOFF_ARGV = ["check-handoff", "7"]
 HANDOFF_NOT_YET_EXIT = 4  # the wrapper's check-handoff: not yet (gate_issue_loop.HANDOFF_REFUSED)
+# --- team mode (issue #191, design C1, C2 and C5) ---------------------------------------------------------------------
+#: The record's member naming the team's claims place, spelled out rather than taken from hooklib (install_mode.py's
+#: FIELD_CLAIMS), and a place `install_mode.py set --claims` accepts: two non-empty `/`-separated parts.
+INSTALL_MODE_CLAIMS_MEMBER = "claims"
+TEAM_CLAIMS_PLACE = "team-owner/team-claims"
+#: The hooklib reader of the claims place (design C2), read after an assertion that it exists.
+CLAIMS_READER_FUNCTION = "recorded_claims_place"
+#: The wrapper's usage error: no verdict, so the gate allows with its note (`gate_claim._no_verdict`).
+WRAPPER_USAGE_EXIT = 2
+#: How the claim gate's no-verdict note opens for the issue of WORKTREE_COMMAND.
+NO_VERDICT_NOTE = "claim-before-worktree: no verdict for issue #7"
 
 
 @pytest.fixture
@@ -1233,6 +1247,62 @@ def test_a_committed_record_keeps_claim_check_and_check_handoff(
     assert found == (BLOCKED_EXIT, [(TARGET_LABEL, case.argv, arena.resolve())]), (
         f"{case.name}: (the gate's exit, the wrapper calls) with a committed record; found {found}, the gate said "
         f"{decision.stderr!r}"
+    )
+
+
+# ------------------------------------------------------------------------------------- team mode (#191 C5)
+
+
+def team_mode_record(*, place: str) -> bytes:
+    """The bytes `install_mode.py set --mode no-commit --claims=<place>` writes: the JSON object, indented, and a line
+    end."""
+    document = {INSTALL_MODE_MEMBER: NO_COMMIT_MODE, INSTALL_MODE_CLAIMS_MEMBER: place}
+    text = json.dumps(obj=document, indent=INSTALL_MODE_JSON_INDENT) + "\n"
+    return text.encode(encoding="utf-8")
+
+
+class TeamClaimCase(NamedTuple):
+    """The exit of the wrapper's `claim-check` in team mode, and the gate's verdict on it as in a committed install
+    (AC-4.1): the gate's exit and whether its stderr carries the no-verdict note."""
+
+    name: str
+    code: int
+    exit_code: int
+    note: bool
+
+
+TEAM_CLAIM_CASES = (
+    TeamClaimCase(name="unclaimed-blocks", code=UNCLAIMED_EXIT, exit_code=BLOCKED_EXIT, note=False),
+    TeamClaimCase(name="claimed-allows", code=ALLOWED_EXIT, exit_code=ALLOWED_EXIT, note=False),
+    TeamClaimCase(name="usage-error-allows-with-the-note", code=WRAPPER_USAGE_EXIT, exit_code=ALLOWED_EXIT, note=True),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=TEAM_CLAIM_CASES, ids=[case.name for case in TEAM_CLAIM_CASES])
+def test_team_mode_runs_one_claim_check(arena: Path, tmp_path: Path, case: TeamClaimCase) -> None:
+    """AC-4.1, UB-2: with a no-commit mode record that holds a claims place, the claim gate runs the wrapper's one
+    `issue claim-check <N>` in the arena, as in a committed install, and its verdict follows that check's exit: 3
+    blocks, 0 allows, and any other exit allows with the no-verdict note."""
+    calls = tmp_path / CALLS_NAME
+    record_install_mode(arena=arena, data=team_mode_record(place=TEAM_CLAIMS_PLACE))
+    reader = getattr(lib, CLAIMS_READER_FUNCTION, None)
+    assert reader is not None, f"hooklib defines {CLAIMS_READER_FUNCTION} (issue #191, design C2)"
+    read = (lib.no_commit_install(project_dir=arena), reader(project_dir=arena))
+    assert read == (True, TEAM_CLAIMS_PLACE), (
+        f"(a no-commit install, the claims place) the arena's record reads as should be (True, {TEAM_CLAIMS_PLACE!r}); "
+        f"found {read}"
+    )
+    install_wrapper(directory=arena, name=GITHUB_WRAPPER, label=TARGET_LABEL, calls=calls, code=case.code)
+    decision = claim(arena=arena, command=WORKTREE_COMMAND)
+    found = recorded_calls(calls=calls)
+    assert found == [(TARGET_LABEL, CLAIM_CHECK_ARGV, arena.resolve())], (
+        f"{case.name}: one claim-check by the arena's wrapper in the arena in team mode; recorded {found}, the gate "
+        f"said {decision.stderr!r}"
+    )
+    verdict = (decision.exit_code, NO_VERDICT_NOTE in decision.stderr)
+    assert verdict == (case.exit_code, case.note), (
+        f"{case.name}: (the gate's exit, the no-verdict note) after a claim-check exit of {case.code} should be "
+        f"({case.exit_code}, {case.note}); found {verdict}, the gate said {decision.stderr!r}"
     )
 
 

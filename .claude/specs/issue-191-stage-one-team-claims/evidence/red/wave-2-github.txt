@@ -1,0 +1,1178 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py src/payload/test/test_github_wrapper_marker.py src/payload/test/test_github_wrapper_no_commit.py src/payload/test/test_github_wrapper_team_claims.py src/payload/test/test_wrapper_delivery.py test/test_github_wrapper_contract.py test/test_github_wrapper_fork_parity.py test/test_github_wrapper_coverage.py src/payload/test/test_github_api_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1041 items]
+
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+.................F.....................................................F [ 48%]
+.FFF.FF.......FF.FF.F.FF.FF.F.FF.FF.F.FF.F.FF.FF.F.FF.F.FF.FF.F.F.F..... [ 55%]
+....F.....F.....F....F.FFF.F.FFF.FF.F.FF.FFF.F.FF.F.......F.......F.F.F. [ 62%]
+F.F.F.F.F.....F...........................F........F..F..F.....F...F...F [ 69%]
+.FFFFFFFFFFFFFFFFFFFFFFFFF.............................................. [ 76%]
+........................................................................ [ 82%]
+........................................................................ [ 89%]
+........................................................................ [ 96%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_____________________ test_every_subcommand_is_classified _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_wrapper_no_commit.py:756: in test_every_subcommand_is_classified
+    assert missing == [], f"{ENTRY_SCRIPT} defines no {missing} (design C3 step 1, issue #191 design C3)"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py defines no ['CLAIMS_WRITE', 'CLAIMS_READ'] (design C3 step 1, issue #191 design C3)
+E   assert ['CLAIMS_WRIT...'CLAIMS_READ'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mCLAIMS_WRITE[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_failing_install_mode_import_refuses_naming_it[list-claims-another-module-not-found] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1659: in test_a_failing_install_mode_import_refuses_naming_it
+    assert_the_control_reads(control=control)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1625: in assert_the_control_reads
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; requests []; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...get-pr-checks, approve-pr, merge-pr, delete-remote-branch)\n", requests=(), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_a_failing_install_mode_import_refuses_naming_it[list-claims-a-name-not-found] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1659: in test_a_failing_install_mode_import_refuses_naming_it
+    assert_the_control_reads(control=control)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1625: in assert_the_control_reads
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; requests []; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...get-pr-checks, approve-pr, merge-pr, delete-remote-branch)\n", requests=(), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_a_failing_install_mode_import_refuses_naming_it[list-claims-runtime-error] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1659: in test_a_failing_install_mode_import_refuses_naming_it
+    assert_the_control_reads(control=control)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1625: in assert_the_control_reads
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; requests []; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...get-pr-checks, approve-pr, merge-pr, delete-remote-branch)\n", requests=(), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_a_failing_install_mode_import_refuses_naming_it[issue-claims-another-module-not-found] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1659: in test_a_failing_install_mode_import_refuses_naming_it
+    assert_the_control_reads(control=control)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1625: in assert_the_control_reads
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; requests []; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...t, release, label-add, label-remove, assign, search, list)\n", requests=(), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_a_failing_install_mode_import_refuses_naming_it[issue-claims-a-name-not-found] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1659: in test_a_failing_install_mode_import_refuses_naming_it
+    assert_the_control_reads(control=control)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1625: in assert_the_control_reads
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; requests []; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...t, release, label-add, label-remove, assign, search, list)\n", requests=(), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_a_failing_install_mode_import_refuses_naming_it[issue-claims-runtime-error] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1659: in test_a_failing_install_mode_import_refuses_naming_it
+    assert_the_control_reads(control=control)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_no_commit.py:1625: in assert_the_control_reads
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+E   AssertionError: the control run failed: exit 2; stdout ''; requests []; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...t, release, label-add, label-remove, assign, search, list)\n", requests=(), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_team_start_claims_on_the_place_and_only_reads_the_target[start-issue] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:519: in test_team_start_claims_on_the_place_and_only_reads_the_target
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_claims_on_the_0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_claims_...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_claims_on_the_0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_start_claims_on_the_place_and_only_reads_the_target[issue-start] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:519: in test_team_start_claims_on_the_place_and_only_reads_the_target
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["issue start: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_claims_on_the_1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_claims_...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 issue start: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_claims_on_the_1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_______ test_team_start_refuses_an_issue_that_is_not_open[start-issue] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:547: in test_team_start_refuses_an_issue_that_is_not_open
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_refuses_an_iss0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_refuses...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_refuses_an_iss0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_______ test_team_start_refuses_an_issue_that_is_not_open[issue-start] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:547: in test_team_start_refuses_an_issue_that_is_not_open
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["issue start: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_refuses_an_iss1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_refuses...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 issue start: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_refuses_an_iss1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_______ test_team_start_refuses_another_holder_or_none[another-claimer] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:584: in test_team_start_refuses_another_holder_or_none
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_refuses_anothe0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_refuses...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_refuses_anothe0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___ test_team_start_refuses_another_holder_or_none[another-claimer-forced] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:584: in test_team_start_refuses_another_holder_or_none
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_refuses_anothe1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_refuses...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_refuses_anothe1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_start_refuses_another_holder_or_none[no-claimer] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:584: in test_team_start_refuses_another_holder_or_none
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_refuses_anothe2\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_refuses...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_refuses_anothe2\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______ test_team_start_refuses_another_holder_or_none[no-claimer-forced] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:584: in test_team_start_refuses_another_holder_or_none
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_refuses_anothe3\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_refuses...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_refuses_anothe3\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_____________ test_team_start_reclaims_its_own_label[re-claimed] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:617: in test_team_start_reclaims_its_own_label
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_reclaims_its_o0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_reclaim...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_reclaims_its_o0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___________ test_team_start_reclaims_its_own_label[strict-refused] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:614: in test_team_start_reclaims_its_own_label
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_reclaims_its_o1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_reclaim...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_reclaims_its_o1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______ test_team_start_loses_a_concurrent_create[re-read-names-another] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:653: in test_team_start_loses_a_concurrent_create
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_loses_a_concur0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_loses_a...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_loses_a_concur0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+________ test_team_start_loses_a_concurrent_create[re-read-shows-none] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:653: in test_team_start_loses_a_concurrent_create
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_loses_a_concur1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_loses_a...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_loses_a_concur1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________ test_team_start_fails_when_the_fresh_read_shows_no_label ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:684: in test_team_start_fails_when_the_fresh_read_shows_no_label
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_start_fails_when_the0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_start_fails_w...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_start_fails_when_the0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_____ test_team_release_retires_its_own_label_on_the_place[release-issue] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:716: in test_team_release_retires_its_own_label_on_the_place
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_retires_its_0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_retir...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_retires_its_0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_____ test_team_release_retires_its_own_label_on_the_place[issue-release] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:716: in test_team_release_retires_its_own_label_on_the_place
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["issue release: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_retires_its_1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_retir...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 issue release: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_retires_its_1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+______ test_team_release_refuses_another_or_no_claimer[another-claimer] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:750: in test_team_release_refuses_another_or_no_claimer
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_refuses_anot0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_refus...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_refuses_anot0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__ test_team_release_refuses_another_or_no_claimer[another-run-of-this-host] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:750: in test_team_release_refuses_another_or_no_claimer
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_refuses_anot1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_refus...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_refuses_anot1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_release_refuses_another_or_no_claimer[no-claimer] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:750: in test_team_release_refuses_another_or_no_claimer
+    assert run.exit_code == fx.EXIT_API_ERROR, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_refuses_anot2\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_refus...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   1 = fx.EXIT_API_ERROR
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_refuses_anot2\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_release_of_no_label_writes_nothing[release-issue] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:776: in test_team_release_of_no_label_writes_nothing
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_of_no_label_0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_of_no...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_of_no_label_0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_________ test_team_release_of_no_label_writes_nothing[issue-release] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:776: in test_team_release_of_no_label_writes_nothing
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["issue release: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_of_no_label_1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_of_no...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 issue release: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_of_no_label_1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________ test_team_release_by_claim_host[that-hosts-label-retired] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:812: in test_team_release_by_claim_host
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_by_claim_hos0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_by_cl...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_by_claim_hos0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________ test_team_release_by_claim_host[another-hosts-label-kept] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:812: in test_team_release_by_claim_host
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_by_claim_hos1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_by_cl...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_by_claim_hos1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________ test_team_release_by_claim_host[a-label-naming-none-kept] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:812: in test_team_release_by_claim_host
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_by_claim_hos2\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_by_cl...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_by_claim_hos2\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+__________________ test_team_release_by_claim_host[no-label] __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:812: in test_team_release_by_claim_host
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_by_claim_hos3\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_by_cl...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_by_claim_hos3\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___________________ test_team_release_counts_a_404_retired ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:838: in test_team_release_counts_a_404_retired
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_team_release_counts_a_4040\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_release_count...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_team_release_counts_a_4040\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-held-on-the-place-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:883: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert_after_the_target_check(run=run, expected=(ISSUE_READ, PLACE_LABEL_READ), ordered=False)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:451: in assert_after_the_target_check
+    assert sorted(requests[:2]) == TARGET_CHECK_REQUESTS, (
+E   AssertionError: the run does not start with the target check's repository reads: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...team/claims')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-held-on-the-place-issue-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:883: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert_after_the_target_check(run=run, expected=(ISSUE_READ, PLACE_LABEL_READ), ordered=False)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:451: in assert_after_the_target_check
+    assert sorted(requests[:2]) == TARGET_CHECK_REQUESTS, (
+E   AssertionError: the run does not start with the target check's repository reads: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...team/claims')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-none-on-the-place-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:882: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert run.exit_code == expected, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 0 == 3
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_claim_check_e...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-none-on-the-place-issue-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:882: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert run.exit_code == expected, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 0 == 3
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_team_claim_check_e...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-held-on-the-place-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:883: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert_after_the_target_check(run=run, expected=(ISSUE_READ, PLACE_LABEL_READ), ordered=False)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:451: in assert_after_the_target_check
+    assert sorted(requests[:2]) == TARGET_CHECK_REQUESTS, (
+E   AssertionError: the run does not start with the target check's repository reads: exit 0; stdout '{\n  "number": 5,\n  "state": "closed",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...team/claims')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-held-on-the-place-issue-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:883: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert_after_the_target_check(run=run, expected=(ISSUE_READ, PLACE_LABEL_READ), ordered=False)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:451: in assert_after_the_target_check
+    assert sorted(requests[:2]) == TARGET_CHECK_REQUESTS, (
+E   AssertionError: the run does not start with the target check's repository reads: exit 0; stdout '{\n  "number": 5,\n  "state": "closed",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...team/claims')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-none-on-the-place-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:883: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert_after_the_target_check(run=run, expected=(ISSUE_READ, PLACE_LABEL_READ), ordered=False)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:451: in assert_after_the_target_check
+    assert sorted(requests[:2]) == TARGET_CHECK_REQUESTS, (
+E   AssertionError: the run does not start with the target check's repository reads: exit 0; stdout '{\n  "number": 5,\n  "state": "closed",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...team/claims')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-none-on-the-place-issue-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:883: in test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label
+    assert_after_the_target_check(run=run, expected=(ISSUE_READ, PLACE_LABEL_READ), ordered=False)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:451: in assert_after_the_target_check
+    assert sorted(requests[:2]) == TARGET_CHECK_REQUESTS, (
+E   AssertionError: the run does not start with the target check's repository reads: exit 0; stdout '{\n  "number": 5,\n  "state": "closed",\n  "labels": [\n    "in-progress"\n  ],\n  "assignees": [\n    "hubot"\n  ],\n  "claimed": true,\n  "exit_code": 0\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...team/claims')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-utf-8-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu3/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-json-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu7/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-an-object-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu11/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+____ test_the_list_verb_prints_every_claim_label_of_the_place[list-claims] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1170: in test_the_list_verb_prints_every_claim_label_of_the_place
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_prints_ever0/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+___ test_the_list_verb_prints_every_claim_label_of_the_place[issue-claims] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1170: in test_the_list_verb_prints_every_claim_label_of_the_place
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_prints_ever1/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[another-mode-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu15/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_the_list_verb_reads_the_target_outside_team_mode[no-record-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1207: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_reads_the_t0/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_the_list_verb_reads_the_target_outside_team_mode[no-record-issue-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1207: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_reads_the_t1/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_the_list_verb_reads_the_target_outside_team_mode[committed-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1207: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_reads_the_t2/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_the_list_verb_reads_the_target_outside_team_mode[committed-issue-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1207: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_reads_the_t3/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_the_list_verb_reads_the_target_outside_team_mode[no-commit-without-claims-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1207: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_reads_the_t4/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_the_list_verb_reads_the_target_outside_team_mode[no-commit-without-claims-issue-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1207: in test_the_list_verb_reads_the_target_outside_team_mode
+    assert run.exit_code == fx.EXIT_OK, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_list_verb_reads_the_t5/team'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-null-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu19/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-start-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1256: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert_one_message(run=run, texts=(MARKER_OPTION, NAMED_PLACE.format(place=place)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['sff_test_marker', 'claims place owner/real']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw0\\test_the_marker_refuses_a_clai0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw0\test_the_marker_refuses_a_clai0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-release-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1256: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert_one_message(run=run, texts=(MARKER_OPTION, NAMED_PLACE.format(place=place)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['sff_test_marker', 'claims place owner/real']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw0\\test_the_marker_refuses_a_clai1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw0\test_the_marker_refuses_a_clai1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-claim-check] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1254: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/sff-test-target/issues/5', 'GET https://api.github.com/repos/o/sff-test-target/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_marker_refuses...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1256: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert_one_message(run=run, texts=(MARKER_OPTION, NAMED_PLACE.format(place=place)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['sff_test_marker', 'claims place owner/real']: exit 2; stdout ''; requests []; log []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-a-number-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu23/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-start-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1256: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert_one_message(run=run, texts=(MARKER_OPTION, NAMED_PLACE.format(place=place)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['sff_test_marker', 'claims place a/b/c']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw0\\test_the_marker_refuses_a_clai4\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw0\test_the_marker_refuses_a_clai4\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-release-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1256: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert_one_message(run=run, texts=(MARKER_OPTION, NAMED_PLACE.format(place=place)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['sff_test_marker', 'claims place a/b/c']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw0\\test_the_marker_refuses_a_clai5\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw0\test_the_marker_refuses_a_clai5\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-claim-check] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1254: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/sff-test-target/issues/5', 'GET https://api.github.com/repos/o/sff-test-target/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw0/test_the_marker_refuses...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1256: in test_the_marker_refuses_a_claims_place_that_is_not_a_test_one
+    assert_one_message(run=run, texts=(MARKER_OPTION, NAMED_PLACE.format(place=place)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['sff_test_marker', 'claims place a/b/c']: exit 2; stdout ''; requests []; log []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-a-list-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu27/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-one-part-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu31/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-an-empty-part-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1002: in test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone
+    assert control.exit_code == row.control_exit, f"the control run: {outcome_of(run=control)}"
+E   AssertionError: the control run: exit 2; stdout ''; requests []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_an_unreadable_record_refu35/no-record'), exit_code=2, stdout='', requests=(), messages=()).exit_code
+E    +  and   0 = RecordRow(argv=('list-claims',), routes=(ListRouteSpec(url='/repos/o/r/labels', items=({'id': 801, 'name': 'sff-claim-..., 'color': 'ededed', 'description': 'host=worker-a.example run=a1b2c3d4'}), query={}, item_key=None),), control_exit=0).control_exit
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place a/b/c']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse0\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse0\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place a/b/c']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse1\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse1\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place a/b/c']: exit 2; stdout ''; requests []; log []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place 123']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse4\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse4\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place 123']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse5\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse5\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place 123']: exit 2; stdout ''; requests []; log []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place ./x']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse8\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse8\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place ./x']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse9\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse9\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1118: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_one_message(run=run, texts=(NAMED_PLACE.format(place=case.place),))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:310: in assert_one_message
+    assert len(holding) == 1, f"no single log record holds {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record holds ['claims place ./x']: exit 2; stdout ''; requests []; log []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1083: in assert_the_refusal_reads
+    assert sorted(paths) == sorted(case.reads), f"the refusal sent not {list(case.reads)}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not ['/repos/O/R', '/repos/team/claims']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse12\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/O/R'.../team/claims']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m/repos/O/R[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse12\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1083: in assert_the_refusal_reads
+    assert sorted(paths) == sorted(case.reads), f"the refusal sent not {list(case.reads)}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not ['/repos/O/R', '/repos/team/claims']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse13\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/O/R'.../team/claims']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m/repos/O/R[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse13\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1083: in assert_the_refusal_reads
+    assert sorted(paths) == sorted(case.reads), f"the refusal sent not {list(case.reads)}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not ['/repos/O/R', '/repos/team/claims']: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/O/R'.../team/claims']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m/repos/O/R[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1083: in assert_the_refusal_reads
+    assert sorted(paths) == sorted(case.reads), f"the refusal sent not {list(case.reads)}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not ['/repos/o/wrapper-before-its-rename', '/repos/team/claims']: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse16\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/o/wr.../team/claims']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m/repos/o/wrapper-before-its-rename[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse16\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1083: in assert_the_refusal_reads
+    assert sorted(paths) == sorted(case.reads), f"the refusal sent not {list(case.reads)}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not ['/repos/o/wrapper-before-its-rename', '/repos/team/claims']: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse17\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/o/wr.../team/claims']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m/repos/o/wrapper-before-its-rename[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse17\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1083: in assert_the_refusal_reads
+    assert sorted(paths) == sorted(case.reads), f"the refusal sent not {list(case.reads)}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not ['/repos/o/wrapper-before-its-rename', '/repos/team/claims']: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/o/wr.../team/claims']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m/repos/o/wrapper-before-its-rename[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse20\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse20\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse21\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse21\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse24\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse24\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse25\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse25\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse28\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse28\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse29\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse29\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/team/claims']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/team/claims[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse32\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/o/r']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse32\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse33\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/o/r']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse33\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/o/r']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse36\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/o/r']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse36\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-477\\popen-gw1\\test_a_bad_claims_place_refuse37\\team\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert [] == ['/repos/o/r']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:751 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-477\popen-gw1\test_a_bad_claims_place_refuse37\team\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1114: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert run.exit_code == fx.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-477/popen-gw1/test_a_bad_claims_place...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1117: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    assert_the_refusal_reads(run=run, case=case)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1086: in assert_the_refusal_reads
+    assert paths[-1:] == [case.failing_read], f"a request after the read that fails: {outcome_of(run=run)}"
+E   AssertionError: a request after the read that fails: exit 2; stdout ''; requests []; log []
+E   assert [] == ['/repos/o/r']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m/repos/o/r[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_subcommand_is_classified
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_failing_install_mode_import_refuses_naming_it[list-claims-another-module-not-found]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_failing_install_mode_import_refuses_naming_it[list-claims-a-name-not-found]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_failing_install_mode_import_refuses_naming_it[list-claims-runtime-error]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_failing_install_mode_import_refuses_naming_it[issue-claims-another-module-not-found]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_failing_install_mode_import_refuses_naming_it[issue-claims-a-name-not-found]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_failing_install_mode_import_refuses_naming_it[issue-claims-runtime-error]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_claims_on_the_place_and_only_reads_the_target[start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_claims_on_the_place_and_only_reads_the_target[issue-start]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_refuses_an_issue_that_is_not_open[start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_refuses_an_issue_that_is_not_open[issue-start]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_refuses_another_holder_or_none[another-claimer]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_refuses_another_holder_or_none[another-claimer-forced]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_refuses_another_holder_or_none[no-claimer]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_refuses_another_holder_or_none[no-claimer-forced]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_reclaims_its_own_label[re-claimed]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_reclaims_its_own_label[strict-refused]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[re-read-names-another]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[re-read-shows-none]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_fails_when_the_fresh_read_shows_no_label
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_retires_its_own_label_on_the_place[release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_retires_its_own_label_on_the_place[issue-release]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_refuses_another_or_no_claimer[another-claimer]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_refuses_another_or_no_claimer[another-run-of-this-host]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_refuses_another_or_no_claimer[no-claimer]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_of_no_label_writes_nothing[release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_of_no_label_writes_nothing[issue-release]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_by_claim_host[that-hosts-label-retired]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_by_claim_host[another-hosts-label-kept]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_by_claim_host[a-label-naming-none-kept]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_by_claim_host[no-label]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_release_counts_a_404_retired
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-held-on-the-place-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-held-on-the-place-issue-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-none-on-the-place-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[open-and-none-on-the-place-issue-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-held-on-the-place-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-held-on-the-place-issue-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-none-on-the-place-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_claim_check_exits_3_only_when_open_and_the_place_holds_no_label[closed-and-none-on-the-place-issue-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-utf-8-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-json-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[not-an-object-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_prints_every_claim_label_of_the_place[list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_prints_every_claim_label_of_the_place[issue-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[another-mode-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[no-record-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[no-record-issue-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[committed-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[committed-issue-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[no-commit-without-claims-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_list_verb_reads_the_target_outside_team_mode[no-commit-without-claims-issue-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-null-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[owner-real-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-a-number-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_the_marker_refuses_a_claims_place_that_is_not_a_test_one[three-parts-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-a-list-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-one-part-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_an_unreadable_record_refuses_start_and_release_and_leaves_the_reads_alone[claims-an-empty-part-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[three-parts-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-number-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-dot-part-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-not-found-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-without-an-id-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-id-not-an-integer-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-not-found-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-without-an-id-list-claims]
+================= 105 failed, 936 passed in 234.57s (0:03:54) =================
+exit=1

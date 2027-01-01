@@ -55,6 +55,9 @@ Usage:
     python scripts/gitlab_wrapper.py issue start <iid>        # claim in-progress (idempotent, verified)
     python scripts/gitlab_wrapper.py issue claim-check <iid>  # read-only; exit 3 if open+unclaimed
     python scripts/gitlab_wrapper.py issue release <iid>      # drop the claim
+    python scripts/gitlab_wrapper.py issue claims             # read-only: every claim label sff-claim-<iid>, its holder
+        # [{"iid", "host", "run"} | {"iid", "description"}], sorted by iid: of the claims project in a team (below),
+        # else of this project
     python scripts/gitlab_wrapper.py issue label-add <iid> --labels in-progress      # additive: other labels stay
     python scripts/gitlab_wrapper.py issue label-remove <iid> --labels in-progress
     python scripts/gitlab_wrapper.py issue assign <iid> --me | --user <username> | --unassign
@@ -153,10 +156,11 @@ or is not UTF-8 each exit 2 before any request, naming the option and the path; 
 and -F.
 
 Exit codes: 0 done; 1 a GitLab API error, a refused claim, or a refused setting or token (the reason on standard
-error); 2 a usage error, a refused `call`, a verb the no-commit install refuses (below), or a project the test marker
-refuses: while the interpreter runs with `-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with
-it), a gitlab.project_id that is not a <namespace>/sff-test-* path is refused before any request or steward, the
-reason on standard error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The
+error); 2 a usage error, a refused `call`, a verb the no-commit install refuses or a claims place a team's claim verb
+refuses (below), or a project the test marker refuses: while the interpreter runs with `-X sff_test_marker` (the GitLab
+forge suite starts every wrapper it runs with it), a gitlab.project_id that is not a <namespace>/sff-test-* path is
+refused before any request or steward, the reason on standard error; 3 `issue claim-check` on an open, unclaimed
+issue; 10 and 11 `pipeline wait` (above). The
 delivery verbs (`enqueue-pr` to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit
 code (0 accepted, 4 refused with the reason printed); on a host that is not the queue's (the setting delivery.host,
 unset github) they refuse with 2, and a refused delivery setting exits 1. Results go to standard output (JSON, or the
@@ -168,14 +172,32 @@ The no-commit install (issue #172): in a clone whose mode record, framework-inst
 directory (scripts/install_mode.py), holds "no-commit", a session writes nothing to the target's tracker and lands no
 merge request. Each verb that would exits 2 before any request and before the steward, right after the test marker's
 refusal, with one line on standard error naming the verb, the no-commit mode and the record: issue create, comment,
-start, release, label-add, label-remove, assign, close and reopen; label create; mr approve and mr merge; enqueue-pr and
-dequeue-pr; and `call` of a record that is no read record (a REST GET, a GraphQL query), but for the companion creation
+label-add, label-remove, assign, close and reopen; issue start and release where the record names no claims place
+(below); label create; mr approve and mr merge; enqueue-pr and dequeue-pr; and `call` of a record that is no read
+record (a REST GET, a GraphQL query), whatever project it names, but for the companion creation
 tenant-scale#create-a-project and for ai-coding#update-a-merge-request given description as its only attribute and no
 --input. `mr create` is sent only where the record's disclosure answer is not-required: the answer required, and
 unasked (the record holds none), exit 2 naming the answer, unasked also the command the operator records it with
 (install_mode.py set --mode no-commit --disclosure <required|not-required>). A mode record install_mode cannot read
 refuses each of these verbs, naming the record and its problem. Every other subcommand runs as before, and so does
 every subcommand with no record, with a committed one, outside a git clone, or with no scripts/install_mode.py.
+
+A team's claims (issue #191): a no-commit record whose claims member names a claims place, a GitLab project path or
+numeric id that is not the target (install_mode.py set --mode no-commit --claims <place>), puts the clone in team mode.
+There issue start, issue release and issue claim-check take, retire and check the claim label sff-claim-<iid> on that
+claims project and read the target issue only: no in-progress label, assignee, note or label reaches the target. issue
+start has no --force or --strict: another claimer's label or one naming none is refused, this claimer's is a re-claim,
+and a create answered 409 whose re-read shows no label is refused naming the label. issue release retires the claim
+label on the claims project, --claim-host H host H's. issue claim-check counts that label alone, exit 3 when the issue
+is open and the claims project holds none. issue claims lists the claims project's claim labels. The claim check and
+the list verb read the record in every install: with none, a committed one, a no-commit one without a claims place,
+one install_mode cannot read, a claims member that is no claims place, or an import of install_mode that raises, they
+read this project as before, while such a member, record or import refuses start and release (exit 2, naming the
+record). Each of the four verbs exits 2 before any request where, under the test marker, the claims place is no
+<namespace>/sff-test-* path (a numeric id included), and where its text is the target's (both paths, equal case folded;
+both numeric ids, equal as numbers); where exactly one of the two is numeric, its first request reads the claims
+project (tenant-scale#retrieve-a-project), and an answer whose id or path_with_namespace is the target's, or that holds
+no integer id or string path_with_namespace, exits 2 before any write.
 
 Credentials and settings: read through the settings accessor beside this script, scripts/framework_settings.py, and
 nothing else: no environment variable is read. `python scripts/framework_settings.py schema` lists every key, and
@@ -237,11 +259,13 @@ import gitlab_api.commands  # noqa: E402
 from gitlab_api import registry  # noqa: E402
 from gitlab_api.commands._common import (  # noqa: E402
     ACTION_DEST,
+    DEST_CLAIMS_PROJECT,
     EPHEMERAL_PROJECT_PREFIX,
     FIELD_DESCRIPTION,
     TEST_MARKER_OPTION,
     is_ephemeral_project,
     marker_set,
+    project_number,
 )
 from gitlab_api.errors import GitLabAPIError, GitLabNoCommitRefusedError, GitLabProjectRefusedError  # noqa: E402
 from gitlab_api.registry import GraphQLOperation, Operation  # noqa: E402
@@ -515,9 +539,14 @@ def steward_delegate(verb: str, args: list[str], token: str, host: str) -> int:
 
 
 # What `_no_commit_kind` returns besides None: a verb the no-commit install refuses, and the verb that opens a merge
-# request, which only the disclosure answer `not-required` lets through.
+# request, which only the disclosure answer `not-required` lets through. Issue #191 design C4 adds the claim verbs: the
+# two that write a claim label (`issue start`, `issue release`), refused in a no-commit install unless its record names
+# a claims place, and the two that read one (`issue claim-check`, the list verb `issue claims`), which read the claims
+# project in team mode and the configured project otherwise.
 REFUSED = "refused"
 OPENS_PULL = "opens-pull"
+CLAIMS_WRITE = "claims-write"
+CLAIMS_READ = "claims-read"
 # The delivery verbs of `DELIVERY_VERBS` that land a merge request through the queue; found by name, as they are handed
 # to the steward unparsed and carry no handler.
 REFUSED_DELIVERY_VERBS: FrozenSet[str] = frozenset({"enqueue-pr", "dequeue-pr"})
@@ -552,18 +581,24 @@ IMPORT_FAILED_LINE = (
     "{verb}: the install mode cannot be read: importing " + INSTALL_MODE_MODULE + " raised {kind}: {error}; nothing "
     "was sent"
 )
+# The refusals of a team's claims place (issue #191 design C4, AC-5.1, AC-2.5): one the test marker refuses, and one
+# whose text names the target (both paths, equal case folded; both numeric IDs, equal as numbers, DL-009).
+CLAIMS_MARKER_LINE = (
+    "{verb}: the test marker (-X " + TEST_MARKER_OPTION + ") is set and the claims place {place} is not a "
+    "<namespace>/" + EPHEMERAL_PROJECT_PREFIX + "* project path; nothing was sent"
+)
+CLAIMS_TARGET_LINE = "{verb}: the claims place {place} ({record}) is the target project; nothing was sent"
 
 
 def _handler_kinds() -> Dict[Callable[..., Any], str]:
-    """The handler of each refused verb of the requirements' Glossary, `REFUSED`, and `mr create`'s, `OPENS_PULL`: a
-    parsed subcommand is found by the handler its parser carries."""
+    """The handler of each refused verb of the requirements' Glossary, `REFUSED`, `mr create`'s, `OPENS_PULL`, and the
+    claim verbs' (issue #191 design C4): `issue start` and `issue release`, `CLAIMS_WRITE`; `issue claim-check` and
+    `issue claims`, `CLAIMS_READ`. A parsed subcommand is found by the handler its parser carries."""
     from gitlab_api.commands import issue, label, mr  # loaded already: the parser imported every command module
 
     refused = (
         issue.create_issue,
         issue.comment_issue,
-        issue.start_issue,
-        issue.release_issue,
         issue.label_add_issue,
         issue.label_remove_issue,
         issue.assign_issue,
@@ -575,6 +610,8 @@ def _handler_kinds() -> Dict[Callable[..., Any], str]:
     )
     kinds: Dict[Callable[..., Any], str] = {handler: REFUSED for handler in refused}
     kinds[mr.create_mr] = OPENS_PULL
+    kinds.update({handler: CLAIMS_WRITE for handler in (issue.start_issue, issue.release_issue)})
+    kinds.update({handler: CLAIMS_READ for handler in (issue.claim_check_issue, issue.claims_issue)})
     return kinds
 
 
@@ -622,8 +659,9 @@ def _call_kind(*, args: argparse.Namespace) -> Optional[str]:
 
 
 def _no_commit_kind(*, argv: Sequence[str], args: Optional[argparse.Namespace]) -> Optional[str]:
-    """Design C3 step 1: `REFUSED` for a verb the no-commit install refuses, `OPENS_PULL` for `mr create`, None for
-    every other subcommand. A delivery verb, handed to the steward unparsed (`args` None), is found by its name,
+    """Design C3 step 1: `REFUSED` for a verb the no-commit install refuses, `OPENS_PULL` for `mr create`,
+    `CLAIMS_WRITE` and `CLAIMS_READ` for the claim verbs (issue #191 design C4), None for every other subcommand. A
+    delivery verb, handed to the steward unparsed (`args` None), is found by its name,
     `argv[0]`; a parsed subcommand by the handler its parser carries, and `call` by its record (`_call_kind`). It reads
     nothing of the clone and starts no process; the command modules it reads are the ones the parser imported."""
     if args is None:
@@ -676,36 +714,87 @@ def _refuse_undisclosed(*, install_mode: ModuleType, clone: Any, verb: str, reco
     raise GitLabNoCommitRefusedError(message=template.format(verb=verb, answer=answer, record=record))
 
 
-def _refuse_no_commit(*, argv: Sequence[str], args: Optional[argparse.Namespace]) -> None:
+def _refuse_claims_place(*, place: str, project_id: Any, verb: str, record: str) -> None:
+    """Issue #191 design C4, after steps 1 to 3: raise `GitLabNoCommitRefusedError` for a claims place the test marker
+    refuses, one that is no `<namespace>/sff-test-*` path (`_is_ephemeral_project`), a numeric ID included (AC-5.1);
+    and for a claims place whose text names the configured `project_id`: both paths, equal case folded, or both
+    numeric IDs (`project_number`), equal as numbers (DL-009, AC-2.5). Where exactly one of the two is numeric it
+    returns: the handler's first request, `issue._refuse_the_target_as_claims`, decides. It sends nothing."""
+    if _test_marker_set() and not _is_ephemeral_project(project_id=place):
+        raise GitLabNoCommitRefusedError(message=CLAIMS_MARKER_LINE.format(verb=verb, place=place))
+    place_number = project_number(project_id=place)
+    target_number = project_number(project_id=project_id)
+    if place_number is not None and target_number is not None:
+        same = place_number == target_number
+    elif place_number is None and target_number is None:
+        same = place.casefold() == str(project_id).casefold()
+    else:
+        return
+    if same:
+        raise GitLabNoCommitRefusedError(message=CLAIMS_TARGET_LINE.format(verb=verb, place=place, record=record))
+
+
+def _judge_no_commit(*, install_mode: ModuleType, clone: Any, kind: str, verb: str, project_id: Any) -> Optional[str]:
+    """Design C3 steps 2 to 4 and issue #191 design C4 for a verb of `kind` in the clone `clone`: None where the mode
+    (`install_mode.read_mode`) is not `no-commit` (UB-1); in a no-commit clone a `REFUSED` verb raises (step 3) and
+    `mr create` is judged by the disclosure answer (`_refuse_undisclosed`, step 4). A claim verb reads the claims place
+    (`install_mode.read_claims`): none refuses a `CLAIMS_WRITE` verb as #172 refuses it (UB-2) and returns None for a
+    `CLAIMS_READ` one; a place is judged (`_refuse_claims_place`) and returned. A record or claims member
+    `install_mode` cannot read raises its `ModeRecordError`."""
+    if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
+        return None
+    record = clone.record_path.as_posix()
+    if kind == REFUSED:
+        raise GitLabNoCommitRefusedError(message=NO_COMMIT_LINE.format(verb=verb, record=record))
+    if kind == OPENS_PULL:
+        _refuse_undisclosed(install_mode=install_mode, clone=clone, verb=verb, record=record)
+        return None
+    place: Optional[str] = install_mode.read_claims(clone=clone)
+    if place is None:
+        if kind == CLAIMS_WRITE:
+            raise GitLabNoCommitRefusedError(message=NO_COMMIT_LINE.format(verb=verb, record=record))
+        return None
+    _refuse_claims_place(place=place, project_id=project_id, verb=verb, record=record)
+    return place
+
+
+def _refuse_no_commit(*, argv: Sequence[str], args: Optional[argparse.Namespace], project_id: Any) -> Optional[str]:
     """Design C3: raise `GitLabNoCommitRefusedError`, which `main` logs and maps to `EXIT_PROJECT_REFUSED`, for a verb
-    `_no_commit_kind` classifies `REFUSED` or `OPENS_PULL` in a clone whose mode record holds `no-commit`; return for
-    any other. `_run` calls it right after `_refuse_unless_ephemeral` (UB-5), before the steward and before a handler,
-    so nothing is sent.
+    `_no_commit_kind` classifies `REFUSED` or `OPENS_PULL` in a clone whose mode record holds `no-commit`; return None
+    for any other. `_run` calls it right after `_refuse_unless_ephemeral` (UB-5; issue #191 UB-6), before the steward
+    and before a handler, so nothing is sent.
 
     Every other subcommand returns at once (UB-3). The mode is read from the working directory's clone
-    (`install_mode.Clone.at`, `install_mode.read_mode`): no `install_mode` beside this script, a directory outside git
-    and a mode other than `no-commit` return (UB-1); a record `install_mode` cannot read raises, naming the record and
-    its problem (AC-1.2). A `REFUSED` verb then raises (step 3), and `mr create` is judged by the disclosure answer
-    (`_refuse_undisclosed`, step 4)."""
+    (`install_mode.Clone.at`, `_judge_no_commit`): no `install_mode` beside this script, a directory outside git and a
+    mode other than `no-commit` return None (UB-1); a record `install_mode` cannot read raises, naming the record and
+    its problem (AC-1.2).
+
+    Issue #191 design C4: a claim verb in a no-commit clone whose record names a claims place returns that place, the
+    team's claims project, which `_run` sets on `args` (`DEST_CLAIMS_PROJECT`) after `_refuse_claims_place` judged it
+    against the configured `project_id`. A `CLAIMS_WRITE` verb is refused as a `REFUSED` one is where the record names
+    none or the import, the record or its claims member fails; a `CLAIMS_READ` verb returns None in each of those
+    cases, so it reads the configured project as with no record (AC-2.5, DL-013)."""
     kind = _no_commit_kind(argv=argv, args=args)
     if kind is None:
-        return
+        return None
     verb = _verb_words(argv=argv, args=args)
-    install_mode = _install_mode_module(verb=verb)
+    try:
+        install_mode = _install_mode_module(verb=verb)
+    except GitLabNoCommitRefusedError:
+        if kind == CLAIMS_READ:
+            return None
+        raise
     if install_mode is None:
-        return
+        return None
     try:
         clone = install_mode.Clone.at(root=Path.cwd())
     except install_mode.NotAGitRepositoryError:
-        return
+        return None
     try:
-        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
-            return
-        record = clone.record_path.as_posix()
-        if kind == REFUSED:
-            raise GitLabNoCommitRefusedError(message=NO_COMMIT_LINE.format(verb=verb, record=record))
-        _refuse_undisclosed(install_mode=install_mode, clone=clone, verb=verb, record=record)
+        return _judge_no_commit(install_mode=install_mode, clone=clone, kind=kind, verb=verb, project_id=project_id)
     except install_mode.ModeRecordError as error:
+        if kind == CLAIMS_READ:
+            return None
         raise GitLabNoCommitRefusedError(message=UNREADABLE_LINE.format(verb=verb, problem=error.message)) from None
 
 
@@ -760,12 +849,13 @@ def _run(*, argv: List[str]) -> int:
     before `Transport.from_config`, so a project the test marker refuses is sent nothing and reaches no steward. A
     config `_load_config` refuses raises before it. Right after it, in both paths, `_refuse_no_commit` refuses a verb of
     a no-commit install (issue #172 design C3), so the marker's refusal comes first (UB-5) and a refused verb reaches no
-    steward and no handler."""
+    steward and no handler. In the handler path its answer, the team's claims project or None (issue #191 design C4),
+    is set on `args` as `DEST_CLAIMS_PROJECT`, which the claim handlers read."""
     if argv and argv[0] in DELIVERY_VERBS:
         _bind_framework_root()
         config = _load_config()
         _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
-        _refuse_no_commit(argv=argv, args=None)
+        _refuse_no_commit(argv=argv, args=None, project_id=config[FIELD_PROJECT_ID])
         return steward_delegate(verb=argv[0], args=argv[1:], token=str(config[FIELD_TOKEN]), host=DELIVERY_HOST)
     parser = build_parser()
     args = parser.parse_args(args=argv)
@@ -775,7 +865,8 @@ def _run(*, argv: List[str]) -> int:
     _bind_framework_root()
     config = _load_config()
     _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
-    _refuse_no_commit(argv=argv, args=args)
+    claims = _refuse_no_commit(argv=argv, args=args, project_id=config[FIELD_PROJECT_ID])
+    setattr(args, DEST_CLAIMS_PROJECT, claims)  # positional: the built-in setattr takes no keyword arguments
     result = handler(
         transport=Transport.from_config(config=config),
         project=str(config[FIELD_PROJECT_ID]),
@@ -788,7 +879,8 @@ def _run(*, argv: List[str]) -> int:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run one subcommand (``None``: ``sys.argv[1:]``) and return its exit code. A ``GitLabProjectRefusedError``, a
     project the test marker refuses (``_refuse_unless_ephemeral``) or, as its subclass ``GitLabNoCommitRefusedError``,
-    a verb the no-commit install refuses (``_refuse_no_commit``), is logged and returns ``EXIT_PROJECT_REFUSED``, 2; a
+    a verb the no-commit install refuses (``_refuse_no_commit``) or a claims place a claim handler refuses after its
+    read of the claims project (issue #191 design C4), is logged and returns ``EXIT_PROJECT_REFUSED``, 2; a
     ``GitLabAPIError`` of any other kind is logged and returns 1 (design.md D7)."""
     _utf8_streams()
     arguments = list(sys.argv[1:] if argv is None else argv)

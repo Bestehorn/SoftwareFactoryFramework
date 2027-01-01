@@ -134,3 +134,30 @@
 **Evidence:** `docs/api-reference/github/rest/repos.md` "Get a repository"; `github_api/transport.py` `CredentialStrippingRedirectHandler`; `github_wrapper.main` (`EXIT_REFUSED`), `_run_command` (`EXIT_API_ERROR`); review/security/iteration-01.md#C2, #C3.
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-016 — 2027-01-01T08:18:06Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** GitLab's reads-and-pushes claim-check rows compare against the no-record run only; the one-process bound of tasks.md T2.1 is asserted on GitHub's harness alone.
+**Driver:** T2.3 report: the GitLab no-commit harness records no subprocesses; adding that is a harness change outside T2.3's Files and the frozen scope.
+**Alternatives considered:** a subprocess recorder in `gitlab_wrapper_fixtures.py` (a fixture change no task owns).
+**Evidence:** `src/payload/test/test_gitlab_wrapper_no_commit.py` `ALLOWED_ARGVS` comment; `src/payload/test/gitlab_wrapper_fixtures.py`.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_gitlab_wrapper_no_commit.py
+
+## DL-017 — 2027-01-01T08:37:51Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Accept T3.1's reading of C6: claim sites carry the start spans, the `none` sentence, `any other exit` and `standard error`; release sites the release spans and sentence; every span in both forge forms; T3.2's Rule 8 text carries AC-6.3's two role links in place of C7's citation note.
+**Driver:** AC-6.1 names every site and the § Testing Strategy row lists one token set; AC-6.3 gives the links; security "Fail direction" relies on the stop at `get --claims`.
+**Alternatives considered:** only the tokens each C6 row spells out (leaves SELECT and non-negotiable 3 without the fail direction AC-6.1 requires).
+**Evidence:** `test/test_no_commit_work_texts.py` `test_the_team_claim_at_each_site`; `test/test_companion_texts.py` `RULE_8_TEXT`.
+**Supersedes:** none
+**Artifacts touched:** test/test_no_commit_work_texts.py, test/test_install_mode_texts.py, test/test_companion_texts.py
+
+## DL-018 — 2027-01-01T08:58:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** GitLab's handler-side mixed-form read that itself fails raises as the API error it is (exit 1, nothing written); exit 2 stays for the compared answers C4 lists. T2.1's `_the_target_as` expected reads corrected to the place then the target, the order of design C3 step 6.
+**Driver:** T2.4 and T2.2 reports; design C4 "The team branch" (the read is the handler's first request) and C3 step 6 (DL-015).
+**Alternatives considered:** moving the GitLab read into `_refuse_no_commit` for exit 2 (C4 places it in the handler).
+**Evidence:** `gitlab_api/commands/issue.py` `_refuse_the_target_as_claims`; `test_github_wrapper_team_claims.py` `_the_target_as`, `TARGET_CHECK_PATHS`.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/gitlab_api/commands/issue.py, src/payload/test/test_github_wrapper_team_claims.py

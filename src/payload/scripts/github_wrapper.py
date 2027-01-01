@@ -72,6 +72,11 @@ Usage:
     python scripts/github_wrapper.py start-issue <number>    # claim in-progress (idempotent, verified)
     python scripts/github_wrapper.py claim-check <number>    # read-only; exit 3 if open+unclaimed
     python scripts/github_wrapper.py release-issue <number>  # drop the claim
+        # In team mode (below) the three take, check and retire the claim label on the claims place.
+    python scripts/github_wrapper.py list-claims             # read-only; `issue claims` is its twin
+        # Prints every claim label sff-claim-<N> of the repository, in team mode of the claims place, as one JSON list
+        # sorted by N: {"number", "host", "run"}, or {"number", "description"} for a label naming no claimer. Exit 0,
+        # also when none is listed; 1 an API error.
     python scripts/github_wrapper.py reopen-issue <number>   # undo a premature close
     python scripts/github_wrapper.py create-pr --head <branch> --base main --title-file PATH --body-file <path>
         # --title "..." may stand in place of --title-file, and --body "..." in place of --body-file
@@ -155,16 +160,26 @@ directory stay the working directory's. A record that names no usable root exits
 The no-commit install (issue #172 design C3): where the working directory's clone records the mode no-commit
 (framework-install-mode.json in its git common directory, read through scripts/install_mode.py beside this script), a
 verb that writes the target's tracker or lands a pull request is refused after the test marker's refusal and before the
-steward or any handler runs: start-issue, release-issue, label-add, label-remove, assign and their `issue` twins,
-comment-issue, update-issue, create-issue, reopen-issue, checklist given --tick or --untick (or their file options),
-label create, approve-pr, merge-pr, enqueue-pr, dequeue-pr, and call of a record that is not a read record (a REST
-method GET, a GraphQL query) but repos/create-for-authenticated-user and repos/create-in-org. It exits 2, nothing sent,
-with one line naming the verb as typed, the no-commit mode and the record. create-pr is sent only where the record's
-disclosure answer is not-required: required, and unasked (no answer recorded), refuse the same way, naming the answer
-and, for unasked, the operator's install_mode.py set command. A record install_mode cannot read refuses these verbs,
-naming the record and its problem. Every other subcommand is classified from its parsed arguments alone, reading no
-record and starting no process; no install_mode.py beside this script, a directory git names no clone for, no record
-and a committed record change nothing.
+steward or any handler runs: label-add, label-remove, assign and their `issue` twins, comment-issue, update-issue,
+create-issue, reopen-issue, checklist given --tick or --untick (or their file options), label create, approve-pr,
+merge-pr, enqueue-pr, dequeue-pr, call of a record that is not a read record (a REST method GET, a GraphQL query) but
+repos/create-for-authenticated-user and repos/create-in-org, whatever repository it names, and start-issue and
+release-issue and their `issue` twins where the record names no claims place. It exits 2, nothing sent, with one line
+naming the verb as typed, the no-commit mode and the record. create-pr is sent only where the record's disclosure
+answer is not-required: required, and unasked (no answer recorded), refuse the same way, naming the answer and, for
+unasked, the operator's install_mode.py set command. A record install_mode cannot read, or whose claims member is no
+claims place, refuses these verbs, naming the record and its problem, and so does a failing import of install_mode.
+Team mode (issue #191 design C3): where the no-commit record also names a claims place (its claims member, recorded by
+install_mode.py set --claims), start-issue, release-issue and claim-check take, retire and read the claim label
+sff-claim-<N> on that repository and only read the target's issue, and list-claims lists the place's claim labels.
+Before any of them runs, with nothing written: under the test marker a place whose name does not start with sff-test-
+is refused, nothing sent; a place that is not <owner>/<name> is refused, nothing sent; and the place and then the
+target are read with repos/get, a place whose id is the target's, or either read failing or answering no integer id,
+refused. Each exits 2 with one line naming the verb and the place. The claim check and the list verb read the record
+too (one git rev-parse process): no record, a committed record, no claims place, an unreadable record or claims member
+and a failing import leave them reading the target. Every other subcommand is classified from its parsed arguments
+alone, reading no record and starting no process; no install_mode.py beside this script, a directory git names no
+clone for, no record and a committed record change nothing.
 
 This wrapper is the project's mandated entry point for all GitHub API
 operations (see .kiro/steering/use-git-wrapper-scripts.md). Direct use
@@ -179,8 +194,8 @@ sets each one's `handler` default to a function called as `handler(transport=...
 returns None (exit 0) or an exit code. Every module there whose name does not start with `_` is discovered, so no list
 names them. The delivery verbs stay in this script and delegate to scripts/merge_steward.py; only they read a setting,
 `delivery.host`, through the settings accessor scripts/framework_settings.py beside this script. A `GitHubAPIError`
-exits 1; a usage error, a credential refusal, a repository refusal, a refused delivery setting, a refused `call` or a
-no-commit refusal exits 2. While the test marker, the
+exits 1; a usage error, a credential refusal, a repository refusal, a refused delivery setting, a refused `call`, a
+no-commit refusal or a claims-place refusal exits 2. While the test marker, the
 interpreter option `-X sff_test_marker`, is set, an origin whose repository name does not start with `sff-test-` is
 refused before any subcommand runs, the delivery verbs and `call` included: nothing is sent, exit 2. `call` refuses a
 record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `issues/update`, a call that gives a
@@ -223,12 +238,19 @@ from github_api import registry
 from github_api.commands._common import EPHEMERAL_REPOSITORY_PREFIX, TEST_MARKER_OPTION, marker_set
 
 # The handlers the no-commit refusal finds a verb by (issue #172 design C3 step 1), and the destinations it reads:
-# the modules are the ones `_discover_command_modules` imports, so each handler is the one the parser carries.
+# the modules are the ones `_discover_command_modules` imports, so each handler is the one the parser carries. The
+# claims place it answers in team mode (issue #191 design C3) is claim.py's `ClaimsRepository`, stored on the parsed
+# arguments as `DEST_CLAIMS_PLACE`.
 from github_api.commands.call import ARG_OPERATION_ID, cmd_call
 from github_api.commands.claim import (
     CMD_ISSUE_GROUP,
+    DEST_CLAIMS_PLACE,
     DEST_ISSUE_SUBCOMMAND,
+    PLACE_SEPARATOR,
+    ClaimsRepository,
     cmd_assign,
+    cmd_claim_check,
+    cmd_issue_claims,
     cmd_label_add,
     cmd_label_remove,
     cmd_release_issue,
@@ -316,16 +338,18 @@ DEST_REASON_FILE = "reason_file"
 METAVAR_PATH = "PATH"
 STEWARD_JSON = "--json"
 
-# The no-commit refusal (issue #172 design C3): what `_no_commit_kind` answers for a parsed subcommand.
+# The no-commit refusal (issue #172 design C3): what `_no_commit_kind` answers for a parsed subcommand. Issue #191
+# design C3 adds the claims kinds: `CLAIMS_WRITE`, the start and release verbs, which a no-commit install refuses unless
+# its record names a claims place, and `CLAIMS_READ`, the claim check and the list verb, which read the place there.
 REFUSED = "refused"
 OPENS_PULL = "opens-pull"
+CLAIMS_WRITE = "claims-write"
+CLAIMS_READ = "claims-read"
 #: The refused verbs of the requirements' Glossary, found by the handler their parser carries, so a flat verb and its
-#: nested twin (`start-issue`, `issue start`) are one entry; the delivery verbs that hand a pull request to the queue
+#: nested twin (`label-add`, `issue label-add`) are one entry; the delivery verbs that hand a pull request to the queue
 #: or take it out have no handler and are found by name. `checklist` and `call` are judged by their arguments.
 REFUSED_HANDLERS: FrozenSet[object] = frozenset(
     {
-        cmd_start_issue,
-        cmd_release_issue,
         cmd_label_add,
         cmd_label_remove,
         cmd_assign,
@@ -340,6 +364,9 @@ REFUSED_HANDLERS: FrozenSet[object] = frozenset(
 )
 REFUSED_DELIVERY_VERBS = frozenset({CMD_ENQUEUE_PR, CMD_DEQUEUE_PR})
 OPENS_PULL_HANDLERS: FrozenSet[object] = frozenset({cmd_create_pr})
+#: Issue #191 design C3 § Classification, by handler as `REFUSED_HANDLERS` is, so both spellings of a verb are one.
+CLAIMS_WRITE_HANDLERS: FrozenSet[object] = frozenset({cmd_start_issue, cmd_release_issue})
+CLAIMS_READ_HANDLERS: FrozenSet[object] = frozenset({cmd_claim_check, cmd_issue_claims})
 ATTRIBUTE_HANDLER = "handler"
 #: The `checklist` options that write the issue, each shared with its file option (`--tick-file`, `--untick-file`).
 CHECKLIST_WRITE_DESTS: Tuple[str, ...] = (DEST_TICK, DEST_UNTICK)
@@ -369,6 +396,35 @@ UNREADABLE_RECORD_REFUSAL = "{verb}: {problem}; nothing was sent"
 IMPORT_FAILED_REFUSAL = (
     "{verb}: the install mode cannot be read: importing {module} raised {kind}: {error}; nothing was sent"
 )
+# The claims place's refusals (issue #191 design C3 steps 4 to 6), each raised before any write; `{place}` is the
+# recorded place, `{record}` the mode record.
+CLAIMS_MARKER_REFUSAL = (
+    "{verb}: the test marker (-X {option}) is set and the claims place {place} is not an {prefix}* repository; "
+    "nothing was sent"
+)
+CLAIMS_FORM_REFUSAL = "{verb}: the claims place {place} ({record}) is not a repository <owner>/<name>; nothing was sent"
+CLAIMS_TARGET_REFUSAL = (
+    "{verb}: the claims place {place} ({record}) is the target; a team's claims live in a repository that is not the "
+    "target; nothing was written"
+)
+CLAIMS_UNCOMPARED_REFUSAL = (
+    "{verb}: the claims place {place} ({record}) could not be compared with the target: {problem}; nothing was written"
+)
+#: What the comparison says of a `repos/get` answer that holds no integer `id`, and of a read that got no answer.
+NO_INTEGER_ID = "the read of {which} answered no integer {field}"
+NO_ANSWER = "the read of {which} got no answer: {kind}: {error}"
+WHICH_PLACE = "the claims place"
+WHICH_TARGET = "the target"
+#: A claims place GitHub can name: exactly two parts, neither `.` nor `..` (`registry._encode_path_value` refuses
+#: those as a path segment).
+PLACE_PARTS = 2
+DOT_PARTS = frozenset({".", ".."})
+#: The target check of design C3 step 6 (DL-015): `repos/get` of each repository, compared by `id`
+#: (docs/api-reference/github/rest/repos.md "Get a repository").
+OP_REPOS_GET = "repos/get"
+PATH_OWNER = "owner"
+PATH_REPO = "repo"
+FIELD_ID = "id"
 
 
 def _bind_framework_root() -> None:
@@ -535,10 +591,12 @@ def _call_kind(*, args: argparse.Namespace) -> Optional[str]:
 
 def _no_commit_kind(*, args: argparse.Namespace) -> Optional[str]:
     """Issue #172 design C3 step 1: `REFUSED` for a refused verb of the requirements' Glossary, `OPENS_PULL` for
-    `create-pr`, None for every other subcommand, the unparsed delivery verbs (`Namespace(command=verb)`) included. A
-    verb is found by its parser's `handler` (`REFUSED_HANDLERS`), `enqueue-pr` and `dequeue-pr` by name; `checklist`
-    is `REFUSED` given a tick or an untick, in either form, and `call` is judged by its record (`_call_kind`). It reads
-    no record and starts no process."""
+    `create-pr`, `CLAIMS_WRITE` for the start and release verbs and `CLAIMS_READ` for the claim check and the list verb
+    (issue #191 design C3 § Classification), None for every other subcommand, the unparsed delivery verbs
+    (`Namespace(command=verb)`) included. A verb is found by its parser's `handler` (`REFUSED_HANDLERS`,
+    `CLAIMS_WRITE_HANDLERS`, `CLAIMS_READ_HANDLERS`), `enqueue-pr` and `dequeue-pr` by name; `checklist` is `REFUSED`
+    given a tick or an untick, in either form, and `call` is judged by its record (`_call_kind`). It reads no record
+    and starts no process."""
     if args.command in REFUSED_DELIVERY_VERBS:
         return REFUSED
     handler = getattr(args, ATTRIBUTE_HANDLER, None)
@@ -546,6 +604,10 @@ def _no_commit_kind(*, args: argparse.Namespace) -> Optional[str]:
         return REFUSED
     if handler in OPENS_PULL_HANDLERS:
         return OPENS_PULL
+    if handler in CLAIMS_WRITE_HANDLERS:
+        return CLAIMS_WRITE
+    if handler in CLAIMS_READ_HANDLERS:
+        return CLAIMS_READ
     if handler is cmd_checklist:
         writes = any(getattr(args, dest, None) is not None for dest in CHECKLIST_WRITE_DESTS)
         return REFUSED if writes else None
@@ -596,35 +658,127 @@ def _refuse_undisclosed(*, verb: str, record: str, disclosure: str, install_mode
     raise GitHubAPIError(message=template.format(verb=verb, record=record))
 
 
-def _refuse_no_commit(*, args: argparse.Namespace) -> None:
-    """Issue #172 design C3: raise `GitHubAPIError` when the working directory's clone is a no-commit install and the
-    subcommand is a refused verb, or opens a pull request the disclosure answer does not allow; return otherwise.
+def _install_mode_for(*, kind: str, verb: str) -> Optional[ModuleType]:
+    """`_install_mode_module` for a verb of `kind`; an import that fails refuses every kind but `CLAIMS_READ`, for which
+    it gives None, so the claim check and the list verb read the target (issue #191 design C3 step 1)."""
+    try:
+        return _install_mode_module(verb=verb)
+    except GitHubAPIError:
+        if kind == CLAIMS_READ:
+            return None
+        raise
+
+
+def _repository_id(*, transport: Transport, owner: str, repo: str, which: str) -> int:
+    """The `id` `repos/get` answers for `owner`/`repo`. A failed read raises the transport's `GitHubAPIError`; a read
+    that got no answer (`UNANSWERED_REQUEST_ERRORS`), and an answer holding no integer `id`, raise `GitHubAPIError`
+    naming `which` repository was read."""
+    try:
+        answer = registry.call(
+            transport=transport, operation_id=OP_REPOS_GET, path_params={PATH_OWNER: owner, PATH_REPO: repo}
+        )
+    except UNANSWERED_REQUEST_ERRORS as error:
+        raise GitHubAPIError(message=NO_ANSWER.format(which=which, kind=type(error).__name__, error=error)) from None
+    identifier = answer.get(FIELD_ID) if isinstance(answer, dict) else None
+    if not isinstance(identifier, int) or isinstance(identifier, bool):
+        raise GitHubAPIError(message=NO_INTEGER_ID.format(which=which, field=FIELD_ID))
+    return identifier
+
+
+def _refuse_the_target_as_claims(
+    *, verb: str, record: str, place: ClaimsRepository, owner: str, repo: str, token: str
+) -> None:
+    """Issue #191 design C3 step 6 (DL-015): read the claims place and then the target with `repos/get`, through a
+    `Transport` holding `token`, and raise `GitHubAPIError` where their `id`s are equal, or where a read fails, gets no
+    answer or answers no integer `id` (`_repository_id`); nothing is read after a read that fails. The transport
+    follows a renamed repository's redirect, so a former name of the target reads the target."""
+    transport = Transport(token=token)
+    try:
+        place_id = _repository_id(transport=transport, owner=place.owner, repo=place.repo, which=WHICH_PLACE)
+        target_id = _repository_id(transport=transport, owner=owner, repo=repo, which=WHICH_TARGET)
+    except GitHubAPIError as error:
+        problem = str(error)
+    else:
+        if place_id != target_id:
+            return
+        raise GitHubAPIError(message=CLAIMS_TARGET_REFUSAL.format(verb=verb, place=place.full_name, record=record))
+    raise GitHubAPIError(
+        message=CLAIMS_UNCOMPARED_REFUSAL.format(verb=verb, place=place.full_name, record=record, problem=problem)
+    )
+
+
+def _claims_repository(*, verb: str, record: str, place: str, owner: str, repo: str, token: str) -> ClaimsRepository:
+    """Issue #191 design C3 steps 4 to 7: the recorded claims `place` as a `ClaimsRepository`, or `GitHubAPIError`.
+    With the test marker set, a place whose last `/`-separated part does not start with `EPHEMERAL_REPOSITORY_PREFIX`
+    is refused before anything is sent (AC-5.1); so is a place that is not exactly two parts, or has a `.` or `..`
+    part (AC-2.5); then `_refuse_the_target_as_claims` reads both repositories."""
+    parts = place.split(PLACE_SEPARATOR)
+    if _test_marker_set() and not parts[-1].startswith(EPHEMERAL_REPOSITORY_PREFIX):
+        raise GitHubAPIError(
+            message=CLAIMS_MARKER_REFUSAL.format(
+                verb=verb, option=TEST_MARKER_OPTION, place=place, prefix=EPHEMERAL_REPOSITORY_PREFIX
+            )
+        )
+    if len(parts) != PLACE_PARTS or any(part in DOT_PARTS for part in parts):
+        raise GitHubAPIError(message=CLAIMS_FORM_REFUSAL.format(verb=verb, place=place, record=record))
+    claims = ClaimsRepository(owner=parts[0], repo=parts[1])
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+    return claims
+
+
+def _recorded_place(*, kind: str, verb: str, record: str, clone: object, install_mode: ModuleType) -> Optional[str]:
+    """Issue #172 design C3 steps 2 to 4 and issue #191 design C3 steps 2 and 3, for a verb of `kind` in `clone`: the
+    claims place a claims verb goes on to check, or None where nothing more is checked; every refusal raises
+    `GitHubAPIError`. A mode other than `no-commit` gives None (UB-1); a record `install_mode` cannot read refuses,
+    naming the record and its problem (AC-1.2), and gives None for `CLAIMS_READ` (AC-2.5, DL-013). A `REFUSED` verb is
+    refused (AC-1.1); `OPENS_PULL` reads the disclosure answer (`_refuse_undisclosed`, AC-6.4) and gives None. A claims
+    verb reads the place (`read_claims`), its `ModeRecordError` treated as the mode's; with none recorded,
+    `CLAIMS_WRITE` is refused as a refused verb is (UB-2) and `CLAIMS_READ` gets None."""
+    try:
+        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
+            return None
+        if kind == REFUSED:
+            raise GitHubAPIError(message=NO_COMMIT_REFUSAL.format(verb=verb, record=record))
+        if kind == OPENS_PULL:
+            disclosure = str(install_mode.read_disclosure(clone=clone))
+            _refuse_undisclosed(verb=verb, record=record, disclosure=disclosure, install_mode=install_mode)
+            return None
+        place: Optional[str] = install_mode.read_claims(clone=clone)
+    except install_mode.ModeRecordError as error:
+        if kind == CLAIMS_READ:
+            return None
+        raise GitHubAPIError(message=UNREADABLE_RECORD_REFUSAL.format(verb=verb, problem=error.message)) from None
+    if place is None and kind == CLAIMS_WRITE:
+        raise GitHubAPIError(message=NO_COMMIT_REFUSAL.format(verb=verb, record=record))
+    return place
+
+
+def _refuse_no_commit(*, args: argparse.Namespace, owner: str, repo: str, token: str) -> Optional[ClaimsRepository]:
+    """Issue #172 design C3, issue #191 design C3: raise `GitHubAPIError` when the working directory's clone is a
+    no-commit install and the subcommand is a refused verb, opens a pull request the disclosure answer does not allow,
+    or is a claims verb the record or its claims place refuses; return the claims place in team mode, else None.
 
     A subcommand `_no_commit_kind` answers None for returns at once. Otherwise the mode is read through `install_mode`
-    (`Clone.at`, `read_mode`): no such module, a directory git names no clone for and a mode other than `no-commit`
-    return (UB-1); a record it cannot read refuses, naming the record and its problem (AC-1.2). A `REFUSED` verb is
-    then refused (AC-1.1); `OPENS_PULL` reads the disclosure answer (`_refuse_undisclosed`, AC-6.4)."""
+    (`Clone.at`, then `_recorded_place`): no such module and a directory git names no clone for return None (UB-1); a
+    failing import refuses, naming it, but gives None for `CLAIMS_READ`, which then reads the target. A recorded
+    claims place is checked and returned by `_claims_repository`; `owner`, `repo` and `token` are the target's and the
+    wrapper's, for its reads."""
     kind = _no_commit_kind(args=args)
     if kind is None:
-        return
+        return None
     verb = _typed_verb(args=args)
-    install_mode = _install_mode_module(verb=verb)
+    install_mode = _install_mode_for(kind=kind, verb=verb)
     if install_mode is None:
-        return
+        return None
     try:
         clone = install_mode.Clone.at(root=Path.cwd())
     except install_mode.NotAGitRepositoryError:
-        return
+        return None
     record = str(clone.record_path)
-    try:
-        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
-            return
-        if kind == REFUSED:
-            raise GitHubAPIError(message=NO_COMMIT_REFUSAL.format(verb=verb, record=record))
-        disclosure = str(install_mode.read_disclosure(clone=clone))
-    except install_mode.ModeRecordError as error:
-        raise GitHubAPIError(message=UNREADABLE_RECORD_REFUSAL.format(verb=verb, problem=error.message)) from None
-    _refuse_undisclosed(verb=verb, record=record, disclosure=disclosure, install_mode=install_mode)
+    place = _recorded_place(kind=kind, verb=verb, record=record, clone=clone, install_mode=install_mode)
+    if place is None:
+        return None
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
 
 
 def _force_utf8_output() -> None:
@@ -736,8 +890,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     a refusal of any of them logged and exiting 2. While the test marker (`-X sff_test_marker`) is set, an origin that
     names no `sff-test-*` repository is refused the same way (`_refuse_unless_ephemeral`), before the steward or any
     handler runs, so nothing is sent. After it, in a no-commit install, a refused verb, and a `create-pr` the
-    disclosure answer does not allow, are refused the same way (`_refuse_no_commit`, issue #172 design C3). A delivery
-    verb returns `steward_delegate`'s code; any other subcommand runs its handler (`_run_command`).
+    disclosure answer does not allow, are refused the same way (`_refuse_no_commit`, issue #172 design C3), and so is a
+    claims verb the record or its claims place refuses (issue #191 design C3); the claims place it answers, None
+    outside team mode, is stored on the parsed arguments as `DEST_CLAIMS_PLACE`. A delivery verb returns
+    `steward_delegate`'s code; any other subcommand runs its handler (`_run_command`).
     """
     _force_utf8_output()
     args, steward_args = _parse(arguments=list(sys.argv[1:] if argv is None else argv))
@@ -746,7 +902,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         token = _load_token()
         owner, repo = _detect_repo()
         _refuse_unless_ephemeral(owner=owner, repo=repo)
-        _refuse_no_commit(args=args)
+        # positional: setattr takes its arguments positional-only
+        setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
     except GitHubAPIError as exc:
         logger.error("%s", exc)
         return EXIT_REFUSED
