@@ -1,5 +1,6 @@
 """install_mode.py - the install mode of one clone, the worktree install (issue #178), the local writes of the
-no-commit install (issue #177), and the commands of the companion repository that holds the work products (issue #174).
+no-commit install (issue #177; the Kiro marker and the Kiro install state, issue #194), and the commands of the
+companion repository that holds the work products (issue #174).
 
 Installed from ``src/payload/scripts/install_mode.py`` to ``scripts/install_mode.py``, beside ``framework_settings.py``,
 ``framework_update_check.py`` and ``suite_semaphore.py``; it imports all three from its own directory, the last for the
@@ -10,8 +11,8 @@ export of the pinned release, before anything of the framework exists in the tar
 
 USAGE (from the project root)
   python scripts/install_mode.py get
-      prints one line: the mode the record holds; with no record, committed where .claude/FRAMEWORK_COMMIT exists,
-      else not-installed
+      prints one line: the mode the record holds; with no record, committed where .claude/FRAMEWORK_COMMIT or
+      .kiro/FRAMEWORK_COMMIT exists, else not-installed (issue #194)
   python scripts/install_mode.py get --disclosure
       prints one line: the record's "disclosure" member, required or not-required; unasked where there is no record
       or it holds no such member (issue #172)
@@ -26,11 +27,16 @@ USAGE (from the project root)
       as its "claims" member after the others, and "recorded claims <place>" follows (issue #191). Without either,
       the record holds no such member, an answer or a place the replaced record held not carried over
   python scripts/install_mode.py exclude ENTRY...
+  python scripts/install_mode.py exclude --entries-file FILE
       appends, once each and in the order given, every ENTRY the clone's exclude file does not hold as a whole line;
-      prints "excluded <entry>" for each entry appended, and writes nothing when every entry is present
-  python scripts/install_mode.py marker --line "<commit sha> <YYYY-MM-DD> <release tag>"
-      excludes /.claude/FRAMEWORK_COMMIT, then writes LINE and a line feed to .claude/FRAMEWORK_COMMIT; prints
-      "wrote .claude/FRAMEWORK_COMMIT"
+      prints "excluded <entry>" for each entry appended, and writes nothing when every entry is present. With
+      --entries-file, the entries are FILE's whole lines in order (FILE as given: relative to the working directory, or
+      absolute), read as the exclude file is read, one leading UTF-8 byte-order mark dropped, each line decoded as
+      UTF-8 with surrogateescape, and judged and appended exactly as the same entries given as ENTRY (issue #231). Git
+      Bash rewrites an argument that starts with "/" into a Windows path, so from Git Bash the entries go in FILE
+  python scripts/install_mode.py marker [--client {claude,kiro}] --line "<commit sha> <YYYY-MM-DD> <release tag>"
+      excludes /<marker>, then writes LINE and a line feed to <marker>: .claude/FRAMEWORK_COMMIT, or
+      .kiro/FRAMEWORK_COMMIT with --client kiro (issue #194); prints "wrote <marker>"
   python scripts/install_mode.py instructions --from FILE
       excludes /CLAUDE.local.md, then writes CLAUDE.local.md: the line @AGENTS.md and an empty line first where the
       root holds a file AGENTS.md and no line of FILE is exactly @AGENTS.md, then FILE's text with a final line feed;
@@ -118,8 +124,12 @@ FILES OF THE COMPANION (the checkout the clone's root record names, issue #174)
 REFUSALS (each before any write)
   set           --disclosure with the mode committed (issue #172, AC-6.2), named in the error; --claims with the mode
                 committed, or a PLACE that is no claims place (issue #191, AC-1.2), each named --claims in the error
-  exclude       an entry that is empty, has leading or trailing whitespace, holds a line break or a backslash, or
-                starts with "#" (a comment) or "!" (a negation); one refused entry writes none
+  exclude       an entry that is empty, has leading or trailing whitespace, holds a line break or a backslash, starts
+                with "#" (a comment) or "!" (a negation), is a drive path (an ASCII letter, ":" and "/": what Git Bash
+                makes of an argument that starts with "/", issue #231 AC-3, the error naming --entries-file) or is not
+                valid Unicode text; one refused entry writes none. With --entries-file, a FILE that cannot be read or
+                holds no line, named in the error (issue #231 AC-1.2). ENTRY and --entries-file both given, or
+                neither, is a usage error
   marker        a LINE that is not exactly three fields separated by single spaces: a full lowercase hexadecimal
                 commit sha, a date ``framework_update_check.CALENDAR_DATE_RE`` fully matches and a release tag
                 ``framework_update_check.RELEASE_TAG_RE`` fully matches
@@ -170,6 +180,7 @@ records and deletes; 10 companion show found no companion bound.
 from __future__ import annotations
 
 import argparse
+import codecs
 import contextlib
 import json
 import logging
@@ -180,7 +191,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple, TypeVar
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Set, Tuple, TypeVar
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/install_mode.py`, the interpreter already put this directory first; loaded by path, it
@@ -247,11 +258,13 @@ INFO_DIR_NAME = "info"
 EXCLUDE_FILENAME = "exclude"
 CLAUDE_DIR_NAME = ".claude"
 MARKER_RELATIVE = f"{CLAUDE_DIR_NAME}/{framework_update_check.MARKER_FILENAME}"
+#: Issue #194 design D2: the Kiro install's marker, which `marker --client kiro` writes.
+KIRO_DIR_NAME = ".kiro"
+KIRO_MARKER_RELATIVE = f"{KIRO_DIR_NAME}/{framework_update_check.MARKER_FILENAME}"
 LOCAL_INSTRUCTIONS = "CLAUDE.local.md"
 AGENTS_FILE = "AGENTS.md"
 IMPORT_LINE = f"@{AGENTS_FILE}".encode(encoding=TEXT_ENCODING)
 ENTRY_ANCHOR = "/"
-MARKER_ENTRY = f"{ENTRY_ANCHOR}{MARKER_RELATIVE}"
 INSTRUCTIONS_ENTRY = f"{ENTRY_ANCHOR}{LOCAL_INSTRUCTIONS}"
 
 # --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
@@ -259,6 +272,19 @@ LINE_BREAKS: Tuple[str, ...] = ("\n", "\r")
 BACKSLASH = "\\"
 COMMENT_START = "#"
 NEGATION_START = "!"
+#: Issue #231 AC-3, applied with `re.match`: a drive path, an ASCII letter, `:` and `/` at an entry's start, which is
+#: what Git Bash makes of an argument that starts with `/` (msys2.org/docs/filesystem-paths/).
+DRIVE_PATH_RE = re.compile(pattern=r"[A-Za-z]:/", flags=re.ASCII)
+
+# --- The entries file of `exclude` (issue #231, AC-1.1 and AC-1.2) --------------------------------------------------
+#: One leading UTF-8 byte-order mark, dropped as the wrappers' file options drop it
+#: (clients/common/docs/wrapper-text.md).
+BYTE_ORDER_MARK = codecs.BOM_UTF8
+#: DL-003: a line that is not UTF-8 stays an entry, which `_entry_problem` refuses as not valid Unicode text.
+ENTRIES_DECODE_ERRORS = "surrogateescape"
+#: The positional entries where `--entries-file` is given: a default, so `ENTRY` may stand in a mutually exclusive
+#: group, and the default itself, so argparse counts an `ENTRY` given no argument as absent.
+NO_ENTRIES: Tuple[str, ...] = ()
 
 # --- The hidden paths (issue #180, design D2) -----------------------------------------------------------------------
 #: What keeps an anchored line from naming one path: git's wildcards and the backslash.
@@ -275,6 +301,14 @@ MARKER_FIELD_PATTERNS: Tuple[re.Pattern[str], ...] = (
     framework_update_check.CALENDAR_DATE_RE,
     framework_update_check.RELEASE_TAG_RE,
 )
+
+# --- The clients' markers (issue #194, design D2) -------------------------------------------------------------------
+CLIENT_CLAUDE = "claude"
+CLIENT_KIRO = "kiro"
+CLIENTS: Tuple[str, ...] = (CLIENT_CLAUDE, CLIENT_KIRO)
+#: Each client to the marker `marker --client` writes, relative to the root: the `as_posix()` forms of
+#: `framework_update_check.MARKER_PATHS`, the markers `read_mode` reads where there is no record.
+MARKER_OF: Mapping[str, str] = {CLIENT_CLAUDE: MARKER_RELATIVE, CLIENT_KIRO: KIRO_MARKER_RELATIVE}
 
 # --- Git ------------------------------------------------------------------------------------------------------------
 GIT_PROGRAM = "git"
@@ -452,11 +486,16 @@ OPTION_MODE = "--mode"
 OPTION_DISCLOSURE = "--disclosure"
 OPTION_CLAIMS = "--claims"
 OPTION_LINE = "--line"
+#: Issue #194 design D2: the client whose marker `marker` writes, one of `CLIENTS`.
+OPTION_CLIENT = "--client"
 OPTION_FROM = "--from"
 OPTION_MESSAGE_FILE = "--message-file"
 OPTION_SPEC = "--spec"
 OPTION_TARGET = "--target"
 OPTION_PATH = "--path"
+#: Issue #231 AC-1.1: `exclude`'s file of entries, the twin of its positional `ENTRY...`.
+OPTION_ENTRIES_FILE = "--entries-file"
+METAVAR_ENTRY = "ENTRY"
 ARGUMENT_COMMAND = "command"
 ARGUMENT_COMPANION_COMMAND = "companion_command"
 ARGUMENT_ENTRIES = "entries"
@@ -465,6 +504,7 @@ DEST_MESSAGE_FILE = "message_file"
 DEST_SPEC = "spec"
 DEST_TARGET = "target"
 DEST_PATH = "path"
+DEST_ENTRIES_FILE = "entries_file"
 LINE_RECORDED = "recorded {mode}"
 LINE_RECORDED_DISCLOSURE = "recorded disclosure {answer}"
 LINE_RECORDED_CLAIMS = "recorded claims {place}"
@@ -506,6 +546,10 @@ class ModeRecordError(InstallModeError):
 
 class ExcludeEntryError(InstallModeError):
     """An entry `exclude` refuses (design D3)."""
+
+
+class ExcludeEntriesFileError(InstallModeError):
+    """A `--entries-file` FILE `exclude` cannot read, or that holds no line (issue #231 AC-1.2)."""
 
 
 class MarkerLineError(InstallModeError):
@@ -733,12 +777,14 @@ def _recorded_mode(*, path: Path) -> Optional[str]:
 
 
 def read_mode(*, clone: Clone) -> str:
-    """The install state: the record's mode; with no record, `committed` where the marker exists under the root, else
-    `not-installed`."""
+    """The install state: the record's mode; with no record, `committed` where `.claude/FRAMEWORK_COMMIT` or
+    `.kiro/FRAMEWORK_COMMIT` (`framework_update_check.MARKER_PATHS`) exists under the root, else `not-installed`. The
+    record is read first, so a malformed one raises `ModeRecordError` before any marker is looked at (issue #194
+    design D1)."""
     recorded = _recorded_mode(path=clone.record_path)
     if recorded is not None:
         return recorded
-    if (clone.root / MARKER_RELATIVE).exists():
+    if any((clone.root / marker).exists() for marker in framework_update_check.MARKER_PATHS):
         return MODE_COMMITTED
     return STATE_NOT_INSTALLED
 
@@ -871,6 +917,11 @@ def _entry_problem(*, entry: str) -> Optional[str]:
         return f"{entry!r}: starts with {COMMENT_START!r}, a comment"
     if entry.startswith(NEGATION_START):
         return f"{entry!r}: starts with {NEGATION_START!r}, a negation that would un-exclude a path"
+    if DRIVE_PATH_RE.match(string=entry) is not None:
+        return (
+            f"{entry!r}: a drive path is what Git Bash makes of an argument that starts with {ENTRY_ANCHOR!r}, so the "
+            f"entries go in {OPTION_ENTRIES_FILE} FILE, one per line, never as arguments"
+        )
     try:
         entry.encode(encoding=TEXT_ENCODING)
     except UnicodeEncodeError:
@@ -914,6 +965,27 @@ def add_excludes(*, clone: Clone, entries: Sequence[str]) -> List[str]:
     added = NO_BYTES.join(entry.encode(encoding=TEXT_ENCODING) + LINE_FEED for entry in appended)
     _write(path=path, data=prior + separator + added, name=str(path))
     return appended
+
+
+def read_entries_file(*, path: Path) -> List[str]:
+    """Issue #231 AC-1.1 and AC-1.2: the entries of `exclude --entries-file`, FILE at `path` as given (relative to the
+    working directory, or absolute): its whole lines in order, as `whole_lines` reads the exclude file, one leading
+    UTF-8 byte-order mark dropped first, each decoded as UTF-8 with `surrogateescape`, so a line that is not UTF-8 is an
+    entry `_entry_problem` refuses. A FILE that cannot be read or holds no line raises `ExcludeEntriesFileError`
+    naming it."""
+    named = f"exclude: {OPTION_ENTRIES_FILE} {path}"
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        raise ExcludeEntriesFileError(
+            message=f"{named}: cannot be read: {_reason(error=error)}; no entry was written"
+        ) from None
+    if data.startswith(BYTE_ORDER_MARK):
+        data = data[len(BYTE_ORDER_MARK) :]
+    lines = whole_lines(data=data)
+    if not lines:
+        raise ExcludeEntriesFileError(message=f"{named}: holds no line, so it gives no entry; no entry was written")
+    return [line.decode(encoding=TEXT_ENCODING, errors=ENTRIES_DECODE_ERRORS) for line in lines]
 
 
 def _named_path(*, line: bytes) -> Optional[str]:
@@ -988,14 +1060,15 @@ def _refuse_marker_line(*, line: str) -> None:
         )
 
 
-def write_marker(*, clone: Clone, line: str) -> Path:
-    """Exclude `/.claude/FRAMEWORK_COMMIT`, then write `line` and a line feed to the marker; return its path. A
+def write_marker(*, clone: Clone, line: str, relative: str = MARKER_RELATIVE) -> Path:
+    """Exclude `/<relative>`, then write `line` and a line feed to the marker `relative` (a value of `MARKER_OF`:
+    `.claude/FRAMEWORK_COMMIT` by default, `.kiro/FRAMEWORK_COMMIT` for Kiro, issue #194 design D2); return its path. A
     malformed line or a tracked marker is refused before any write."""
     _refuse_marker_line(line=line)
-    _refuse_tracked(clone=clone, relative=MARKER_RELATIVE)
-    add_excludes(clone=clone, entries=(MARKER_ENTRY,))
-    path = clone.root / MARKER_RELATIVE
-    _write(path=path, data=(line + LINE_END).encode(encoding=TEXT_ENCODING), name=MARKER_RELATIVE)
+    _refuse_tracked(clone=clone, relative=relative)
+    add_excludes(clone=clone, entries=(f"{ENTRY_ANCHOR}{relative}",))
+    path = clone.root / relative
+    _write(path=path, data=(line + LINE_END).encode(encoding=TEXT_ENCODING), name=relative)
     return path
 
 
@@ -2650,14 +2723,20 @@ def _command_set(*, arguments: argparse.Namespace, root: Path) -> int:
 
 
 def _command_exclude(*, arguments: argparse.Namespace, root: Path) -> int:
-    for entry in add_excludes(clone=Clone.at(root=root), entries=arguments.entries):
+    """The positional entries, or FILE's lines with `--entries-file` (issue #231 AC-1.1), appended as `add_excludes`
+    appends them; `excluded <entry>` for each entry appended."""
+    given = arguments.entries_file
+    entries = arguments.entries if given is None else read_entries_file(path=Path(given))
+    for entry in add_excludes(clone=Clone.at(root=root), entries=entries):
         _emit(text=LINE_EXCLUDED.format(entry=entry))
     return EXIT_OK
 
 
 def _command_marker(*, arguments: argparse.Namespace, root: Path) -> int:
-    write_marker(clone=Clone.at(root=root), line=arguments.line)
-    _emit(text=LINE_WROTE.format(path=MARKER_RELATIVE))
+    """Issue #194 design D2: the marker of `--client` (`MARKER_OF`) written, then `wrote <marker>`."""
+    relative = MARKER_OF[arguments.client]
+    write_marker(clone=Clone.at(root=root), line=arguments.line, relative=relative)
+    _emit(text=LINE_WROTE.format(path=relative))
     return EXIT_OK
 
 
@@ -2770,15 +2849,41 @@ def _parser() -> argparse.ArgumentParser:
     excluder = _add_command(
         commands=commands,
         name=CMD_EXCLUDE,
-        help_text="append each entry the clone's exclude file does not hold as a whole line",
+        help_text=f"append each entry the clone's exclude file does not hold as a whole line, the entries given as "
+        f"{METAVAR_ENTRY} arguments or as the lines of {OPTION_ENTRIES_FILE} FILE (from Git Bash, the file)",
         handler=_command_exclude,
     )
-    excluder.add_argument(ARGUMENT_ENTRIES, nargs="+", metavar="ENTRY", help="a gitignore line, such as /venv")
+    # Issue #231 AC-1.2: exactly one channel, so both or neither is argparse's usage error naming both. The option is
+    # added first, so the group is one run of the usage's actions (optionals, then positionals) on every Python.
+    channels = excluder.add_mutually_exclusive_group(required=True)
+    channels.add_argument(
+        OPTION_ENTRIES_FILE,
+        dest=DEST_ENTRIES_FILE,
+        metavar="FILE",
+        help="a file of entries, one per line, relative to the working directory or absolute; its byte-order mark is "
+        "dropped. From Git Bash, which rewrites an argument that starts with / into a Windows path, the entries go "
+        "here",
+    )
+    channels.add_argument(
+        ARGUMENT_ENTRIES,
+        nargs="*",
+        default=NO_ENTRIES,
+        metavar=METAVAR_ENTRY,
+        help="a gitignore line, such as /venv",
+    )
     marker = _add_command(
         commands=commands,
         name=CMD_MARKER,
-        help_text="exclude and write the untracked .claude/FRAMEWORK_COMMIT",
+        help_text=f"exclude and write the untracked {MARKER_RELATIVE}, or {KIRO_MARKER_RELATIVE} with {OPTION_CLIENT} "
+        f"{CLIENT_KIRO}",
         handler=_command_marker,
+    )
+    marker.add_argument(
+        OPTION_CLIENT,
+        choices=CLIENTS,
+        default=CLIENT_CLAUDE,
+        help=f"the client whose marker is written: {CLIENT_CLAUDE} ({MARKER_RELATIVE}, the default) or {CLIENT_KIRO} "
+        f"({KIRO_MARKER_RELATIVE})",
     )
     marker.add_argument(OPTION_LINE, required=True, help="'<commit sha> <YYYY-MM-DD> <release tag>'")
     instructions = _add_command(

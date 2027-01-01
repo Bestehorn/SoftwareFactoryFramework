@@ -99,26 +99,29 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `issue-170-ownership-classes-merge-gate/` and `issue-171-rollback-hold-in-lock/` under `.claude/specs/`.
 - `src/payload/scripts/install_mode.py` — the install mode (issue #177), shipped as `scripts/install_mode.py`: `get`
   answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
-  directory (one per clone, never committed), `set --mode` writes it; `set --mode no-commit --disclosure
-  {required,not-required}` also records the operator's disclosure answer as its `disclosure` member (refused with
-  `committed`; issue #172), which `get --disclosure` prints (`read_disclosure`: `unasked` where there is none, exit 1
-  on any other value); `--claims PLACE` with `no-commit` (issue #191) records a team's claims place (`owner/repo`, a
-  GitLab path or project id) as its `claims` member, which `get --claims` prints (`read_claims`: `none` where there
-  is none); `exclude` (the clone's `info/exclude`),
-  `marker` (`.claude/FRAMEWORK_COMMIT`) and `instructions --from` (`CLAUDE.local.md`) are the no-commit path's local
-  writes, and `hidden_paths` reads the hidden install's paths back from that file. The setup prompt's Rule 6 asks the
-  mode; Rule 8 is the no-commit path; Rule 9 creates or clones a private companion repository beside the clone and
-  binds it (issue #174). `companion bind --path CHECKOUT`, from the target's main checkout, moves the hidden work
-  products (the specs, the map, the lessons, the ledger, `docs/archive/`, `config/framework.json`,
-  `config/delivery.json`, the marker) and the machine files (`credentials/`, `config/framework.local.json`) into the
-  companion, copies the hook runtime where it holds none, commits and pushes, then writes the framework root record
-  and deletes what it moved; `companion show` prints the bound checkout (exit 10: none); `companion commit
-  --message-file FILE [--spec SLUG] [--target CHECKOUT]` commits the spec directory and the memory paths in the
-  companion under its `companion.lock`, merges the companion's `origin` branch and pushes (exit 3, as for `bind`:
-  committed, not pushed). A spec's `target.json`, written by the bind for each spec it moves and by every
-  `commit --spec`, records its target's `origin` URL, ref and commit. `worktree-install --path WORKTREE` (issue
-  #178), from the main checkout right after a flow's `git worktree add`, copies the hidden install's untracked files
-  under `.claude/hooks/`, the hidden `scripts/` entries and `.claude/rules/` (on Windows also
+  directory (one per clone, never committed; with no record either marker reads as `committed`), `set --mode` writes
+  it; `set --mode no-commit --disclosure {required,not-required}` also records the operator's disclosure answer as its
+  `disclosure` member (refused with `committed`; issue #172), which `get --disclosure` prints (`read_disclosure`:
+  `unasked` where there is none, exit 1 on any other value); `--claims PLACE` with `no-commit` (issue #191) records a
+  team's claims place (`owner/repo`, a GitLab path or project id) as its `claims` member, which `get --claims` prints
+  (`read_claims`: `none` where there is none); `exclude` (the clone's `info/exclude`; setup passes its entries with
+  `--entries-file FILE`, because Git Bash rewrites an argument that starts with `/`, and a drive path is refused,
+  issue #231), `marker`
+  (`.claude/FRAMEWORK_COMMIT`, or `.kiro/FRAMEWORK_COMMIT` with `--client kiro`) and `instructions --from`
+  (`CLAUDE.local.md`) are the no-commit path's local writes, and `hidden_paths` reads the hidden install's paths back
+  from that file. In `prompts/setup-claude.txt` Rule 6 asks the mode; Rule 8 is the no-commit path; Rule 9 creates or
+  clones a private companion repository beside the clone and binds it (issue #174). In `prompts/setup-kiro.txt`
+  Rule 7 asks the mode and Rule 8 is the Kiro no-commit path (issue #194). `companion bind --path CHECKOUT`, from the
+  target's main checkout, moves the hidden work products (the specs, the map, the lessons, the ledger,
+  `docs/archive/`, `config/framework.json`, `config/delivery.json`, the marker) and the machine files (`credentials/`,
+  `config/framework.local.json`) into the companion, copies the hook runtime where it holds none, commits and pushes,
+  then writes the framework root record and deletes what it moved; `companion show` prints the bound checkout (exit
+  10: none); `companion commit --message-file FILE [--spec SLUG] [--target CHECKOUT]` commits the spec directory and
+  the memory paths in the companion under its `companion.lock`, merges the companion's `origin` branch and pushes
+  (exit 3, as for `bind`: committed, not pushed). A spec's `target.json`, written by the bind for each spec it moves
+  and by every `commit --spec`, records its target's `origin` URL, ref and commit. `worktree-install --path WORKTREE`
+  (issue #178), from the main checkout right after a flow's `git worktree add`, copies the hidden install's untracked
+  files under `.claude/hooks/`, the hidden `scripts/` entries and `.claude/rules/` (on Windows also
   `.claude/settings.local.json`, its temp variables naming the worktree's `tmp/os-temp`) into that linked worktree,
   regular files only, every reason judged before the first write and a failed write undone, so a plain
   `git worktree remove` takes the copies with it. In the no-commit mode (issue #180)
@@ -148,8 +151,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   writes and the landing verbs (the `github_api/` and `gitlab_api/` bullets), and the gates read the mode (the
   `src/hooks/` bullet). The
   `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py`,
-  `test/e2e_installer/e2e_no_commit_git_hooks.py` and `test/e2e_installer/e2e_worktree_install.py`; the `verify`
-  job's `tests` leg runs `src/payload/test/test_run_checks_no_commit_e2e.py`; the `forge` job runs
+  `test/e2e_installer/e2e_no_commit_git_hooks.py`, `test/e2e_installer/e2e_worktree_install.py` and
+  `test/e2e_installer/e2e_kiro_no_commit.py`; the `verify` job's `tests` leg runs
+  `src/payload/test/test_run_checks_no_commit_e2e.py`; the `forge` job runs
   `test/forge/forge_no_commit_session.py` and the `forge-gitlab` job `test/forge_gitlab/forge_no_commit_session.py`
   (a no-commit clone of an ephemeral `sff-test-*` repository or project: every refused verb exits 2 and the issue
   reads unchanged; the pull request opens with `not-required` and is refused with `required`). Designs:
@@ -157,8 +161,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `.claude/specs/issue-174-companion-work-products/design.md`,
   `.claude/specs/issue-179-no-commit-git-hooks/design.md`, `.claude/specs/issue-176-no-commit-leak-guard/change.md`,
   `.claude/specs/issue-172-no-commit-work-session/design.md`,
-  `.claude/specs/issue-178-worktree-no-commit-install/design.md` and
-  `.claude/specs/issue-191-stage-one-team-claims/design.md`.
+  `.claude/specs/issue-178-worktree-no-commit-install/design.md`,
+  `.claude/specs/issue-191-stage-one-team-claims/design.md` and `.claude/specs/issue-194-kiro-no-commit-setup/design.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last

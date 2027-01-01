@@ -319,7 +319,14 @@ Rule 6. Each diverging step in the table takes exactly one of three branches:
   provide it.
 
 Every path is excluded before the Part that creates it writes it, by `install_mode.py exclude`
-with entries anchored by a leading `/`:
+with entries anchored by a leading `/`, and every `install_mode.py exclude` setup runs (the list
+below, the "Parts 3, 12.4, 13.1: `.gitignore` lines" row, Part 11 item 16) takes its entries from
+a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as arguments,
+because Git Bash, where Claude Code's Bash tool runs on Windows, rewrites an argument that starts
+with `/` into a Windows path (msys2.org/docs/filesystem-paths/), the rule
+`clients/common/docs/wrapper-text.md` § 4 gives the wrappers' file options; `exclude` refuses an
+entry so rewritten and writes nothing, and setup stops before that Part writes; the entries are
+chosen as follows:
 
 - a directory setup creates whole, where it is `.claude/` or a directory below it, `venv/`,
   `tmp/` or `credentials/`, takes one entry (`/.claude`, `/.claude/hooks`, `/venv`);
@@ -2726,8 +2733,9 @@ no-commit mode the marker is written with `install_mode.py marker` (Rule 8).
     the answer was `off`.
 16. No-commit mode (Rule 8) — `git status --porcelain --untracked-files=all` prints nothing
     (it lists one line per untracked file, whatever the clone's `status.showUntrackedFiles`).
-    A path it lists that setup created and that has no entry is excluded with
-    `install_mode.py exclude` and the check run again; a file setup created that it still lists
+    A path it lists that setup created and that has no entry is excluded, its entry written to a
+    file under `<staging>` and passed with `install_mode.py exclude --entries-file <file>`
+    (Rule 8), and the check run again; a file setup created that it still lists
     once its entry is present is re-included by a `!` line of the target's `.gitignore`, which
     git reads before the exclude file, so setup deletes that file and "Files preserved / merged"
     lists its path, as Rule 8's Rule 1 row lists a tracked path.

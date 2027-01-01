@@ -1,0 +1,571 @@
+# tasks: unit, text pins, e2e (red)
+## command 1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_install_mode_worktree.py test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_worktree_install_texts.py test/test_install_mode_agreement.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [836 items]
+
+.F.F......F.F.FF.FF.FF.F.FF.FF.F.FF.FF..FF...F.......................... [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+.................................F...................................... [ 51%]
+........F........F...................................................... [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 86%]
+..................................F..................................... [ 94%]
+............................................                             [100%]
+================================== FAILURES ===================================
+___________ test_a_refused_entry_writes_no_entry[drive-path-alone] ____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1564: in test_a_refused_entry_writes_no_entry
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+____ test_a_refused_entry_writes_no_entry[drive-path-after-valid-entries] _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1564: in test_a_refused_entry_writes_no_entry
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____ test_an_entries_file_excludes_what_its_entries_as_arguments_exclude _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:1663: in test_an_entries_file_excludes_what_its_entries_as_arguments_exclude
+    @hypothesis.given(case=exclude_cases(), ending=LINE_ENDINGS, last_ended=st.booleans())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode.py:1693: in test_an_entries_file_excludes_what_its_entries_as_arguments_exclude
+    assert from_file == positional, (
+E   AssertionError: ExcludeCase(prior=b'/present\r\n', entries=('/present',)): --entries-file gave Outcome(code=2, out=''), the positional call Outcome(code=0, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=0, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E   (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_an_entries_file_excludes_what_its_entries_as_arguments_exclude(
+E       property_clone=PropertyClone(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39493/popen-gw1/exclude-property0/project'),
+E        exclude=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39493/popen-gw1/exclude-property0/project/.git/info/exclude')),
+E       case=ExcludeCase(prior=b'/present\r\n', entries=('/present',)),
+E       ending='\n',
+E       last_ended=True,
+E   )
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+______ test_an_entries_file_appends_its_whole_lines[crlf-lines-relative] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1724: in test_an_entries_file_appends_its_whole_lines
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+E   AssertionError: --entries-file tmp/exclude-entries.txt holding b'/venv\r\n/tmp\r\n' gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...luded /tmp\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+______ test_an_entries_file_appends_its_whole_lines[crlf-lines-absolute] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1724: in test_an_entries_file_appends_its_whole_lines
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+E   AssertionError: --entries-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39493\popen-gw1\test_an_entries_file_appends_i1\staging\exclude-entries.txt holding b'/venv\r\n/tmp\r\n' gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...luded /tmp\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+__ test_an_entries_file_appends_its_whole_lines[no-final-line-feed-relative] __
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1724: in test_an_entries_file_appends_its_whole_lines
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+E   AssertionError: --entries-file tmp/exclude-entries.txt holding b'/venv\n/tmp' gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...luded /tmp\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+__ test_an_entries_file_appends_its_whole_lines[no-final-line-feed-absolute] __
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1724: in test_an_entries_file_appends_its_whole_lines
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+E   AssertionError: --entries-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39493\popen-gw1\test_an_entries_file_appends_i3\staging\exclude-entries.txt holding b'/venv\n/tmp' gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...luded /tmp\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+__ test_an_entries_file_appends_its_whole_lines[a-byte-order-mark-relative] ___
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1724: in test_an_entries_file_appends_its_whole_lines
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+E   AssertionError: --entries-file tmp/exclude-entries.txt holding b'\xef\xbb\xbf/venv\n/tmp\n' gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...luded /tmp\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+__ test_an_entries_file_appends_its_whole_lines[a-byte-order-mark-absolute] ___
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1724: in test_an_entries_file_appends_its_whole_lines
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+E   AssertionError: --entries-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39493\popen-gw1\test_an_entries_file_appends_i5\staging\exclude-entries.txt holding b'\xef\xbb\xbf/venv\n/tmp\n' gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...luded /tmp\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_ test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[alone-relative] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1755: in test_an_entries_file_line_that_is_not_utf_8_writes_no_entry
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{data!r} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: b'/caf\xe9' gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_ test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[alone-absolute] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1755: in test_an_entries_file_line_that_is_not_utf_8_writes_no_entry
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{data!r} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: b'/caf\xe9' gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_ test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[after-valid-entries-relative] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1755: in test_an_entries_file_line_that_is_not_utf_8_writes_no_entry
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{data!r} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: b'/valid-first\n/valid-second\n/caf\xe9' gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_ test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[after-valid-entries-absolute] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1755: in test_an_entries_file_line_that_is_not_utf_8_writes_no_entry
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{data!r} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: b'/valid-first\n/valid-second\n/caf\xe9' gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+____ test_a_drive_path_is_refused_naming_the_entries_file[arguments-alone] ____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1782: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', 'C:/Program Files/Git/venv'] gave Outcome(code=0, out='excluded C:/Program Files/Git/venv\n'): ''
+E   assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_drive_path_is_refused_naming_the_entries_file[arguments-after-valid-entries] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1782: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', '/valid-first', '/valid-second', 'C:/Program Files/Git/venv'] gave Outcome(code=0, out='excluded /valid-first\nexcluded /valid-second\nexcluded C:/Program Files/Git/venv\n'): ''
+E   assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+__ test_a_drive_path_is_refused_naming_the_entries_file[entries-file-alone] ___
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1782: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39493\\popen-gw1\\test_a_drive_path_is_refused_n2\\staging\\exclude-entries.txt'] gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_ test_a_drive_path_is_refused_naming_the_entries_file[entries-file-after-valid-entries] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1782: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39493\\popen-gw1\\test_a_drive_path_is_refused_n3\\staging\\exclude-entries.txt'] gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_______ test_a_missing_or_empty_entries_file_exits_1_naming_it[missing] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1810: in test_a_missing_or_empty_entries_file_exits_1_naming_it
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"the {state} FILE gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: the missing FILE gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+________ test_a_missing_or_empty_entries_file_exits_1_naming_it[empty] ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1810: in test_a_missing_or_empty_entries_file_exits_1_naming_it
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"the {state} FILE gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: the empty FILE gave Outcome(code=2, out=''): ''
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+_ test_both_channels_or_neither_is_a_usage_error_naming_both[an-entry-then-the-file] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1834: in test_both_channels_or_neither_is_a_usage_error_naming_both
+    assert any(ENTRY_METAVAR in line and OPTION_ENTRIES_FILE in line for line in error_lines), (
+E   AssertionError: ['exclude', '/valid-first', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39493\\popen-gw1\\test_both_channels_or_neither_0\\staging\\exclude-entries.txt']: no error line names both ENTRY and --entries-file: ['install_mode.py: error: unrecognized arguments: --entries-file D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39493\\popen-gw1\\test_both_channels_or_neither_0\\staging\\exclude-entries.txt']
+E   assert False
+E    +  where False = any(<generator object test_both_channels_or_neither_is_a_usage_error_naming_both.<locals>.<genexpr> at 0x00000236187D7D30>)
+_ test_both_channels_or_neither_is_a_usage_error_naming_both[the-file-then-an-entry] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1834: in test_both_channels_or_neither_is_a_usage_error_naming_both
+    assert any(ENTRY_METAVAR in line and OPTION_ENTRIES_FILE in line for line in error_lines), (
+E   AssertionError: ['exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39493\\popen-gw1\\test_both_channels_or_neither_1\\staging\\exclude-entries.txt', '/valid-first']: no error line names both ENTRY and --entries-file: ['install_mode.py: error: unrecognized arguments: --entries-file']
+E   assert False
+E    +  where False = any(<generator object test_both_channels_or_neither_is_a_usage_error_naming_both.<locals>.<genexpr> at 0x000002361AB29220>)
+_____ test_both_channels_or_neither_is_a_usage_error_naming_both[neither] _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1834: in test_both_channels_or_neither_is_a_usage_error_naming_both
+    assert any(ENTRY_METAVAR in line and OPTION_ENTRIES_FILE in line for line in error_lines), (
+E   AssertionError: ['exclude']: no error line names both ENTRY and --entries-file: ['install_mode.py exclude: error: the following arguments are required: ENTRY']
+E   assert False
+E    +  where False = any(<generator object test_both_channels_or_neither_is_a_usage_error_naming_both.<locals>.<genexpr> at 0x000002361B1012F0>)
+_ test_the_unanchored_rule_8_lines_are_appended_on_each_channel[entries-file] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1855: in test_the_unanchored_rule_8_lines_are_appended_on_each_channel
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=UNANCHORED_RULE_8_ENTRIES)), (
+E   AssertionError: ['exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39493\\popen-gw1\\test_the_unanchored_rule_8_lin1\\staging\\exclude-entries.txt'] gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...uded venv/\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --entries-file
+___________________ test_part_11_item_16_checks_the_status ____________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:1171: in test_part_11_item_16_checks_the_status
+    assert not gaps, f"{AC_2_4}: item {ITEM_16} of {CHECKLIST_SECTION.where}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-2.4: item 16. of prompts/setup-claude.txt Part 11 Verification checklist:
+E     does not name '--entries-file'
+E     #231 AC-1.3: no sentence names '--entries-file' with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before it
+E   assert not ["does not name '--entries-file'", '#231 AC-1.3: no sentence names \'--entries-file\' with none of (\'never\', \'not\', \'no\', \'nothing\', "don\'t") in the clause before it']
+_____________________ test_rule_8_holds_the_step_a_remedy _____________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:967: in test_rule_8_holds_the_step_a_remedy
+    assert not gaps, _gap_report(where=f"{RULE_8_SECTION.where}, Step A's remedy", gaps=gaps)
+E   AssertionError: prompts/setup-kiro.txt Rule 8, Step A's remedy does not state what design #194 states:
+E     AC-2.7, #231 AC-4: no sentence holds all of ("For each file that doesn't belong", 'add an anchored entry', 'exclude file', '/<path>', 'a file under tmp/', 'excluded as /tmp', 'python scripts/install_mode.py exclude --entries-file <file>', 'never to .gitignore')
+E   assert not ['AC-2.7, #231 AC-4: no sentence holds all of ("For each file that doesn\'t belong", \'add an anchored entry\', \'excl.../\', \'excluded as /tmp\', \'python scripts/install_mode.py exclude --entries-file <file>\', \'never to .gitignore\')']
+_________ test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1452: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
+E   AssertionError: AC-2.6, AC-2.9, #231 AC-4: prompts/setup-kiro.txt Rule 8 is not the text reviewed against design #194 D5 (RULE_8_TEXT). The text is the contract: re-review the change against design #194 D5 and update RULE_8_TEXT.
+E     first differing sentence, reviewed: 'Every `install_mode.py exclude` setup runs (the list above, the "PART 3: `.gitignore` lines" row, PART 13 item 14) takes its entries from a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as arguments, because on Windows Kiro\'s default terminal can be Git Bash, which rewrites an argument that starts with `/` into a Windows path (msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the wrappers\' file options; `exclude` refuses an entry so rewritten and writes nothing, and setup stops before that Part writes.'
+E     first differing sentence, found:    'On Windows, every `install_mode.py exclude` runs from PowerShell or Command Prompt, never from Git Bash.'
+E   assert '### Rule 8: ...lists it. ```' == '### Rule 8: ...lists it. ```'
+E     
+E     Skipping 1716 identical leading characters in diff, use -v to show
+E     [0m[91m- left out. Every `install_mode.py exclude` setup runs (the list above, the "PART 3: `.gitignore` lines" row, PART 13 item 14) takes its entries from a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as arguments, because on Windows Kiro's default terminal can be Git Bash, which rewrites an argument that starts with `/` into a Windows path (msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the wrappers' file options; `exclu...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________________________ test_rule_8_keeps_its_text __________________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:729: in test_rule_8_keeps_its_text
+    assert found == RULE_8_TEXT, LINE_FEED.join(
+E   AssertionError: UB-5, #231 AC-1.3: prompts/setup-claude.txt Rule 8 is not the text of this change's base (RULE_8_TEXT); Rule 9 is added after it and Rule 8 keeps its text, its entry list introduced by #231's --entries-file rule.
+E     first differing sentence, kept:  'Every path is excluded before the Part that creates it writes it, by `install_mode.py exclude` with entries anchored by a leading `/`, and every `install_mode.py exclude` setup runs (the list below, the "Parts 3, 12.4, 13.1: `.gitignore` lines" row, Part 11 item 16) takes its entries from a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as arguments, because Git Bash, where Claude Code\'s Bash tool runs on Windows, rewrites an argument that starts with `/` into a Windows path (msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the wrappers\' file options; `exclude` refuses an entry so rewritten and writes nothing, and setup stops before that Part writes; the entries are chosen as follows: - a directory setup creates whole, where it is `.claude/` or a directory below it, `venv/`, `tmp/` or `credentials/`, takes one entry (`/.claude`, `/.claude/hooks`, `/venv`); - every other file setup creates takes its own entry (`/scripts/run_tests.py`, `/config/framework.json`, `/.mcp.json`), so a directory the target may use itself (`scripts/`, `test/`, `docs/`, `config/`, `src/`) is never hidden whole; - Part 1 creates no empty directory: a directory appears when a later Part writes a file into it; - of Part 3\'s entries and the Kiro standard\'s it adds to, only the lines that match what setup or a tool it installs writes go to the exclude file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the tool caches, `/reports/`, the `.claude/` lines, `credentials/*`), with Part 13.1\'s `.claude/worktrees/`; the `!` lines and the build-output and root-directory lines (`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out.'
+E     first differing sentence, found: "Every path is excluded before the Part that creates it writes it, by `install_mode.py exclude` with entries anchored by a leading `/`: - a directory setup creates whole, where it is `.claude/` or a directory below it, `venv/`, `tmp/` or `credentials/`, takes one entry (`/.claude`, `/.claude/hooks`, `/venv`); - every other file setup creates takes its own entry (`/scripts/run_tests.py`, `/config/framework.json`, `/.mcp.json`), so a directory the target may use itself (`scripts/`, `test/`, `docs/`, `config/`, `src/`) is never hidden whole; - Part 1 creates no empty directory: a directory appears when a later Part writes a file into it; - of Part 3's entries and the Kiro standard's it adds to, only the lines that match what setup or a tool it installs writes go to the exclude file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the tool caches, `/reports/`, the `.claude/` lines, `credentials/*`), with Part 13.1's `.claude/worktrees/`; the `!` lines and the build-output and root-directory lines (`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out."
+E   assert '### Rule 8: ...el there. ```' == '### Rule 8: ...el there. ```'
+E     
+E     Skipping 846 identical leading characters in diff, use -v to show
+E     [0m[91m- eading `/`, and every `install_mode.py exclude` setup runs (the list below, the "Parts 3, 12.4, 13.1: `.gitignore` lines" row, Part 11 item 16) takes its entries from a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as arguments, because Git Bash, where Claude Code's Bash tool runs on Windows, rewrites an argument that starts with `/` into a Windows path (msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the wrappers' fil...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[drive-path-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[drive-path-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_excludes_what_its_entries_as_arguments_exclude
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_appends_its_whole_lines[crlf-lines-relative]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_appends_its_whole_lines[crlf-lines-absolute]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_appends_its_whole_lines[no-final-line-feed-relative]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_appends_its_whole_lines[no-final-line-feed-absolute]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_appends_its_whole_lines[a-byte-order-mark-relative]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_appends_its_whole_lines[a-byte-order-mark-absolute]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[alone-relative]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[alone-absolute]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[after-valid-entries-relative]
+FAILED src/payload/test/test_install_mode.py::test_an_entries_file_line_that_is_not_utf_8_writes_no_entry[after-valid-entries-absolute]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[arguments-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[arguments-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[entries-file-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[entries-file-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_missing_or_empty_entries_file_exits_1_naming_it[missing]
+FAILED src/payload/test/test_install_mode.py::test_a_missing_or_empty_entries_file_exits_1_naming_it[empty]
+FAILED src/payload/test/test_install_mode.py::test_both_channels_or_neither_is_a_usage_error_naming_both[an-entry-then-the-file]
+FAILED src/payload/test/test_install_mode.py::test_both_channels_or_neither_is_a_usage_error_naming_both[the-file-then-an-entry]
+FAILED src/payload/test/test_install_mode.py::test_both_channels_or_neither_is_a_usage_error_naming_both[neither]
+FAILED src/payload/test/test_install_mode.py::test_the_unanchored_rule_8_lines_are_appended_on_each_channel[entries-file]
+FAILED test/test_install_mode_texts.py::test_part_11_item_16_checks_the_status
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_holds_the_step_a_remedy
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8]
+FAILED test/test_companion_texts.py::test_rule_8_keeps_its_text - AssertionEr...
+================= 27 failed, 809 passed in 896.20s (0:14:56) ==================
+exit=1
+## command 2
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 60 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [  8%]
+test\e2e_installer\e2e_companion.py .......                              [ 20%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 26%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [ 33%]
+test\e2e_installer\e2e_install_mode.py ..FF..F                           [ 45%]
+test\e2e_installer\e2e_installer.py ........                             [ 58%]
+test\e2e_installer\e2e_kiro_no_commit.py ....F.                          [ 68%]
+test\e2e_installer\e2e_no_commit_git_hooks.py ........                   [ 81%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [ 91%]
+test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+
+================================== FAILURES ===================================
+_ test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were _
+test\e2e_installer\e2e_install_mode.py:791: in test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were
+    assert failures == [], report(failures=failures)
+E   AssertionError: git status --porcelain --untracked-files=all prints '?? .claude/settings.local.json\n?? scripts/framework_settings.py\n?? scripts/framework_update_check.py\n?? scripts/install_mode.py\n?? scripts/suite_semaphore.py\n' after the sequence
+E   assert ['git status ...the sequence'] == []
+E     
+E     Left contains one more item: "git status --porcelain --untracked-files=all prints '?? .claude/settings.local.json\\n?? scripts/framework_settings.p... scripts/framework_update_check.py\\n?? scripts/install_mode.py\\n?? scripts/suite_semaphore.py\\n' after the sequence"
+E     Use -v to get more diff
+________ test_every_written_path_is_excluded_by_the_clone_exclude_file ________
+test\e2e_installer\e2e_install_mode.py:854: in test_every_written_path_is_excluded_by_the_clone_exclude_file
+    assert failures == [], report(failures=failures)
+E   AssertionError: exclude --entries-file through bash in A exits 2, not 0: ['C:\\Program Files\\Git\\bin\\bash.exe', '-c', 'exec "$0" "$@"', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-231\\src\\payload\\scripts\\install_mode.py', 'exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\exclude-entries.txt'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: unrecognized arguments: --entries-file
+E     
+E     exclude --entries-file through bash in A prints [], not ['excluded /.claude', 'excluded /scripts/install_mode.py', 'excluded /scripts/framework_settings.py', 'excluded /scripts/framework_update_check.py', 'excluded /scripts/suite_semaphore.py']: ['C:\\Program Files\\Git\\bin\\bash.exe', '-c', 'exec "$0" "$@"', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-231\\src\\payload\\scripts\\install_mode.py', 'exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\exclude-entries.txt'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: unrecognized arguments: --entries-file
+E     
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a\.git\info\exclude holds b"# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/operator-notes.txt\n/.claude/FRAMEWORK_COMMIT\n/CLAUDE.local.md\n", not its prior bytes then each entry once: b"# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/operator-notes.txt\n/.claude\n/scripts/install_mode.py\n/scripts/framework_settings.py\n/scripts/framework_update_check.py\n/scripts/suite_semaphore.py\n/.claude/FRAMEWORK_COMMIT\n/CLAUDE.local.md\n"
+E     .claude/settings.local.json is not ignored: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\repository-a', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-excludes', 'check-ignore', '-v', '-z', '--stdin'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     scripts/install_mode.py is not ignored: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\repository-a', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-excludes', 'check-ignore', '-v', '-z', '--stdin'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     scripts/framework_settings.py is not ignored: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\repository-a', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-excludes', 'check-ignore', '-v', '-z', '--stdin'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     scripts/framework_update_check.py is not ignored: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\repository-a', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-excludes', 'check-ignore', '-v', '-z', '--stdin'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     scripts/suite_semaphore.py is not ignored: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\install-mode-e2e0\\repository-a', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39494/install-mode-e2e0/no-excludes', 'check-ignore', '-v', '-z', '--stdin'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-a: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E   assert ['exclude --e...tderr\n', ...] == []
+E     
+E     Left contains 8 more items, first extra item: 'exclude --entries-file through bash in A exits 2, not 0: [\'C:\\\\Program Files\\\\Git\\\\bin\\\\bash.exe\', \'-c\', ...n--- stderr\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --entries-file\n'
+E     Use -v to get more diff
+_ test_a_positional_entry_through_bash_is_refused_on_windows_and_appended_elsewhere _
+test\e2e_installer\e2e_install_mode.py:961: in test_a_positional_entry_through_bash_is_refused_on_windows_and_appended_elsewhere
+    assert failures == [], report(failures=failures)
+E   AssertionError: positional exclude /venv through bash in B exits 0, not 1: ['C:\\Program Files\\Git\\bin\\bash.exe', '-c', 'exec "$0" "$@"', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-231\\src\\payload\\scripts\\install_mode.py', 'exclude', '/venv'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\install-mode-e2e0\repository-b: exit 0
+E     --- stdout
+E     excluded C:/Program Files/Git/venv
+E     
+E     --- stderr
+E     
+E     positional exclude /venv through bash in B's standard error names no drive path ending in /venv: ''
+E     positional exclude /venv through bash in B's standard error does not name --entries-file: ''
+E     positional exclude /venv through bash in B prints ['excluded C:/Program Files/Git/venv'], not nothing
+E     B's exclude file held b"# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/operator-notes.txt\n" and holds b"# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/operator-notes.txt\nC:/Program Files/Git/venv\n": the refused entry was written
+E   assert ['positional ... was written"] == []
+E     
+E     Left contains 5 more items, first extra item: 'positional exclude /venv through bash in B exits 0, not 1: [\'C:\\\\Program Files\\\\Git\\\\bin\\\\bash.exe\', \'-c\'...\pytest-39494\\install-mode-e2e0\\repository-b: exit 0\n--- stdout\nexcluded C:/Program Files/Git/venv\n\n--- stderr\n'
+E     Use -v to get more diff
+______________________ test_the_kiro_layout_is_in_place _______________________
+test\e2e_installer\e2e_kiro_no_commit.py:1120: in test_the_kiro_layout_is_in_place
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39494\kiro-no-commit-e2e0\kiro-target\.kiro\steering\git-workflow-shared.md does not hold ['python scripts/install_mode.py exclude --entries-file <file>', 'tmp/']
+E   assert ["D:\\Users\\...e>', 'tmp/']"] == []
+E     
+E     Left contains one more item: "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39494\\kiro-no-commit-e2e0\\kiro-target\\.kiro\\steering\\git-workflow-shared.md does not hold ['python scripts/install_mode.py exclude --entries-file <file>', 'tmp/']"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_install_mode.py::test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were
+FAILED test\e2e_installer\e2e_install_mode.py::test_every_written_path_is_excluded_by_the_clone_exclude_file
+FAILED test\e2e_installer\e2e_install_mode.py::test_a_positional_entry_through_bash_is_refused_on_windows_and_appended_elsewhere
+FAILED test\e2e_installer\e2e_kiro_no_commit.py::test_the_kiro_layout_is_in_place
+================== 4 failed, 56 passed in 745.79s (0:12:25) ===================
+exit=1

@@ -1,0 +1,18 @@
+# CI verdict: run 53134528370 on a89a33f0b43810b34f7e2e995c7ea0b25c6f4fa5 (pull request 230)
+$ python scripts/github_wrapper.py wait-run 53134528370 --timeout-seconds 540
+{"run_id": 53134528370, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53134528370"}
+wait=0
+
+[exited with code 0]
+$ python scripts/github_wrapper.py get-jobs 53134528370
+164538294175   completed    success      forge-gitlab
+164538294340   completed    success      verify (types)
+164538294378   completed    success      verify (lint)
+164538294402   completed    success      installer-e2e (windows-latest)
+164538294419   completed    success      forge
+164538294447   completed    success      installer-e2e (ubuntu-latest)
+164538294458   completed    success      e2e
+164538294490   completed    success      verify (security)
+164538294511   completed    success      verify (tests)
+164542157263   completed    success      report
+exit=0
