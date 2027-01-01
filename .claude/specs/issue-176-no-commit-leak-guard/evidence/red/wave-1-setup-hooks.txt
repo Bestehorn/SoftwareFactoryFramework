@@ -1,0 +1,136 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [106 items]
+
+...........................................................F...F........ [ 67%]
+...FF..................FFFF.F.F...                                       [100%]
+================================== FAILURES ===================================
+_______________ test_no_commit_setup_writes_the_absolute_value ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1889: in test_no_commit_setup_writes_the_absolute_value
+    assert printed_lines(text=completed.stdout) in expected, described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_writes_th0/project/.git/framework-hooks, replacing the global value global-hooks
+E     
+E     --- stderr
+E     
+E   assert ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_writes_th0/project/.git/framework-hooks, replacing the global value global-hooks'] in [['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/tes...ject\\.git\\framework-hooks, replacing the global value global-hooks', 'push.default: set the local value to nothing']]
+E    +  where ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_writes_th0/project/.git/framework-hooks, replacing the global value global-hooks'] = printed_lines(text='core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_writes_th0/project/.git/framework-hooks, replacing the global value global-hooks\n')
+E    +    where 'core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_writes_th0/project/.git/framework-hooks, replacing the global value global-hooks\n' = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\C...w0/test_no_commit_setup_writes_th0/project/.git/framework-hooks, replacing the global value global-hooks\n', stderr='').stdout
+____________ test_no_commit_setup_run_again_keeps_the_chain_record ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1932: in test_no_commit_setup_run_again_keeps_the_chain_record
+    assert printed_lines(text=second.stdout) in expected, described(completed=second)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_run_again0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_run_again0/project/.git/framework-hooks'] in [['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/tes...gw0\\test_no_commit_setup_run_again0\\project\\.git\\framework-hooks', 'push.default: set the local value to nothing']]
+E    +  where ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_run_again0/project/.git/framework-hooks'] = printed_lines(text='core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_run_again0/project/.git/framework-hooks\n')
+E    +    where 'core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_run_again0/project/.git/framework-hooks\n' = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\C.../Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_run_again0/project/.git/framework-hooks\n', stderr='').stdout
+_ test_no_commit_setup_mirrors_the_chained_hook_names[the-default-directory] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2112: in test_no_commit_setup_mirrors_the_chained_hook_names
+    assert len(lines) == 2 and prefixes, described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_mirrors_t0/project/.git/framework-hooks; also chains prepare-commit-msg, commit-msg
+E     
+E     --- stderr
+E     
+E   assert (1 == 2)
+E    +  where 1 = len(['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_mirrors_t0/project/.git/framework-hooks; also chains prepare-commit-msg, commit-msg'])
+_____ test_no_commit_setup_mirrors_the_chained_hook_names[a-global-value] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2112: in test_no_commit_setup_mirrors_the_chained_hook_names
+    assert len(lines) == 2 and prefixes, described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_mirrors_t1/project/.git/framework-hooks, replacing the global value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_no_commit_setup_mirrors_t1/target-hooks; also chains prepare-commit-msg, commit-msg
+E     
+E     --- stderr
+E     
+E   assert (1 == 2)
+E    +  where 1 = len(['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test...-bestem/pytest-298/popen-gw0/test_no_commit_setup_mirrors_t1/target-hooks; also chains prepare-commit-msg, commit-msg'])
+______________ test_no_commit_setup_sets_push_default_to_nothing ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2424: in test_no_commit_setup_sets_push_default_to_nothing
+    assert local.returncode == GIT_SUCCESS, described(completed=local)
+E   AssertionError: ['git', 'config', '--local', '--get', 'push.default']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', 'config', '--local', '--get', 'push.default'], returncode=1, stdout=b'', stderr=b'').returncode
+____ test_no_commit_setup_prints_the_push_default_line_after_the_set_line _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2439: in test_no_commit_setup_prints_the_push_default_line_after_the_set_line
+    assert printed_lines(text=completed.stdout) in expected, described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_no_commit_setup_prints_th0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_no_commit_setup_prints_th0/project/.git/framework-hooks'] in [['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/tes...gw1\\test_no_commit_setup_prints_th0\\project\\.git\\framework-hooks', 'push.default: set the local value to nothing']]
+E    +  where ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_no_commit_setup_prints_th0/project/.git/framework-hooks'] = printed_lines(text='core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_no_commit_setup_prints_th0/project/.git/framework-hooks\n')
+E    +    where 'core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_no_commit_setup_prints_th0/project/.git/framework-hooks\n' = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\C.../Temp/pytest-of-bestem/pytest-298/popen-gw1/test_no_commit_setup_prints_th0/project/.git/framework-hooks\n', stderr='').stdout
+_________ test_a_failed_push_default_write_fails_the_no_commit_setup __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176\src\payload\test\test_setup_hooks.py:2495: in test_a_failed_push_default_write_fails_the_no_commit_setup
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+E   AssertionError: main returned 0; logged ''
+E   assert 0 == 1
+---------------------------- Captured stdout call -----------------------------
+core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_a_failed_push_default_wri0/project/.git/framework-hooks
+_ test_a_wrong_push_default_read_back_fails_the_no_commit_setup[exits-non-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176\src\payload\test\test_setup_hooks.py:2542: in test_a_wrong_push_default_read_back_fails_the_no_commit_setup
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+E   AssertionError: main returned 0; logged ''
+E   assert 0 == 1
+---------------------------- Captured stdout call -----------------------------
+core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw1/test_a_wrong_push_default_read0/project/.git/framework-hooks
+___________ test_a_push_with_no_refspec_fails_after_no_commit_setup ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2467: in test_a_push_with_no_refspec_fails_after_no_commit_setup
+    assert pushed.returncode != GIT_SUCCESS, described(completed=pushed)
+E   AssertionError: ['git', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_a_push_with_no_refspec_fa0/no-hooks', 'push']: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_a_push_with_no_refspec_fa0/remote.git
+E        d3b0c92..f3d94a3  main -> main
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/pop...pytest-of-bestem/pytest-298/popen-gw0/test_a_push_with_no_refspec_fa0/remote.git\n   d3b0c92..f3d94a3  main -> main\n').returncode
+_ test_a_wrong_push_default_read_back_fails_the_no_commit_setup[another-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176\src\payload\test\test_setup_hooks.py:2542: in test_a_wrong_push_default_read_back_fails_the_no_commit_setup
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+E   AssertionError: main returned 0; logged ''
+E   assert 0 == 1
+---------------------------- Captured stdout call -----------------------------
+core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-298/popen-gw0/test_a_wrong_push_default_read0/project/.git/framework-hooks
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_writes_the_absolute_value
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_run_again_keeps_the_chain_record
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_mirrors_the_chained_hook_names[the-default-directory]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_mirrors_the_chained_hook_names[a-global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_sets_push_default_to_nothing
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_prints_the_push_default_line_after_the_set_line
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_push_default_write_fails_the_no_commit_setup
+FAILED src/payload/test/test_setup_hooks.py::test_a_wrong_push_default_read_back_fails_the_no_commit_setup[exits-non-zero]
+FAILED src/payload/test/test_setup_hooks.py::test_a_push_with_no_refspec_fails_after_no_commit_setup
+FAILED src/payload/test/test_setup_hooks.py::test_a_wrong_push_default_read_back_fails_the_no_commit_setup[another-value]
+================== 10 failed, 96 passed in 94.11s (0:01:34) ===================
+exit=1

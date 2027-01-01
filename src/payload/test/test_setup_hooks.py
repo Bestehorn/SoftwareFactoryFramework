@@ -3,7 +3,8 @@
 (issue #179, design C4 and C5): the clauses of #209's design § Correctness Properties for AC-1.3, AC-1.4, AC-2.1 to
 AC-2.3, AC-3.2, UB-6, UB-7, UB-8, UB-10 and UB-11 that the setup step carries, and the rows of #179's design
 § Correctness Properties for AC-1.1 to AC-1.9, AC-5.1, AC-5.2, AC-5.3, AC-5.5, AC-5.6, AC-6.2, UB-2's committed row
-given a ``--hook-source`` that does not exist, and UB-3.
+given a ``--hook-source`` that does not exist, and UB-3; and the setup rows of issue #176's ``change.md`` for AC-3 and
+UB-1, the local ``push.default nothing`` of a no-commit install.
 
 Loading: every row asserts that ``setup_hooks.py`` is a file of the payload scripts before it touches it, so a missing
 script fails each row on that assertion, never at collection. In-process rows load it by path, afresh under a name of
@@ -19,6 +20,13 @@ given ``--hook-source`` naming this checkout's ``templates/githooks``; ``enable`
 ``AnsweringGit`` where a row sets the value read back after the write. The chain record is read as JSON, its members
 through ``FIELD_SCOPE`` and ``FIELD_VALUE``. Each in-process no-commit row first asserts ``NO_COMMIT_NAMES``, the pieces
 design C4 and C5 build the no-commit branch from.
+
+The #176 rows: real git reads ``push.default`` back in the scratch clone, and a ``git push`` with no refspec goes to a
+local bare remote with the hooks off. A failing write and a wrong read-back need a fake runner, so those rows run the
+command line in process: ``main`` given ``--hook-source``, with ``PushDefaultRunners`` in place of the module's
+``LocalGit``. Each runner it gives is a ``PushDefaultGit``, which passes every call to the real ``LocalGit`` except the
+``push.default`` step it answers. Such a row judges ``main``'s exit status and the line ``_setup`` logs at ERROR, which
+the command line writes on standard error.
 
 Names this module pins beyond design C2's list: an error's text is its ``message``; ``ScopedValue`` has ``scope`` and
 ``value``; ``session_start`` returns its exit status; the copies of ``install_mode``'s record constants are
@@ -54,6 +62,7 @@ import importlib.util
 import inspect
 import itertools
 import json
+import logging
 import os
 import re
 import shutil
@@ -316,6 +325,42 @@ SESSION_NO_COMMIT_SET = "GIT HOOKS: set the local core.hooksPath to {directory}"
 SESSION_ALSO_CHAINS = "GIT HOOKS: {directory} also chains {names}"
 HOOK_SOURCE_PLACEHOLDER = f" {OPTION_HOOK_SOURCE} <staging>/templates/githooks"
 SESSION_RUN_NO_COMMIT = f"{SESSION_RUN_IN_TOP}{HOOK_SOURCE_PLACEHOLDER}"
+#: What every repaired line of `--session-start` starts with, in either install.
+SESSION_SET_PREFIX = "GIT HOOKS: set the local core.hooksPath to "
+
+# --- The no-commit push setting (issue #176, change.md AC-3 and UB-1) ------------------------------------------------
+PUSH_DEFAULT_KEY = "push.default"
+PUSH_DEFAULT_NOTHING = "nothing"
+#: The write and the read-back the no-commit setup step makes after the `core.hooksPath` read-back (#176 AC-3).
+PUSH_DEFAULT_WRITE = (CONFIG, LOCAL_OPTION, PUSH_DEFAULT_KEY, PUSH_DEFAULT_NOTHING)
+PUSH_DEFAULT_READ = (CONFIG, LOCAL_OPTION, GET_OPTION, PUSH_DEFAULT_KEY)
+#: The step a failed write is named by: `git config --local push.default nothing`.
+PUSH_DEFAULT_WRITE_STEP = " ".join((GIT_PROGRAM, *PUSH_DEFAULT_WRITE))
+#: Every `push.default` value at every scope, read as the `core.hooksPath` listing is.
+PUSH_DEFAULT_LISTING = (CONFIG, "-z", "--show-scope", "--get-all", PUSH_DEFAULT_KEY)
+#: The line the no-commit setup step prints after its set line.
+PUSH_DEFAULT_LINE = "push.default: set the local value to nothing"
+#: A value read back that is not `nothing`: `matching` pushes every branch of the same name on both ends (git-scm
+#: git-config, push.default).
+OTHER_PUSH_DEFAULT = "matching"
+#: git's default since Git 2.0 (git-scm git-config, push.default): a push with no refspec sends the current branch to
+#: its upstream of the same name.
+SIMPLE_PUSH_DEFAULT = "simple"
+BARE_REMOTE_DIR_NAME = "remote.git"
+REMOTE_NAME = "origin"
+GIT_INIT_BARE = ("init", "--quiet", "--bare", "-b", TRUNK_BRANCH)
+REMOTE_ADD = ("remote", "add", REMOTE_NAME)
+PUSH = "push"
+PUSH_SET_UPSTREAM = (PUSH, "--quiet", "--set-upstream", REMOTE_NAME, TRUNK_BRANCH)
+DRY_RUN_OPTION = "--dry-run"
+REV_PARSE = "rev-parse"
+HEAD_REF = "HEAD"
+TRUNK_REF = f"refs/heads/{TRUNK_BRANCH}"
+LATER_FILE_NAME = "later.txt"
+LATER_FILE_BYTES = b"a file committed after setup\n"
+INSTALL_COMMITTED = "committed-install"
+INSTALL_NO_COMMIT = "no-commit-install"
+NAME_MAIN = "main"
 
 
 def replacing(*, line: str, scope: str, value: str) -> str:
@@ -640,6 +685,15 @@ class World:
         """The values as design C2 `effective` reads them: `--type=path`, a leading `~` expanded as git expands it."""
         return self.read_entries(cwd=cwd, read=EFFECTIVE_READ)
 
+    def push_default(self, *, cwd: Path) -> List[Tuple[str, str]]:
+        """Every `push.default` value git lists for `cwd`, with its scope, in git's order; none where no scope sets it
+        (#176 AC-3, UB-1)."""
+        return self.read_entries(cwd=cwd, read=PUSH_DEFAULT_LISTING)
+
+    def object_name(self, *, cwd: Path, ref: str) -> str:
+        """The object name `ref` resolves to in the repository at `cwd`."""
+        return as_text(data=self.git(cwd=cwd, args=(REV_PARSE, ref))).strip()
+
     def state(self, *, project: Path) -> ConfigState:
         return ConfigState(
             common_config=(self.common(cwd=project) / CONFIG_FILE_NAME).read_bytes(),
@@ -822,6 +876,71 @@ class AnsweringGit:
         if names_the_key and not reads:
             self.written = True
         return self.local.run(step=step, arguments=arguments)
+
+
+class PushDefaultGit:
+    """A `GitRunner` (#176 AC-3), as `AnsweringGit` is one: every call goes to `local`, the module's `LocalGit`, except
+    that a write of `push.default` is answered with `write` and a read of it with `read`, each where given. `answered`
+    collects the arguments of every call it answered."""
+
+    def __init__(
+        self,
+        *,
+        local: Any,
+        write: Optional[FakeAnswer],
+        read: Optional[FakeAnswer],
+        answered: List[Tuple[str, ...]],
+    ) -> None:
+        self.local = local
+        self.write = write
+        self.read = read
+        self.answered = answered
+
+    def run(self, *, step: str, arguments: Sequence[str]) -> Any:
+        if PUSH_DEFAULT_KEY in arguments:
+            reads = any(argument.startswith(GET_PREFIX) for argument in arguments)
+            answer = self.read if reads else self.write
+            if answer is not None:
+                self.answered.append(tuple(arguments))
+                return answer
+        return self.local.run(step=step, arguments=arguments)
+
+
+class PushDefaultRunners:
+    """What a row puts in place of the module's `LocalGit` class, so the command line runs in process with a fake
+    runner: called as `LocalGit(root=<dir>)` is, it gives a `PushDefaultGit` over `local_git(root=<dir>)`, and every
+    runner it gives collects into the one `answered`."""
+
+    def __init__(
+        self, *, local_git: Any, write: Optional[FakeAnswer] = None, read: Optional[FakeAnswer] = None
+    ) -> None:
+        self.local_git = local_git
+        self.write = write
+        self.read = read
+        self.answered: List[Tuple[str, ...]] = []
+
+    def __call__(self, *, root: Path) -> PushDefaultGit:
+        return PushDefaultGit(local=self.local_git(root=root), write=self.write, read=self.read, answered=self.answered)
+
+
+def run_command_in_process(
+    *,
+    module: ModuleType,
+    cwd: Path,
+    runners: PushDefaultRunners,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> Tuple[int, str]:
+    """The no-commit command line, `main` given `--hook-source <HOOK_SOURCE>`, run in process from `cwd` with `runners`
+    in place of the module's `LocalGit`: its exit status, and the lines it logged at ERROR, which the command line
+    writes on standard error (`_setup` logs its failure line; `logging.basicConfig` under `__main__` sends it there).
+    A row that calls it takes `capsys`, so the streams `main` reconfigures are that row's own."""
+    monkeypatch.setattr(target=module, name=NAME_LOCAL_GIT, value=runners)
+    monkeypatch.chdir(path=cwd)
+    caplog.set_level(level=logging.ERROR)
+    status = module.main(argv=[OPTION_HOOK_SOURCE, str(HOOK_SOURCE)])
+    logged = LINE_FEED.join(record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR)
+    return status, logged
 
 
 # --- DL-013, design C2 `effective`: the entry layout and the last entry ----------------------------------------------
@@ -1745,8 +1864,8 @@ def test_a_failed_record_write_leaves_the_value(world: World) -> None:
 
 def test_no_commit_setup_writes_the_absolute_value(world: World) -> None:
     """AC-1.3: over a global value, `git config --local --get core.hooksPath` is then the absolute framework hook
-    directory in forward slashes, the listing ends with it, and the one printed line names it and the scope and value
-    it replaced."""
+    directory in forward slashes, the listing ends with it, and the printed lines are the set line, naming it and the
+    scope and value it replaced, then the `push.default` line (#176 AC-3, review iteration-01 B1)."""
     require_script()
     project = world.no_commit_project()
     world.set_scopes(global_values=(GLOBAL_VALUE,))
@@ -1756,7 +1875,10 @@ def test_no_commit_setup_writes_the_absolute_value(world: World) -> None:
     local = world.run_git(cwd=project, args=[CONFIG, LOCAL_OPTION, GET_OPTION, HOOKS_PATH_KEY])
 
     expected = [
-        [replacing(line=NO_COMMIT_SET.format(directory=form), scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)]
+        [
+            replacing(line=NO_COMMIT_SET.format(directory=form), scope=SCOPE_GLOBAL, value=GLOBAL_VALUE),
+            PUSH_DEFAULT_LINE,
+        ]
         for form in directory_forms(directory=hooks)
     ]
     assert completed.returncode == EXIT_OK, described(completed=completed)
@@ -1790,7 +1912,8 @@ def test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve(
 
 def test_no_commit_setup_run_again_keeps_the_chain_record(world: World) -> None:
     """AC-1.5: a second run, after a first one that replaced a global value, leaves the chain record's bytes unchanged
-    (it still holds the global value, never the framework hook directory) and prints the set line alone."""
+    (it still holds the global value, never the framework hook directory) and prints the set line, replacing no value,
+    then the `push.default` line (#176 AC-3, review iteration-01 B1)."""
     require_script()
     project = world.no_commit_project()
     world.set_scopes(global_values=(GLOBAL_VALUE,))
@@ -1802,7 +1925,7 @@ def test_no_commit_setup_run_again_keeps_the_chain_record(world: World) -> None:
     recorded = record.read_bytes()
     second = run_setup(cwd=project)
 
-    expected = [[NO_COMMIT_SET.format(directory=form)] for form in directory_forms(directory=hooks)]
+    expected = [[NO_COMMIT_SET.format(directory=form), PUSH_DEFAULT_LINE] for form in directory_forms(directory=hooks)]
     assert second.returncode == EXIT_OK, described(completed=second)
     assert record.read_bytes() == recorded
     assert read_record(path=record) == record_holds(scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
@@ -1959,8 +2082,9 @@ MIRRORED_NAMES = (COMMIT_MSG, PREPARE_COMMIT_MSG)
 def test_no_commit_setup_mirrors_the_chained_hook_names(chained_by: str, world: World) -> None:
     """AC-1.9: with a chained directory (`<common>/hooks` where no value is set, or a global value's directory)
     holding `commit-msg`, `prepare-commit-msg` and a file `h`, the framework hook directory holds the source's
-    `pre-commit` bytes under the two hook names, with the execute bits where `os.name != "nt"`, and no `h`; the one
-    line names both names after the set line."""
+    `pre-commit` bytes under the two hook names, with the execute bits where `os.name != "nt"`, and no `h`; the first
+    of the two printed lines names both names after the set line, and the second is the `push.default` line (#176
+    AC-3, review iteration-01 B1)."""
     require_script()
     project = world.no_commit_project()
     common = world.common(cwd=project)
@@ -1985,7 +2109,8 @@ def test_no_commit_setup_mirrors_the_chained_hook_names(chained_by: str, world: 
         set_lines = [replacing(line=line, scope=SCOPE_GLOBAL, value=chained.as_posix()) for line in set_lines]
     lines = printed_lines(text=completed.stdout)
     prefixes = [f"{line}{ALSO_CHAINS}" for line in set_lines if lines and lines[0].startswith(f"{line}{ALSO_CHAINS}")]
-    assert len(lines) == 1 and prefixes, described(completed=completed)
+    assert len(lines) == 2 and prefixes, described(completed=completed)
+    assert lines[1] == PUSH_DEFAULT_LINE, described(completed=completed)
     listed = set(NAME_SEPARATORS.split(string=lines[0][len(prefixes[0]) :]))
     assert set(MIRRORED_NAMES) <= listed and NOT_A_HOOK_NAME not in listed, described(completed=completed)
 
@@ -2281,6 +2406,177 @@ def test_the_installer_call_skips_a_no_commit_install(world: World, monkeypatch:
     assert result.skipped is True, f"enable returned {result!r}"
     assert world.state(project=project) == before
     assert tree_names(root=common) == names
+
+
+# --- #176 AC-3 and UB-1: `push.default nothing` in the no-commit setup step (change.md) -----------------------------
+
+
+def test_no_commit_setup_sets_push_default_to_nothing(world: World) -> None:
+    """#176 AC-3: after the command line with `--hook-source` in a no-commit install, `git config --local --get
+    push.default`, run by real git in the scratch clone, prints `nothing`."""
+    require_script()
+    project = world.no_commit_project()
+
+    completed = run_setup(cwd=project)
+    local = world.run_git(cwd=project, args=PUSH_DEFAULT_READ)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert local.returncode == GIT_SUCCESS, described(completed=local)
+    assert as_text(data=local.stdout).splitlines() == [PUSH_DEFAULT_NOTHING], described(completed=local)
+
+
+def test_no_commit_setup_prints_the_push_default_line_after_the_set_line(world: World) -> None:
+    """#176 AC-3: with no value set, the command line with `--hook-source` exits 0 and prints two lines, in this order:
+    the set line naming the framework hook directory, then `push.default: set the local value to nothing`."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+
+    completed = run_setup(cwd=project)
+
+    expected = [[NO_COMMIT_SET.format(directory=form), PUSH_DEFAULT_LINE] for form in directory_forms(directory=hooks)]
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert printed_lines(text=completed.stdout) in expected, described(completed=completed)
+
+
+def test_a_push_with_no_refspec_fails_after_no_commit_setup(world: World) -> None:
+    """#176 AC-3: a no-commit clone whose `main` tracks `main` of a local bare remote, with no `remote.origin.push` and
+    no worktree-scope `push.default`, is set up and commits again. `git push` with no refspec, its hooks off, then
+    exits non-zero, and the remote's `main` still names the commit it held. The same push under `-c
+    push.default=simple`, git's default, would send the commit (`--dry-run` exits 0), so what refuses the push is
+    `push.default` and not the clone."""
+    require_script()
+    project = world.no_commit_project()
+    remote = world.base / BARE_REMOTE_DIR_NAME
+    world.git(cwd=world.base, args=[*GIT_INIT_BARE, str(remote)])
+    world.commit_all(project=project)
+    world.git(cwd=project, args=[*REMOTE_ADD, remote.as_posix()])
+    world.git(cwd=project, args=[*world.hooks_off(), *PUSH_SET_UPSTREAM])
+    set_up(cwd=project)
+    write_bytes(path=project / LATER_FILE_NAME, data=LATER_FILE_BYTES)
+    world.commit_all(project=project)
+    held = world.object_name(cwd=remote, ref=TRUNK_REF)
+    assert world.object_name(cwd=project, ref=HEAD_REF) != held, "the clone holds no commit the remote lacks"
+
+    pushed = world.run_git(cwd=project, args=[*world.hooks_off(), PUSH])
+    simple = world.run_git(
+        cwd=project,
+        args=[*world.hooks_off(), COMMAND_FLAG, f"{PUSH_DEFAULT_KEY}={SIMPLE_PUSH_DEFAULT}", PUSH, DRY_RUN_OPTION],
+    )
+
+    assert pushed.returncode != GIT_SUCCESS, described(completed=pushed)
+    assert world.object_name(cwd=remote, ref=TRUNK_REF) == held, described(completed=pushed)
+    assert simple.returncode == GIT_SUCCESS, described(completed=simple)
+
+
+@pytest.mark.usefixtures("capsys")
+def test_a_failed_push_default_write_fails_the_no_commit_setup(
+    world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """#176 AC-3: the command line with `--hook-source`, run in process by `main` with a `PushDefaultGit` that answers
+    the write `git config --local push.default nothing` as git answers it past `<common>/config.lock`, exits 1, and its
+    standard-error line names that write and git's error."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_LOCAL_GIT, *NO_COMMIT_NAMES))
+    project = world.no_commit_project()
+    world.lock(project=project)
+    refused = world.run_git(cwd=project, args=PUSH_DEFAULT_WRITE)
+    (world.common(cwd=project) / LOCK_FILE_NAME).unlink()
+    assert refused.returncode != GIT_SUCCESS, f"git wrote the config past config.lock: {described(completed=refused)}"
+    failure = FakeAnswer(
+        returncode=refused.returncode, output=refused.stdout, errors=folded(text=as_text(data=refused.stderr))
+    )
+    runners = PushDefaultRunners(local_git=module.LocalGit, write=failure)
+
+    status, logged = run_command_in_process(
+        module=module, cwd=project, runners=runners, monkeypatch=monkeypatch, caplog=caplog
+    )
+
+    reason = git_error_core(stderr=refused.stderr)
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+    assert runners.answered == [PUSH_DEFAULT_WRITE], f"the push.default calls answered: {runners.answered}"
+    assert PUSH_DEFAULT_WRITE_STEP in logged, f"{logged!r} does not name {PUSH_DEFAULT_WRITE_STEP!r}"
+    assert reason in folded(text=logged), f"{logged!r} does not name {reason!r}"
+
+
+#: A read-back that is not `nothing`, and the texts its standard-error line names: another value, and git's answer
+#: for a key no file sets (exit 1, no output).
+READ_BACK_ROWS: Tuple[Tuple[FakeAnswer, Tuple[str, ...], str], ...] = (
+    (
+        FakeAnswer(
+            returncode=GIT_SUCCESS,
+            output=f"{OTHER_PUSH_DEFAULT}{LINE_FEED}".encode(encoding=TEXT_ENCODING),
+            errors=NO_OUTPUT,
+        ),
+        (PUSH_DEFAULT_KEY, OTHER_PUSH_DEFAULT),
+        "another-value",
+    ),
+    (FakeAnswer(returncode=GIT_KEY_ABSENT, output=b"", errors=NO_OUTPUT), (PUSH_DEFAULT_KEY,), "exits-non-zero"),
+)
+
+
+@pytest.mark.usefixtures("capsys")
+@pytest.mark.parametrize(
+    argnames=("answer", "named"),
+    argvalues=[(answer, named) for answer, named, _ in READ_BACK_ROWS],
+    ids=[label for _, _, label in READ_BACK_ROWS],
+)
+def test_a_wrong_push_default_read_back_fails_the_no_commit_setup(
+    answer: FakeAnswer,
+    named: Tuple[str, ...],
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """#176 AC-3: the command line with `--hook-source`, run in process by `main` with a `PushDefaultGit` whose read
+    `git config --local --get push.default` prints `matching`, or exits 1 with no output, exits 1, and its
+    standard-error line names `push.default` and the value read."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_LOCAL_GIT, *NO_COMMIT_NAMES))
+    project = world.no_commit_project()
+    runners = PushDefaultRunners(local_git=module.LocalGit, read=answer)
+
+    status, logged = run_command_in_process(
+        module=module, cwd=project, runners=runners, monkeypatch=monkeypatch, caplog=caplog
+    )
+
+    missing = [text for text in named if text not in logged]
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+    assert runners.answered == [PUSH_DEFAULT_READ], f"the push.default calls answered: {runners.answered}"
+    assert not missing, f"{logged!r} does not name {missing}"
+
+
+def test_a_committed_setup_leaves_push_default_unset(world: World) -> None:
+    """#176 UB-1: in a committed install, the command line exits 0 with the local `.githooks` set, and no scope then
+    sets `push.default`."""
+    require_script()
+    project = world.project()
+
+    completed = run_script(script=SCRIPT, cwd=project)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert world.listing(cwd=project) == [LOCAL_ENTRY], described(completed=completed)
+    assert world.push_default(cwd=project) == [], described(completed=completed)
+
+
+@pytest.mark.parametrize(argnames="install", argvalues=(INSTALL_COMMITTED, INSTALL_NO_COMMIT))
+def test_session_start_leaves_push_default_unset(install: str, world: World) -> None:
+    """#176 UB-1, DL-005: `--session-start` repairs a value that does not resolve, a global value in a committed
+    install, a local `.husky/_` over the framework hooks in a no-commit install that was never set up; it exits 0 with
+    its one repaired line, and no scope then sets `push.default`."""
+    require_script()
+    if install == INSTALL_NO_COMMIT:
+        project = world.no_commit_project()
+        place_framework_hooks(hooks=world.framework_hooks(cwd=project))
+        world.set_local(project=project, value=HUSKY_VALUE)
+    else:
+        project = world.project()
+        world.set_scopes(global_values=(GLOBAL_VALUE,))
+
+    gated = run_script(script=SCRIPT, cwd=project, session_start=True)
+
+    lines = printed_lines(text=gated.stdout)
+    assert gated.returncode == EXIT_OK, described(completed=gated)
+    assert len(lines) == 1 and lines[0].startswith(SESSION_SET_PREFIX), described(completed=gated)
+    assert world.push_default(cwd=project) == [], described(completed=gated)
 
 
 # --- AC-3.2 and the copied constants --------------------------------------------------------------------------------

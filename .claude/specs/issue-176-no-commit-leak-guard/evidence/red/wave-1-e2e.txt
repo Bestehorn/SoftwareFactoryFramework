@@ -1,0 +1,162 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_no_commit_git_hooks.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+collected 8 items
+
+test\e2e_installer\e2e_no_commit_git_hooks.py F.....FF                   [100%]
+
+================================== FAILURES ===================================
+______ test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree ______
+test\e2e_installer\e2e_no_commit_git_hooks.py:1136: in test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree
+    assert failures == [], report(failures=failures)
+E   AssertionError: setup_hooks.py --hook-source <checkout>/templates/githooks prints ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target/.git/framework-hooks; also chains commit-msg'], not one line naming D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\.git\framework-hooks and 'commit-msg' followed by ['push.default: set the local value to nothing']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-176\\templates\\githooks'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target/.git/framework-hooks; also chains commit-msg
+E     
+E     --- stderr
+E     
+E   assert ['setup_hooks...--- stderr\n'] == []
+E     
+E     Left contains one more item: "setup_hooks.py --hook-source <checkout>/templates/githooks prints ['core.hooksPath: set the local value to D:/Users/b...test-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target/.git/framework-hooks; also chains commit-msg\n\n--- stderr\n"
+E     Use -v to get more diff
+_____ test_a_push_without_a_refspec_fails_and_leaves_the_remote_as_it_was _____
+test\e2e_installer\e2e_no_commit_git_hooks.py:1244: in test_a_push_without_a_refspec_fails_and_leaves_the_remote_as_it_was
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 9, git push with no refspec (main's upstream is origin's main) exits 0, not non-zero: ['git', 'push'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/remote.git
+E        795fab5..f9b3d2b  main -> main
+E     
+E     step 9, git push with no refspec (main's upstream is origin's main): the remote's refs/heads/main is f9b3d2b287dfa2b720cf0886b6a4a58d72b8092e after it, not 795fab5c4aeaf008901f0b3b07ff5f0fb4f39d36 as right before it
+E   assert ['step 9, git...ht before it'] == []
+E     
+E     Left contains 2 more items, first extra item: "step 9, git push with no refspec (main's upstream is origin's main) exits 0, not non-zero: ['git', 'push'] in D:\\Use...ppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/remote.git\n   795fab5..f9b3d2b  main -> main\n"
+E     Use -v to get more diff
+__________ test_a_force_added_framework_file_is_refused_at_the_push ___________
+test\e2e_installer\e2e_no_commit_git_hooks.py:1261: in test_a_force_added_framework_file_is_refused_at_the_push
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 10, git push origin leak-work (a commit adding the force-added scripts/run_checks.py) exits 0, not non-zero: ['git', 'push', 'origin', 'leak-work'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/remote.git
+E      * [new branch]      leak-work -> leak-work
+E     
+E     step 10, git push origin leak-work (a commit adding the force-added scripts/run_checks.py): no line of its standard error holds 'BLOCKED' and 'scripts/run_checks.py': ['git', 'push', 'origin', 'leak-work'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/remote.git
+E      * [new branch]      leak-work -> leak-work
+E     
+E     step 10, git push origin leak-work (a commit adding the force-added scripts/run_checks.py): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\recorder\calls.log gained [RecordedCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target', program='python', arguments=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-296\\no-commit-git-hooks-e2e0\\target\\scripts\\run_checks.py', '--group', 'lint', '--group', 'types', '--group', 'security'), cwd='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target', git_variables=('GIT_CONFIG_GLOBAL', 'GIT_CONFIG_SYSTEM', 'GIT_EXEC_PATH')), RecordedCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target', program='python', arguments=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-296\\no-commit-git-hooks-e2e0\\target\\scripts\\run_tests.py',), cwd='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target', git_variables=('GIT_CONFIG_GLOBAL', 'GIT_CONFIG_SYSTEM', 'GIT_EXEC_PATH'))], not no call; ['git', 'push', 'origin', 'leak-work'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/target
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-296\no-commit-git-hooks-e2e0\target\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/remote.git
+E      * [new branch]      leak-work -> leak-work
+E     
+E     step 10, git push origin leak-work (a commit adding the force-added scripts/run_checks.py): the remote's refs/heads/leak-work is c1a8a546a86d7b62689e73f17506fe29b96c7ca4 after it, not None as right before it
+E   assert ['step 10, gi...ht before it'] == []
+E     
+E     Left contains 4 more items, first extra item: "step 10, git push origin leak-work (a commit adding the force-added scripts/run_checks.py) exits 0, not non-zero: ['g...al/Temp/pytest-of-bestem/pytest-296/no-commit-git-hooks-e2e0/remote.git\n * [new branch]      leak-work -> leak-work\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_a_push_without_a_refspec_fails_and_leaves_the_remote_as_it_was
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_a_force_added_framework_file_is_refused_at_the_push
+======================== 3 failed, 5 passed in 46.37s =========================
+exit=1

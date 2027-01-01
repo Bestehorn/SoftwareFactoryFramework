@@ -343,7 +343,7 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Parts 0.2, 5.1: permissions in `.claude/settings.json` | untracked only: merged into `.claude/settings.local.json` |
 | Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its index mode, line-ending rule and commit, `.secrets.baseline` | shipped command: Part 2.3's `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` places the hooks in `<git common dir>/framework-hooks/`; no `.pre-commit-config.yaml`, `.githooks/` or `.secrets.baseline` is written, and the secret scan of the checked-out tracked files runs at the push, in `scripts/run_checks.py`, where the target has a `.secrets.baseline` |
 | Part 2.2 item 3: the check scripts | untracked only |
-| Part 2.3: `core.hooksPath` | shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it replaced; the framework hooks run that value's hooks (else `.git/hooks`) first, under each name it holds. With the value set, `pre-commit install` refuses ("Cowardly refusing to install hooks with `core.hooksPath` set."), and a value that husky's `prepare` rewrites is replaced and chained at the next session start |
+| Part 2.3: `core.hooksPath` | shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it replaced, and sets the local `push.default` to `nothing`, so a push has to name its refspec; the framework hooks run that value's hooks (else `.git/hooks`) first, under each name it holds, and before that the pre-push hook refuses a push whose new commits add or change a path that an anchored entry of the exclude file hides, unless the upstream already holds it (#176). With the value set, `pre-commit install` refuses ("Cowardly refusing to install hooks with `core.hooksPath` set."), and a value that husky's `prepare` rewrites is replaced and chained at the next session start |
 | Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` |
 | Part 4: `pyproject.toml` | untracked only: `pyproject.toml` is not written; the check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest pytest-xdist`, with `pytest-cov` where the target's pytest `addopts` carries `--cov`, and `scripts/run_checks.py` and `scripts/run_tests.py` take the target's own configuration (#180) |
 | Part 5.3: the copies (`scripts/install_mode.py` and `scripts/framework_settings.py` among them), the credential stubs, `set update.mode`, `record-source` into `config/framework.json` | untracked only |
@@ -359,13 +359,16 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Part 11: the marker | untracked only: `install_mode.py marker --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` |
 | Part 11 checklist items 6, 7 | untracked only: `CLAUDE.local.md` and `.claude/settings.local.json` are checked in place of `CLAUDE.md` and `.claude/settings.json` |
 | Part 11 checklist items 4, 5 | untracked only: run as written on the target's own configuration (#180); item 4 seeds its two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item 5's `addopts` bullet is left out |
-| Part 11 checklist items 3 and 5a's pre-push sentence | shipped command: item 3 checks that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks`, that a commit runs the target's own pre-commit hook and no framework check, and that a push runs `scripts/run_checks.py` and `scripts/run_tests.py` locally and says the verdict is a local run; item 5a's pre-push sentence is left out, because the push reads no marker |
+| Part 11 checklist items 3 and 5a's pre-push sentence | shipped command: item 3 checks that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks` and `git config --get push.default` prints `nothing`, that a commit runs the target's own pre-commit hook and no framework check, that a push of a force-added excluded file is refused, and that a push without one runs `scripts/run_checks.py` and `scripts/run_tests.py` locally and says the verdict is a local run; item 5a's pre-push sentence is left out, because the push reads no marker |
 | Part 11 checklist items 5b, 14 | skipped: #172 |
 
+The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from
+another clone, a `core.hooksPath` that no longer names the framework hook directory, or a file
+hidden only by an unanchored or glob line, such as `scripts/__pycache__/`.
+
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report
-names each as not yet available: the per-issue worktree's install (#178), the leak guard
-(#176), the update of this install (#183), and the work session's tracker writes and merge
-(#172).
+names each as not yet available: the per-issue worktree's install (#178), the update of this
+install (#183), and the work session's tracker writes and merge (#172).
 
 ### Rule 9: The companion repository
 

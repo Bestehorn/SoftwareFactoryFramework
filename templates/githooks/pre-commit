@@ -49,11 +49,32 @@ CI-outage marker and runs no ``pre-commit`` stage. Either record, where it exist
 stops every hook before any hook or check starts. The record names and the environment names are copies of
 ``install_mode.py``'s and ``setup_hooks.py``'s, which ``test/test_git_hooks.py`` holds equal.
 
+THE LEAK GUARD (issue #176, ``.claude/specs/issue-176-no-commit-leak-guard/change.md``). The no-commit push runs it
+first, before the chained hook and the full checks; a committed install never runs it. It refuses a push whose new
+commits add or change a framework path, which ``git add -f`` stages past the exclude file. The framework paths are
+what the whole lines of ``<git common dir>/info/exclude`` (``exclude_lines``) name (``excluded_path``): a UTF-8 line
+starting with ``/`` and holding none of ``*``, ``?``, ``[`` and the backslash, its leading ``/`` and one trailing ``/``
+dropped, the rest not empty, whether that path exists or not. In each line git wrote, the last three space-separated
+fields are the local object name, the remote ref and the remote object name, each name 40 or 64 lowercase hexadecimal
+digits, and the text before them is the local ref; a local name of zeros, a deleted ref, is judged by nothing. A
+line's new commits are those ``git rev-list`` reaches from its local name and from neither a remote-tracking ref nor
+its remote name, where the clone has that as a commit. One ``git diff-tree --stdin`` gives each commit's changed
+paths: what it adds or changes, renames not followed, against the empty tree for a root commit and against every
+parent for a merge. A changed path carries a framework path when it is that path or lies below it, compared without
+case where ``core.ignorecase`` is true (unset is false), unless a remote-tracking ref or the line's remote commit has it
+in its tree, which one ``git cat-file --batch-check`` asks. Each local ref, path and commit that carries is named on
+standard error, then the remedy, and the push exits 1. An exclude file that is missing, cannot be read or names no
+framework path, a line that does not match, and a query that fails refuse the push too, naming it and why; a remote
+object the clone lacks is an answer, not a failure. Each distinct pair of names and each commit is judged once. The
+exclude grammar's ``INFO_DIR_NAME``, ``EXCLUDE_FILENAME``, ``ENTRY_ANCHOR``, ``DIRECTORY_SUFFIX`` and
+``UNHIDDEN_CHARACTERS``, and ``exclude_lines`` and ``excluded_path``, are copies of ``install_mode.py``'s constants and
+of its ``whole_lines`` and ``_named_path``, which ``test/test_git_hooks.py`` holds equal and to the same answers.
+
 Python 3.9, standard library only. No child gets a shell. Every child inherits this program's working directory,
 which git sets to the top of the work tree, and every child but the full checks inherits its environment. Every child
-gets an argument list, but a chained hook on Windows, which gets git's command line. On Windows ``git`` is started by
-the absolute path ``lookup`` finds on ``PATH``, not by its bare name, so a ``git.exe`` at the work tree's top never
-runs.
+gets an argument list, but a chained hook on Windows, which gets git's command line. On Windows ``git``, the leak
+guard's queries included, is started by the absolute path ``lookup`` finds on ``PATH``, not by its bare name, so a
+``git.exe`` at the work tree's top never runs.
 """
 
 import abc
@@ -64,8 +85,9 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path, PurePath
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, TextIO, Tuple, Type, Union
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Set, TextIO, Tuple, Type, Union
 
 HOOK_PRE_COMMIT = "pre-commit"
 HOOK_PRE_PUSH = "pre-push"
@@ -324,6 +346,94 @@ DETAILS_CHECKS_BLOCKED = (
     "then push once.",
 )
 
+# --- The exclude grammar (#176 change.md Terms; copies of install_mode.py's, issue #180 design D2) ------------------
+
+INFO_DIR_NAME = "info"
+EXCLUDE_FILENAME = "exclude"
+ENTRY_ANCHOR = "/"
+EXCLUDE_BACKSLASH = "\\"
+#: What keeps an anchored line from naming one path: git's wildcards and the backslash.
+UNHIDDEN_CHARACTERS: Tuple[str, ...] = ("*", "?", "[", EXCLUDE_BACKSLASH)
+DIRECTORY_SUFFIX = "/"
+EXCLUDE_ENCODING = "utf-8"
+EXCLUDE_LINE_FEED = b"\n"
+EXCLUDE_CARRIAGE_RETURN = b"\r"
+NO_BYTES = b""
+
+# --- The leak guard (#176 change.md Terms, AC-1, AC-2, AC-4, AC-5) --------------------------------------------------
+
+#: A pushed line is `<local ref> SP <local object name> SP <remote ref> SP <remote object name> LF` (git-scm githooks,
+#: pre-push): its last three fields follow the local ref, each after one space.
+PUSHED_LINE_END = b"\n"
+PUSHED_FIELD_SEPARATOR = b" "
+PUSHED_FIELD_COUNT = 4
+#: An object name: 40 (SHA-1) or 64 (SHA-256) lowercase hexadecimal digits (install_mode `COMMIT_SHA_RE`).
+OBJECT_NAME_RE = re.compile(pattern=rb"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+#: The digit of the name of no object: a deleted ref's local name, a new ref's remote name.
+ZERO_DIGIT = "0"
+#: Ref names, paths and git's answers are UTF-8 bytes: a path keeps its bytes through `surrogateescape`, and what
+#: standard error names shows a byte that is not UTF-8 as an escape.
+GIT_TEXT_ENCODING = "utf-8"
+PATH_ERRORS = "surrogateescape"
+SHOWN_ERRORS = "backslashreplace"
+PATH_SEPARATOR = "/"
+QUERY_SEPARATOR = " "
+#: `git config --bool` prints `true` or `false`; it exits 1 and prints nothing where the key is unset, which is false
+#: (git-scm git-config: "Returns error code 1 if the key was not found").
+IGNORECASE_QUERY = ("config", "--bool", "core.ignorecase")
+GIT_TRUE = "true"
+GIT_FALSE = "false"
+CONFIG_UNSET_STATUS = 1
+#: A pushed line's new commits: `git rev-list <local name> [^<remote commit>] --not --remotes` (DL-003).
+REV_LIST = "rev-list"
+EXCLUDED_REVISION = "^{name}"
+NOT_REMOTES = ("--not", "--remotes")
+#: The changed paths of commits fed one a line (DL-004): git writes each commit that changes a path, then its paths,
+#: each ended by a NUL, and leaves out a commit that changes none.
+CHANGED_PATHS_QUERY = (
+    "diff-tree",
+    "--stdin",
+    "-r",
+    "-c",
+    "--root",
+    "--no-renames",
+    "--name-only",
+    "--diff-filter=d",
+    "-z",
+)
+CHANGED_PATHS_END = b"\0"
+#: An index of no commit in the order the commits were fed.
+NO_INDEX = -1
+TRACKING_REFS_QUERY = ("for-each-ref", "--format=%(refname)", "refs/remotes")
+#: `git cat-file --batch-check` reads a query a line and answers a line each: `<query> missing` for an object it does
+#: not find (or, for `<name>^{commit}`, one that is no commit), else `<name> <type> <size>`.
+BATCH_CHECK_QUERY = ("cat-file", "--batch-check")
+COMMIT_QUERY = "{name}^{{commit}}"
+HELD_QUERY = "{holder}:{path}"
+ANSWER_LINE_END = b"\n"
+MISSING_ANSWER = b" missing"
+FOUND_ANSWER_RE = re.compile(pattern=rb"[0-9a-f]{40}(?:[0-9a-f]{24})? [a-z]+ [0-9]+")
+#: A path that holds one of these cannot be asked on a line of its own, so nothing holds it.
+LINE_BREAK_CHARACTERS = ("\n", "\r")
+
+# --- The leak guard's messages (#176 AC-1, AC-5) --------------------------------------------------------------------
+
+MESSAGE_CARRIED = "pre-push: BLOCKED — {ref} carries the framework path {path} in commit {commit}"
+MESSAGE_CARRIED_REMEDY = (
+    "          Take each path out of the commits that carry it (git rm --cached -- <path>, then amend or rebase them) "
+    "and push again: {exclude} keeps a path out of git add, but git add -f stages it anyway."
+)
+MESSAGE_PATHS_UNREADABLE = "pre-push: BLOCKED — the framework paths cannot be read: {exclude} {why}"
+WHY_MISSING = "does not exist"
+WHY_UNREADABLE = "cannot be read: {reason}"
+WHY_NO_PATH = "names no framework path"
+MESSAGE_PUSHED_LINE = "pre-push: BLOCKED — git wrote a pushed line the leak guard cannot read: {line}"
+MESSAGE_QUERY_FAILED = "pre-push: BLOCKED — the leak guard's query git {arguments} failed: {reason}"
+REASON_EXITED = "it exited {status}"
+REASON_STDERR = "{reason}: {stderr}"
+REASON_ANSWER = "it answered {answer!r}"
+REASON_ANSWER_COUNT = "it answered {answers} lines to {queries} queries"
+
 
 # --- Errors ---------------------------------------------------------------------------------------------------------
 
@@ -396,6 +506,21 @@ class SuiteBlockedError(GitHookError):
 class ChecksBlockedError(SuiteBlockedError):
     """In a no-commit install, the full checks did not pass (#179 AC-4.2): the push is refused as a red suite refuses
     it, a blank line first."""
+
+
+class LeakGuardError(GitHookError):
+    """The leak guard refuses a no-commit push before the chained hook or the full checks start (#176): the base of
+    ``LeakGuardCarryError`` and ``LeakGuardReadError``."""
+
+
+class LeakGuardCarryError(LeakGuardError):
+    """A new commit of a pushed line carries a framework path (#176 AC-1): a line for each local ref, path and commit
+    that carries, then the remedy."""
+
+
+class LeakGuardReadError(LeakGuardError):
+    """The leak guard cannot judge the push (#176 AC-5): the exclude file is missing, cannot be read or names no
+    framework path, git wrote a pushed line that does not match its grammar, or a query of the guard failed."""
 
 
 # --- Output ---------------------------------------------------------------------------------------------------------
@@ -874,6 +999,348 @@ def read_standard_input() -> bytes:
     return b"".join(chunks)
 
 
+# --- The exclude grammar (#176; copies of install_mode `whole_lines` and `_named_path`) -----------------------------
+
+
+def exclude_lines(*, data: bytes) -> List[bytes]:
+    """The whole lines of ``data`` as git reads an exclude file: split at each line feed, a last line with no line feed
+    included, one carriage return at a line's end dropped. A copy of ``install_mode.whole_lines``, held to its answers
+    by ``test_both_exclude_grammars_agree``."""
+    pieces = data.split(sep=EXCLUDE_LINE_FEED)
+    if pieces[-1] == NO_BYTES:
+        pieces.pop()
+    return [
+        piece[: -len(EXCLUDE_CARRIAGE_RETURN)] if piece.endswith(EXCLUDE_CARRIAGE_RETURN) else piece for piece in pieces
+    ]
+
+
+def excluded_path(*, line: bytes) -> Optional[str]:
+    """The path one whole line of the exclude file names, relative to the root, or None where it names none: it is not
+    UTF-8, does not start with ``/``, holds one of ``UNHIDDEN_CHARACTERS``, or is empty once its leading ``/`` and one
+    trailing ``/`` are dropped. A copy of ``install_mode._named_path``, held to its answers by
+    ``test_both_exclude_grammars_agree``."""
+    try:
+        text = line.decode(encoding=EXCLUDE_ENCODING)
+    except UnicodeDecodeError:
+        return None
+    if not text.startswith(ENTRY_ANCHOR) or any(character in text for character in UNHIDDEN_CHARACTERS):
+        return None
+    path = text[len(ENTRY_ANCHOR) :]
+    if path.endswith(DIRECTORY_SUFFIX):
+        path = path[: -len(DIRECTORY_SUFFIX)]
+    return path or None
+
+
+def framework_paths(*, exclude: Path) -> Tuple[str, ...]:
+    """The framework paths (#176 change.md Terms, DL-002): what ``excluded_path`` reads from each whole line of the
+    exclude file ``exclude``, each once, in the file's order, whether or not the path exists. A file that is missing,
+    cannot be read or names no framework path raises ``LeakGuardReadError`` naming it and why (AC-5)."""
+    try:
+        data = exclude.read_bytes()
+    except FileNotFoundError:
+        raise LeakGuardReadError(message=MESSAGE_PATHS_UNREADABLE.format(exclude=exclude, why=WHY_MISSING)) from None
+    except OSError as error:
+        why = WHY_UNREADABLE.format(reason=reason(error=error))
+        raise LeakGuardReadError(message=MESSAGE_PATHS_UNREADABLE.format(exclude=exclude, why=why)) from None
+    named = (excluded_path(line=line) for line in exclude_lines(data=data))
+    paths = tuple(dict.fromkeys(path for path in named if path is not None))
+    if not paths:
+        raise LeakGuardReadError(message=MESSAGE_PATHS_UNREADABLE.format(exclude=exclude, why=WHY_NO_PATH))
+    return paths
+
+
+# --- The leak guard (#176 AC-1, AC-2, AC-4, AC-5) -------------------------------------------------------------------
+
+#: A pair of object names a pushed line judges: its local name and its remote name.
+NamePair = Tuple[str, str]
+
+
+def split_ended(*, data: bytes, end: bytes) -> List[bytes]:
+    """``data`` split at each ``end``, a last piece with no ``end`` included; none for no bytes."""
+    pieces = data.split(sep=end)
+    if pieces[-1] == NO_BYTES:
+        pieces.pop()
+    return pieces
+
+
+def shown_text(*, data: bytes) -> str:
+    """``data`` as standard error names it: UTF-8, a byte that is not UTF-8 written as an escape."""
+    return data.decode(encoding=GIT_TEXT_ENCODING, errors=SHOWN_ERRORS)
+
+
+def shown_path(*, path: str) -> str:
+    """``path``, decoded with ``surrogateescape``, as standard error names it."""
+    return shown_text(data=path.encode(encoding=GIT_TEXT_ENCODING, errors=PATH_ERRORS))
+
+
+def is_zero(*, name: str) -> bool:
+    """Whether the object name ``name`` is all zeros, the name of no object."""
+    return not name.strip(ZERO_DIGIT)
+
+
+@dataclass(frozen=True)
+class PushedLine:
+    """One line git wrote to the pre-push hook (#176 change.md Terms): its local ref and remote ref as standard error
+    names them, and its local and remote object names."""
+
+    local_ref: str
+    local_name: str
+    remote_ref: str
+    remote_name: str
+
+    @classmethod
+    def read(cls, *, line: bytes) -> "PushedLine":
+        """The pushed line ``line``, without its line feed: its last three fields, each after one space, are the local
+        object name, the remote ref and the remote object name, each name 40 or 64 lowercase hexadecimal digits, and
+        the text before them is the local ref. A line that does not match raises ``LeakGuardReadError`` naming it
+        (AC-5)."""
+        fields = line.rsplit(sep=PUSHED_FIELD_SEPARATOR, maxsplit=PUSHED_FIELD_COUNT - 1)
+        if len(fields) == PUSHED_FIELD_COUNT:
+            local_ref, local_name, remote_ref, remote_name = fields
+            names = (local_name, remote_name)
+            if remote_ref and all(OBJECT_NAME_RE.fullmatch(string=name) is not None for name in names):
+                return cls(
+                    local_ref=shown_text(data=local_ref),
+                    local_name=local_name.decode(encoding=GIT_TEXT_ENCODING),
+                    remote_ref=shown_text(data=remote_ref),
+                    remote_name=remote_name.decode(encoding=GIT_TEXT_ENCODING),
+                )
+        raise LeakGuardReadError(message=MESSAGE_PUSHED_LINE.format(line=shown_text(data=line)))
+
+
+def pushed_lines(*, data: bytes) -> List[PushedLine]:
+    """Every line git wrote to the hook, ``data`` split at each line feed, a last line with no line feed included;
+    none for no bytes, which judges nothing."""
+    return [PushedLine.read(line=line) for line in split_ended(data=data, end=PUSHED_LINE_END)]
+
+
+def judged_pairs(*, lines: Sequence[PushedLine]) -> Dict[NamePair, Tuple[str, ...]]:
+    """Each distinct (local name, remote name) of ``lines`` whose local name is not zero, in the order of the first
+    line that has it, with the local refs of the lines that have it, each once. A deleted ref, whose local name is
+    zero, is judged by nothing (AC-4)."""
+    refs: Dict[NamePair, Dict[str, None]] = {}
+    for line in lines:
+        if not is_zero(name=line.local_name):
+            refs.setdefault((line.local_name, line.remote_name), {})[line.local_ref] = None
+    return {pair: tuple(names) for pair, names in refs.items()}
+
+
+def query_refusal(*, arguments: Sequence[str], why: str) -> LeakGuardReadError:
+    """The refusal of the failed query ``git <arguments>`` (AC-5), ``why`` saying how it failed."""
+    shown = QUERY_SEPARATOR.join(arguments)
+    return LeakGuardReadError(message=MESSAGE_QUERY_FAILED.format(arguments=shown, reason=why))
+
+
+def query_git(
+    *, arguments: Sequence[str], data: bytes = NO_BYTES, answers: Tuple[int, ...] = (EXIT_OK,)
+) -> Tuple[int, bytes]:
+    """The exit status and standard output of the leak guard's query ``git <arguments>``, started with the argument
+    list ``git_argv`` gives, ``data`` on its standard input and both output streams captured. A start that fails, or
+    an exit status not among ``answers``, raises ``LeakGuardReadError`` naming the query and why (AC-5)."""
+    argv = git_argv(arguments=arguments)
+    try:
+        completed = subprocess.run(args=argv, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    except OSError as error:
+        raise query_refusal(arguments=arguments, why=reason(error=error)) from None
+    if completed.returncode not in answers:
+        why = REASON_EXITED.format(status=completed.returncode)
+        stderr = QUERY_SEPARATOR.join(shown_text(data=completed.stderr).split())
+        if stderr:
+            why = REASON_STDERR.format(reason=why, stderr=stderr)
+        raise query_refusal(arguments=arguments, why=why)
+    return completed.returncode, completed.stdout
+
+
+def ignores_case() -> bool:
+    """Whether the clone's ``core.ignorecase`` is true, as ``git config --bool`` reads it; unset, an exit 1 with no
+    output, is false (DL-004). Any other answer raises ``LeakGuardReadError``."""
+    status, output = query_git(arguments=IGNORECASE_QUERY, answers=(EXIT_OK, CONFIG_UNSET_STATUS))
+    answer = shown_text(data=output).strip()
+    if status == CONFIG_UNSET_STATUS and not answer:
+        return False
+    if status == EXIT_OK and answer in (GIT_TRUE, GIT_FALSE):
+        return answer == GIT_TRUE
+    raise query_refusal(arguments=IGNORECASE_QUERY, why=REASON_ANSWER.format(answer=answer))
+
+
+def batch_check(*, queries: Sequence[str]) -> List[bool]:
+    """For each of ``queries``, whether the object it names exists, as one ``git cat-file --batch-check`` answers them,
+    a query a line: ``<query> missing`` is no, ``<name> <type> <size>`` is yes, so an absent object is an answer, not
+    a failure (AC-5). Nothing is started for no query; an answer of any other form raises ``LeakGuardReadError``."""
+    if not queries:
+        return []
+    asked = [query.encode(encoding=GIT_TEXT_ENCODING, errors=PATH_ERRORS) for query in queries]
+    _, output = query_git(arguments=BATCH_CHECK_QUERY, data=NO_BYTES.join(query + ANSWER_LINE_END for query in asked))
+    answers = split_ended(data=output, end=ANSWER_LINE_END)
+    if len(answers) != len(asked):
+        why = REASON_ANSWER_COUNT.format(answers=len(answers), queries=len(asked))
+        raise query_refusal(arguments=BATCH_CHECK_QUERY, why=why)
+    found: List[bool] = []
+    for query, answer in zip(asked, answers):
+        if answer == query + MISSING_ANSWER:
+            found.append(False)
+        elif FOUND_ANSWER_RE.fullmatch(string=answer) is not None:
+            found.append(True)
+        else:
+            raise query_refusal(arguments=BATCH_CHECK_QUERY, why=REASON_ANSWER.format(answer=shown_text(data=answer)))
+    return found
+
+
+def clone_commits(*, names: Sequence[str]) -> Set[str]:
+    """Those of the object names ``names`` that the clone has as a commit (``<name>^{commit}``), each asked once."""
+    distinct = tuple(dict.fromkeys(names))
+    found = batch_check(queries=[COMMIT_QUERY.format(name=name) for name in distinct])
+    return {name for name, is_commit in zip(distinct, found) if is_commit}
+
+
+def new_commits(*, local_name: str, remote_commit: Optional[str]) -> List[str]:
+    """The new commits of a pushed line (DL-003): those ``git rev-list`` reaches from ``local_name`` and from neither a
+    remote-tracking ref nor ``remote_commit``, the line's remote name where the clone has it as a commit, else None.
+    A local name the clone lacks fails the query (AC-5)."""
+    excluded: Tuple[str, ...] = () if remote_commit is None else (EXCLUDED_REVISION.format(name=remote_commit),)
+    _, output = query_git(arguments=(REV_LIST, local_name, *excluded, *NOT_REMOTES))
+    return shown_text(data=output).split()
+
+
+def changed_paths(*, commits: Sequence[str]) -> Dict[str, List[str]]:
+    """The changed paths of each of ``commits`` that changes one (#176 change.md Terms, DL-004), from one ``git
+    diff-tree --stdin``: what the commit adds or changes, deletions dropped and renames not followed, a root commit
+    against the empty tree and a merge the paths that differ from every parent. Git writes, in the order of
+    ``commits``, each commit that changes a path and then its paths, each ended by a NUL: a token that names a commit
+    later in that order starts that commit, any other is a path of the commit before it. A path is decoded with
+    ``surrogateescape``, so it keeps its bytes; nothing is started for no commit."""
+    if not commits:
+        return {}
+    order = {commit: index for index, commit in enumerate(commits)}
+    fed = NO_BYTES.join(commit.encode(encoding=GIT_TEXT_ENCODING) + ANSWER_LINE_END for commit in commits)
+    _, output = query_git(arguments=CHANGED_PATHS_QUERY, data=fed)
+    changed: Dict[str, List[str]] = {}
+    current: Optional[str] = None
+    following = 0
+    for token in split_ended(data=output, end=CHANGED_PATHS_END):
+        text = token.decode(encoding=GIT_TEXT_ENCODING, errors=PATH_ERRORS)
+        index = order.get(text, NO_INDEX)
+        if index >= following:
+            current, following = text, index + 1
+            changed[current] = []
+        elif current is None:
+            raise query_refusal(arguments=CHANGED_PATHS_QUERY, why=REASON_ANSWER.format(answer=shown_text(data=token)))
+        else:
+            changed[current].append(text)
+    return changed
+
+
+def tracking_refs() -> Tuple[str, ...]:
+    """The clone's remote-tracking refs, as ``git for-each-ref`` names them under ``refs/remotes``."""
+    _, output = query_git(arguments=TRACKING_REFS_QUERY)
+    return tuple(shown_text(data=line) for line in split_ended(data=output, end=ANSWER_LINE_END))
+
+
+def carries(*, path: str, framework: Sequence[str], fold: bool) -> bool:
+    """Whether the changed path ``path`` is one of the framework paths ``framework`` or lies below one (DL-004),
+    compared without case where ``fold`` is true, in which case ``framework`` is already folded."""
+    compared = path.lower() if fold else path
+    return any(compared == entry or compared.startswith(entry + PATH_SEPARATOR) for entry in framework)
+
+
+def askable(*, path: str) -> bool:
+    """Whether ``path`` can be asked on a line of its own: it holds no line break."""
+    return not any(character in path for character in LINE_BREAK_CHARACTERS)
+
+
+def holders(*, pair: NamePair, tracking: Sequence[str], remote_commits: Set[str]) -> Tuple[str, ...]:
+    """What can hold a path of a new commit of ``pair`` (#176 change.md Terms, held; DL-008): every remote-tracking
+    ref of the clone, and the pair's remote name where the clone has it as a commit."""
+    remote = pair[1]
+    return (*tracking, remote) if remote in remote_commits else tuple(tracking)
+
+
+@dataclass(frozen=True)
+class Carry:
+    """A changed path of a new commit of a pushed pair that carries a framework path."""
+
+    pair: NamePair
+    commit: str
+    path: str
+
+
+class LeakGuard:
+    """The leak guard of a no-commit push (#176 AC-1, AC-2, AC-4, AC-5): ``judge`` returns where no new commit of the
+    pushed lines ``pushed`` carries a framework path of the exclude file in the git common directory ``common``, and
+    raises a ``LeakGuardError`` otherwise. Each distinct pair of names and each commit is judged once, and each kind of
+    query is one git process for the whole push, but ``git rev-list``, one for each pair."""
+
+    def __init__(self, *, common: Path, pushed: bytes) -> None:
+        self.exclude = common / INFO_DIR_NAME / EXCLUDE_FILENAME
+        self.pushed = pushed
+
+    def judge(self) -> None:
+        """Return where nothing carries; else raise ``LeakGuardCarryError`` with a line for each local ref, path and
+        commit that carries, then the remedy. What the guard cannot read raises ``LeakGuardReadError``."""
+        framework = framework_paths(exclude=self.exclude)
+        refs = judged_pairs(lines=pushed_lines(data=self.pushed))
+        remote_commits = clone_commits(names=[remote for _, remote in refs if not is_zero(name=remote)])
+        reached = {
+            pair: new_commits(local_name=pair[0], remote_commit=pair[1] if pair[1] in remote_commits else None)
+            for pair in refs
+        }
+        commits = tuple(dict.fromkeys(commit for reached_commits in reached.values() for commit in reached_commits))
+        candidates = self.candidates(framework=framework, reached=reached, changed=changed_paths(commits=commits))
+        carried = self.unheld(candidates=candidates, remote_commits=remote_commits)
+        if not carried:
+            return
+        lines = [
+            MESSAGE_CARRIED.format(ref=ref, path=shown_path(path=carry.path), commit=carry.commit)
+            for carry in carried
+            for ref in refs[carry.pair]
+        ]
+        remedy = MESSAGE_CARRIED_REMEDY.format(exclude=self.exclude)
+        raise LeakGuardCarryError(message=lines[0], details=(*lines[1:], remedy))
+
+    @staticmethod
+    def candidates(
+        *, framework: Sequence[str], reached: Mapping[NamePair, Sequence[str]], changed: Mapping[str, Sequence[str]]
+    ) -> List[Carry]:
+        """Each changed path of each new commit of each pair that carries one of the framework paths ``framework``,
+        ``core.ignorecase`` asked only where a commit changes a path; held or not."""
+        if not any(changed.values()):
+            return []
+        fold = ignores_case()
+        compared = tuple(entry.lower() for entry in framework) if fold else tuple(framework)
+        return [
+            Carry(pair=pair, commit=commit, path=path)
+            for pair, commits in reached.items()
+            for commit in commits
+            for path in changed.get(commit, ())
+            if carries(path=path, framework=compared, fold=fold)
+        ]
+
+    @staticmethod
+    def unheld(*, candidates: Sequence[Carry], remote_commits: Set[str]) -> List[Carry]:
+        """Those of ``candidates`` whose path nothing holds (``holders``): one ``git cat-file --batch-check`` asks each
+        ``<holder>:<path>`` once, a ``missing`` answer meaning not held. A path that holds a line break cannot be
+        asked, so nothing holds it."""
+        if not candidates:
+            return []
+        tracking = tracking_refs()
+        asked: Dict[Tuple[str, str], None] = {}
+        for carry in candidates:
+            if askable(path=carry.path):
+                for holder in holders(pair=carry.pair, tracking=tracking, remote_commits=remote_commits):
+                    asked[(holder, carry.path)] = None
+        queries = tuple(asked)
+        found = batch_check(queries=[HELD_QUERY.format(holder=holder, path=path) for holder, path in queries])
+        held = {query for query, is_held in zip(queries, found) if is_held}
+        return [
+            carry
+            for carry in candidates
+            if not any(
+                (holder, carry.path) in held
+                for holder in holders(pair=carry.pair, tracking=tracking, remote_commits=remote_commits)
+            )
+        ]
+
+
 # --- The hooks ------------------------------------------------------------------------------------------------------
 
 
@@ -952,7 +1419,8 @@ class PreCommitHook(GitHook):
 
 class PrePushHook(GitHook):
     """The push: the ``pre-push`` stage, and the suite only while CI-OUTAGE MODE is declared (UB-2, UB-4); in a
-    no-commit install, the chained ``pre-push``, then the full checks as a local run (#179 AC-4.1 to AC-4.5)."""
+    no-commit install, the leak guard (#176), the chained ``pre-push``, then the full checks as a local run (#179
+    AC-4.1 to AC-4.5)."""
 
     def __init__(self, *, program: Path, arguments: Sequence[str]) -> None:
         super().__init__(program=program, arguments=arguments)
@@ -1003,8 +1471,10 @@ class PrePushHook(GitHook):
         return EXIT_OK
 
     def no_commit(self, *, common: Path) -> int:
-        """The chained ``pre-push`` with the bytes git wrote; a non-zero status ends the push with it. Then the full
-        checks of the framework root (UB-4): no CI-outage marker is read and no ``pre-commit`` stage runs."""
+        """The leak guard first (#176, ``LeakGuard``): a push it refuses raises before anything starts. Then the
+        chained ``pre-push`` with the bytes git wrote; a non-zero status ends the push with it. Then the full checks of
+        the framework root (UB-4): no CI-outage marker is read and no ``pre-commit`` stage runs."""
+        LeakGuard(common=common, pushed=self.pushed).judge()
         status = self.chain(common=common, data=self.pushed)
         if status != EXIT_OK:
             return status

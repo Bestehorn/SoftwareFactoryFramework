@@ -231,7 +231,9 @@ AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
 # UB-5: the folded form of Rule 8 as this change's base writes it, the whole section with its backticks. The base holds
 # issue #209's hook files row since the merge of its trunk: Part 2.2 items 1, 2, 4, the bash setup script deleted. It
 # holds issue #179's rows (its design C7) since #179 was rebased onto this change: Part 2.2 items 1, 2, 4, Part 2.3 and
-# Part 11 items 3 and 5a take a shipped command, and items 5b, 14 keep their own row.
+# Part 11 items 3 and 5a take a shipped command, and items 5b, 14 keep their own row. It holds issue #176's guard: the
+# Part 2.3 row sets `push.default` and names the guard, the item 3 row checks both, and what the guard does not cover
+# follows the table in place of the leak guard among the missing capabilities.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -263,7 +265,10 @@ RULE_8_TEXT = (
     "`.secrets.baseline` | | Part 2.2 item 3: the check scripts | untracked only | | Part 2.3: `core.hooksPath` | "
     "shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target "
     "root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it "
-    "replaced; the framework hooks run that value's hooks (else `.git/hooks`) first, under each name it holds. With "
+    "replaced, and sets the local `push.default` to `nothing`, so a push has to name its refspec; the framework "
+    "hooks run that value's hooks (else `.git/hooks`) first, under each name it holds, and before that the pre-push "
+    "hook refuses a push whose new commits add or change a path that an anchored entry of the exclude file hides, "
+    "unless the upstream already holds it (#176). With "
     'the value set, `pre-commit install` refuses ("Cowardly refusing to install hooks with `core.hooksPath` set."), '
     "and a value that husky's `prepare` rewrites is replaced and chained at the next session start | | Parts 3, 12.4, "
     "13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with "
@@ -287,13 +292,16 @@ RULE_8_TEXT = (
     "checklist items 4, 5 | untracked only: run as written on the target's own configuration (#180); item 4 seeds its "
     "two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item "
     "5's `addopts` bullet is left out | | Part 11 checklist items 3 and 5a's pre-push sentence | shipped command: item "
-    "3 checks that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks`, that a "
-    "commit runs the target's own pre-commit hook and no framework check, and that a push runs "
+    "3 checks that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks` and `git "
+    "config --get push.default` prints `nothing`, that a commit runs the target's own pre-commit hook and no "
+    "framework check, that a push of a force-added excluded file is refused, and that a push without one runs "
     "`scripts/run_checks.py` and `scripts/run_tests.py` locally and says the verdict is a local run; item 5a's "
     "pre-push sentence is left out, because the push reads no marker | | Part 11 checklist items 5b, 14 | skipped: "
-    "#172 | The no-commit mode also lacks capabilities that are no step of this prompt, and the "
-    "report names each as not yet available: the per-issue worktree's install (#178), the leak guard (#176), the "
-    "update of this install (#183), and the work session's tracker writes and merge (#172)."
+    "#172 | The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from another clone, a "
+    "`core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or "
+    "glob line, such as `scripts/__pycache__/`. The no-commit mode also lacks capabilities that are no step of this "
+    "prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of "
+    "this install (#183), and the work session's tracker writes and merge (#172)."
 )
 
 
