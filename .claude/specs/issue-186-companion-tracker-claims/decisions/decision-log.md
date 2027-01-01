@@ -167,3 +167,12 @@
 **Evidence:** review/review-latest.md.
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md
+
+## DL-021 — 2027-01-01T16:26:34Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Design § Acceptance Criteria Mapping's AC-5.1 row now also names task 2.7's end-to-end row. This is a trace restatement only: the row, its file and its job were already in § Files (DL-018) and in tasks.md.
+**Driver:** TEST 2.7's report: the mapping named only the unit rows, while F.1 relies on the row in both `installer-e2e` legs.
+**Alternatives considered:** leave the mapping as it is. Then the verifier's trace from AC-5.1 would miss the end-to-end row.
+**Evidence:** `test/e2e_installer/e2e_companion.py` `test_a_gate_started_from_the_target_logs_under_the_companion`; design.md § Acceptance Criteria Mapping.
+**Supersedes:** none
+**Artifacts touched:** design.md

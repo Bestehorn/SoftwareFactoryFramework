@@ -293,6 +293,8 @@ committed install none of it applies, and every phase reads as written.
   `Status: COMPLETED`; a loop marks X `pull request open` in `issue_queue.md` and continues at refresh → LOAD_ISSUES.
 - QUEUE, HAND_OFF, MERGE_CLEANUP and RESOLVE are not run. Each no-commit issue's close-out keeps its worktree, branch,
   remote branch where one exists and lock, and pushes nothing.
+- **Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session
+  comments on companion issue N with the pull request's URL, then closes N.
 
 # The Outer Loop (issue lifecycle)
 

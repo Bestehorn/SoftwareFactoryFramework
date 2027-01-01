@@ -43,6 +43,23 @@ The oracles of design D9 and D10, a parametrized test taking one row per section
   ``## DOCUMENT``; the conductor's ``# Conventions``; the auto-work ``- Commit the reviewed spec artifacts`` bullet.
   Today's text, the branch taken on exit 10, is pinned by ``test/test_remote_sync_texts.py``.
 
+Issue #186 adds one test, from design C7 and the AC-6.1 row of its § Correctness Properties:
+
+- ``test_the_companion_issue_closes_at_the_end_state`` (AC-6.1, provisional while Q001 is unanswered): at each of four
+  places, one sentence of the place's Companion bound text holds C7's sentence, ``END_STATE_CLOSE_SENTENCE`` (the one
+  constant that holds it) with the site's issue letter, ``X`` at ``work-issue.md`` and ``N`` elsewhere, as a whole
+  clause: at the start of the sentence or after a punctuation mark, and followed by nothing but punctuation, so a
+  negation or a qualifier of it does not pass. The places: the work-issue block from ``**No-commit install**`` inside
+  the text from ``**Step 0:`` up to ``**Step 1:``; the orchestrator section from ``# The no-commit install`` inside the
+  text from ``# Discovery`` up to ``# The Outer Loop``; continue-work's definition of done, the paragraph of
+  ``**Then continue the recorded phase to a terminal state.**``; the Step 7 bullet of the close-session block from
+  ``**In a no-commit install**`` inside the text from "Scope" up to ``**Step 1``, to the next bold lead, the bullet
+  ending at the next bullet at the line start. A place's Companion bound text (``_companion_bound_texts``) is each
+  sentence or bullet of its prose that opens with the lead ``Companion bound``, bold or not, its capital ``C`` telling
+  it from the ``no companion bound`` of the unbound sentences: from the lead to the end of its sentence or, where the
+  lead opens a bullet, to the end of that bullet, its sub-bullets included. A lead the sentence does not open with
+  leads nothing, and a sentence of a Companion bound text never spans two paragraphs or two bullets of any depth.
+
 A section is found by its heading or opening words: each cut runs from its start, which occurs exactly once in the
 text cut so far, to the first match of its end after it, else to the end of that text, and a section with nothing
 after its start fails. A cut of the setup prompt skips an end inside a fenced block that opens after its start (Rule
@@ -75,11 +92,14 @@ WORK_ISSUE = "clients/claude/commands/work-issue.md"
 ORCHESTRATOR = "clients/claude/agents/issue-work-orchestrator.md"
 SPEC_CONDUCTOR = "clients/claude/agents/spec-conductor.md"
 AUTO_WORK = "clients/claude/commands/auto-work.md"
+CONTINUE_WORK = "clients/claude/commands/continue-work.md"
+CLOSE_SESSION = "clients/claude/commands/close-session.md"
 
 # The criteria, as the failure messages name them.
 AC_1_1 = "AC-1.1"
 AC_2_2 = "AC-2.2"
 AC_3_2 = "AC-3.2"
+AC_6_1 = "AC-6.1"
 UB_2 = "UB-2"
 UB_5 = "UB-5"
 
@@ -101,6 +121,15 @@ DOCUMENT_HEADING = "## DOCUMENT"
 CONVENTIONS_HEADING = "# Conventions"
 RESEARCH_HEADING = "# Research, and the spec process"
 SPEC_BULLET = "- Commit the reviewed spec artifacts"
+# The places of the AC-6.1 sentence (design C7), each lead at a line start where the same words stand inside the text.
+STEP_0 = "**Step 0:"
+NO_COMMIT_BLOCK_LEAD = "\n**No-commit install**"
+DISCOVERY_HEADING = "\n# Discovery"
+NO_COMMIT_HEADING = "\n# The no-commit install"
+DEFINITION_OF_DONE = "**Then continue the recorded phase to a terminal state.**"
+SCOPE_PARAGRAPH = "**Scope: THIS session only.**"
+CLOSE_SESSION_LEAD = "\n**In a no-commit install**"
+STEP_7_BULLET = "- Step 7"
 
 # What ends a section: the next part of the same or a higher level, the next step, bullet or numbered item named.
 SUBSECTION_END_RE = re.compile(pattern=r"^(?:#{1,3} |---[ \t]*$)", flags=re.MULTILINE)
@@ -113,6 +142,13 @@ STEP_4_END_RE = re.compile(pattern=r"^\*\*Step 4:", flags=re.MULTILINE)
 STEP_6_END_RE = re.compile(pattern=r"^\*\*Step 6:", flags=re.MULTILINE)
 STEP_7_END_RE = re.compile(pattern=r"^\*\*Step 7:", flags=re.MULTILINE)
 SYNTHESIZE_END_RE = re.compile(pattern=r"^1\. \*\*Synthesize the prompt\.\*\*", flags=re.MULTILINE)
+STEP_1_END_RE = re.compile(pattern=r"^\*\*Step 1:", flags=re.MULTILINE)
+OUTER_LOOP_END_RE = re.compile(pattern=r"^# The Outer Loop", flags=re.MULTILINE)
+CLOSE_SESSION_STEP_1_END_RE = re.compile(pattern=r"^\*\*Step 1 ", flags=re.MULTILINE)
+BOLD_LEAD_END_RE = re.compile(pattern=r"^\*\*", flags=re.MULTILINE)
+# A bullet at the line start, so the close-session block's Step 7 bullet keeps its sub-bullets.
+TOP_BULLET_END_RE = re.compile(pattern=r"^- ", flags=re.MULTILINE)
+PARAGRAPH_END_RE = re.compile(pattern=r"\n[ \t]*\n")
 # A Verification checklist item opens with its number at the start of a line (`5.`, `5a.`, `11b.`).
 CHECKLIST_ITEM_RE = re.compile(pattern=r"^\d+[a-z]?\. ", flags=re.MULTILINE)
 ITEM_17_RE = re.compile(pattern=r"^17\. ", flags=re.MULTILINE)
@@ -147,6 +183,27 @@ TEXT_ENCODING = "utf-8"
 # difflib's tag for a run of sentences both sides share, and what stands for a side that holds no sentence there.
 EQUAL_OPCODE = "equal"
 NO_SENTENCE = "(none)"
+
+# How a Companion bound text is cut (design C7): its lead, bold or not, its two words across any whitespace run, the
+# capital C telling it from the "no companion bound" of an unbound sentence; the bullet marker a lead may open; a
+# paragraph or a bullet of any depth, which a sentence there never spans; a later line no deeper than the marker
+# (`depth` its columns), which ends the bullet; and the marks that end the sentence before a lead that opens one.
+COMPANION_BOUND_LEAD = "Companion bound"
+COMPANION_BOUND_LEAD_RE = re.compile(
+    pattern=TOKEN_HEAD
+    + r"(?:\*\*)?"
+    + r"\s+".join(re.escape(pattern=word) for word in COMPANION_BOUND_LEAD.split(sep=BLANK))
+    + TOKEN_TAIL
+)
+INDENT = "indent"
+BULLET_MARKER_RE = re.compile(pattern=r"(?P<indent>[ \t]*)- ")
+BULLET_OR_PARAGRAPH_RE = re.compile(pattern=r"\n[ \t]*\n|\n(?=[ \t]*- )")
+OUTDENT_PATTERN = r"^[ \t]{{0,{depth}}}\S"
+SENTENCE_ENDS = (".", "!", "?")
+# A whole clause of a plain sentence: at its start or after a punctuation mark and a space, and followed by nothing
+# but punctuation to the sentence's end.
+CLAUSE_HEAD = r"(?:^|[^\w\s] )"
+CLAUSE_TAIL = r"[^\w\s]*$"
 
 # AC-1.1: Rule 9's scope, question and sentences (D10).
 NO_COMMIT_MODE = "no-commit mode"
@@ -230,6 +287,16 @@ SPEC_COMMIT_PHRASES = (COMPANION_COMMIT_SPEC, NOTHING_IN_THE_WORKTREE, CODE_MERG
 LATER_COMMIT_PHRASES = (COMPANION_COMMIT_SPEC,)
 CONDUCTOR_PHRASES = (COMPANION_SHOW, COMPANION_COMMIT_SPEC)
 AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
+
+# AC-6.1 (provisional: Q001 is unanswered): design C7's sentence, the same words at every site that carries it, with
+# the site's issue letter. This constant is the one place the sentence is held: Q001's other answer rewrites it, and
+# the rewritten sentence keeps the words `companion issue` (tasks.md § Every wave).
+END_STATE_CLOSE_SENTENCE = (
+    "at the end-state row the session comments on companion issue {letter} with the pull request's URL, then closes "
+    "{letter}"
+)
+WORK_ISSUE_LETTER = "X"
+SITE_LETTER = "N"
 
 # UB-5: the folded form of Rule 8 as this change's base writes it, the whole section with its backticks. The base holds
 # issue #209's hook files row since the merge of its trunk: Part 2.2 items 1, 2, 4, the bash setup script deleted. It
@@ -431,6 +498,79 @@ def _lines(*, text: str) -> list[str]:
     return [_plain(text=line) for line in text.split(sep=LINE_FEED) if line.strip()]
 
 
+def _block_start(*, prose: str, position: int) -> int:
+    """Where the paragraph or the bullet, of any depth, that holds ``position`` of ``prose`` starts."""
+    starts = [match.end() for match in BULLET_OR_PARAGRAPH_RE.finditer(string=prose, endpos=position)]
+    return starts[-1] if starts else 0
+
+
+def _opens_a_sentence(*, prose: str, position: int) -> bool:
+    """Whether a sentence of ``prose`` opens at ``position``: nothing of its paragraph or bullet stands before it, or
+    what stands before it ends with a sentence's closing mark, as ``_sentences`` splits."""
+    before = _folded(text=prose[_block_start(prose=prose, position=position) : position])
+    return not before or before.endswith(SENTENCE_ENDS)
+
+
+def _sentence_end(*, prose: str, position: int) -> int:
+    """Where the sentence of ``prose`` that holds ``position`` ends: after its closing mark, and never past its
+    paragraph or bullet."""
+    boundary = BULLET_OR_PARAGRAPH_RE.search(string=prose, pos=position)
+    stop = len(prose) if boundary is None else boundary.start()
+    closing = SENTENCE_END_RE.search(string=prose, pos=position, endpos=stop)
+    return stop if closing is None else closing.start()
+
+
+def _bullet_end(*, prose: str, position: int, depth: int) -> int:
+    """Where the bullet of ``prose`` whose first line holds ``position`` and whose marker stands ``depth`` columns in
+    ends: at the first later line, not blank, that stands no deeper than its marker, else at the end of ``prose``."""
+    line_end = prose.find(LINE_FEED, position)
+    if line_end < 0:
+        return len(prose)
+    outdent = re.compile(pattern=OUTDENT_PATTERN.format(depth=depth), flags=re.MULTILINE)
+    match = outdent.search(string=prose, pos=line_end + 1)
+    return len(prose) if match is None else match.start()
+
+
+def _companion_bound_texts(*, text: str) -> list[str]:
+    """The Companion bound texts of the place ``text``, in their order, each as its prose writes it (design C7).
+
+    Each is a sentence or a bullet of the prose of ``text`` (``_prose``) that opens with the lead ``Companion bound``,
+    bold or not: from the lead to the end of its sentence, never past its paragraph or bullet, or, where the lead opens
+    a bullet, to the end of that bullet, its sub-bullets included. A lead that opens neither leads nothing, and a lead
+    inside another's bullet gives a text inside that one. An empty list is a place with no Companion bound text.
+    """
+    prose = _prose(text=text)
+    texts = []
+    for lead in COMPANION_BOUND_LEAD_RE.finditer(string=prose):
+        line_start = prose.rfind(LINE_FEED, 0, lead.start()) + 1
+        marker = BULLET_MARKER_RE.fullmatch(string=prose, pos=line_start, endpos=lead.start())
+        if marker is not None:
+            end = _bullet_end(prose=prose, position=lead.start(), depth=len(marker.group(INDENT)))
+        elif _opens_a_sentence(prose=prose, position=lead.start()):
+            end = _sentence_end(prose=prose, position=lead.start())
+        else:
+            continue
+        texts.append(prose[lead.start() : end])
+    return texts
+
+
+def _bound_sentences(*, texts: list[str]) -> list[str]:
+    """The sentences of the Companion bound ``texts``, each in plain form, a paragraph or a bullet of any depth never
+    sharing one."""
+    return [
+        sentence
+        for bound in texts
+        for block in BULLET_OR_PARAGRAPH_RE.split(string=bound)
+        for sentence in _sentences(text=block)
+    ]
+
+
+def _clause_re(*, sentence: str) -> re.Pattern[str]:
+    """``sentence`` in plain form, case ignored, as a whole clause of a plain sentence: at its start or after a
+    punctuation mark and a space, and followed by nothing but punctuation to its end."""
+    return re.compile(pattern=CLAUSE_HEAD + re.escape(pattern=_plain(text=sentence)) + CLAUSE_TAIL, flags=re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class Cut:
     """One step of finding a section: from ``start`` to the first ``end`` after it, else to the end of the text.
@@ -513,6 +653,33 @@ class Row:
         return [f"no sentence holds all of {self.phrases}; the closest lacks {closest}"]
 
 
+@dataclass(frozen=True)
+class BoundSentenceRow:
+    """One place whose Companion bound text holds ``sentence`` as a whole clause of one of its sentences."""
+
+    section: Section
+    sentence: str
+
+    @property
+    def where(self) -> str:
+        return self.section.where
+
+    def gaps(self) -> list[str]:
+        """The gap line, empty when a sentence of the place's Companion bound text holds ``sentence`` as a whole
+        clause."""
+        texts = _companion_bound_texts(text=self.section.found())
+        if not texts:
+            return [f"holds no Companion bound text: no sentence or bullet of it opens with {COMPANION_BOUND_LEAD!r}"]
+        sentences = _bound_sentences(texts=texts)
+        clause = _clause_re(sentence=self.sentence)
+        if any(clause.search(string=sentence) for sentence in sentences):
+            return []
+        return [
+            f"no sentence of its Companion bound text holds {self.sentence!r} as a whole clause, from its start or a "
+            f"punctuation mark to the sentence's end; its sentences are {sentences}"
+        ]
+
+
 # --- The sections -----------------------------------------------------------------------------------------------------
 
 PART_11_CUT = Cut(start=PART_11, end=H1_TO_H2_END_RE, outside_fences=True)
@@ -558,6 +725,30 @@ AUTO_WORK_SPEC_BULLET = Section(
     path=AUTO_WORK,
     label="spec bullet",
     cuts=(Cut(start=RESEARCH_HEADING, end=H1_END_RE), Cut(start=SPEC_BULLET, end=BULLET_END_RE)),
+)
+
+# The places of the AC-6.1 sentence (design C7), cut as `test/test_no_commit_work_texts.py` cuts the no-commit blocks.
+WORK_ISSUE_NO_COMMIT_BLOCK = Section(
+    path=WORK_ISSUE,
+    label="No-commit install block",
+    cuts=(Cut(start=STEP_0, end=STEP_1_END_RE), Cut(start=NO_COMMIT_BLOCK_LEAD)),
+)
+ORCHESTRATOR_NO_COMMIT = Section(
+    path=ORCHESTRATOR,
+    label="The no-commit install",
+    cuts=(Cut(start=DISCOVERY_HEADING, end=OUTER_LOOP_END_RE), Cut(start=NO_COMMIT_HEADING, end=H1_END_RE)),
+)
+CONTINUE_WORK_DONE = Section(
+    path=CONTINUE_WORK, label="definition of done", cuts=(Cut(start=DEFINITION_OF_DONE, end=PARAGRAPH_END_RE),)
+)
+CLOSE_SESSION_STEP_7_BULLET = Section(
+    path=CLOSE_SESSION,
+    label="no-commit block Step 7",
+    cuts=(
+        Cut(start=SCOPE_PARAGRAPH, end=CLOSE_SESSION_STEP_1_END_RE),
+        Cut(start=CLOSE_SESSION_LEAD, end=BOLD_LEAD_END_RE),
+        Cut(start=STEP_7_BULLET, end=TOP_BULLET_END_RE),
+    ),
 )
 
 
@@ -742,4 +933,27 @@ def test_a_spec_step_takes_the_bound_branch(row: Row) -> None:
     gaps = row.gaps()
     assert not gaps, (
         f"{AC_2_2}, {AC_3_2}, {UB_2}: {row.where} does not take design D9's bound branch:\n" + LINE_FEED.join(gaps)
+    )
+
+
+# --- AC-6.1 (issue #186, provisional): the companion issue closes at the end state ------------------------------------
+
+END_STATE_CLOSE_ROWS = (
+    BoundSentenceRow(
+        section=WORK_ISSUE_NO_COMMIT_BLOCK, sentence=END_STATE_CLOSE_SENTENCE.format(letter=WORK_ISSUE_LETTER)
+    ),
+    BoundSentenceRow(section=ORCHESTRATOR_NO_COMMIT, sentence=END_STATE_CLOSE_SENTENCE.format(letter=SITE_LETTER)),
+    BoundSentenceRow(section=CONTINUE_WORK_DONE, sentence=END_STATE_CLOSE_SENTENCE.format(letter=SITE_LETTER)),
+    BoundSentenceRow(section=CLOSE_SESSION_STEP_7_BULLET, sentence=END_STATE_CLOSE_SENTENCE.format(letter=SITE_LETTER)),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="row", argvalues=END_STATE_CLOSE_ROWS, ids=[row.where for row in END_STATE_CLOSE_ROWS]
+)
+def test_the_companion_issue_closes_at_the_end_state(row: BoundSentenceRow) -> None:
+    gaps = row.gaps()
+    assert not gaps, (
+        f"{AC_6_1} (provisional, Q001): {row.where} does not close the companion issue at the end state as design C7 "
+        "states:\n" + LINE_FEED.join(gaps)
     )

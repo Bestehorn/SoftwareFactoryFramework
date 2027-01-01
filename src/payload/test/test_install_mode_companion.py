@@ -2,6 +2,14 @@
 design D5 to D8): the **show**, **commit**, **bind refusals** and **move** rows of design § Testing strategy, for
 AC-1.2, AC-1.3, AC-1.4, AC-2.3, AC-3.1, AC-4.1, AC-4.2, AC-5.1, AC-5.2, UB-1, UB-2 and UB-4.
 
+Issue #186 design C1 (task 1.1), for its AC-3.2 and UB-1: the **companion's name** rows. Each asserts C1's five names
+with ``load_script``'s ``names`` before it reads one, so a missing name fails that assertion, which names issue #186
+design C1. ``remote_location`` is judged over origins Hypothesis draws, inside a row that loaded the script once, by
+this module's own reading of that design's § Data grammar (``expected_location``); ``companion_location`` is called on
+a checkout ``StageOneWorld.new_companion`` makes, a directory below one or a directory of no checkout, its standard
+output, standard error and log captured; ``bound_companion`` on ``Clone.at`` of the target of a bound world whose mode
+record each case writes or leaves absent.
+
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, under a name of its
 own that ``sys.modules`` holds until the test ends, as ``test_install_mode.py`` ``load_by_path`` does; that function
 and ``run_main`` are copied here, never imported by module name. A name this change adds is read only after an
@@ -81,9 +89,12 @@ import inspect
 import io
 import itertools
 import json
+import logging
 import os
+import re
 import shutil
 import stat
+import string
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -91,7 +102,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable, Dict, FrozenSet, Iterable, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
@@ -403,6 +416,71 @@ NOTE_TEXT = "# A file of a directory the bind is pointed at\n"
 COMPANION_README_TEXT = "# The companion's own file\n"
 TEAM_TOKEN_TEXT = "not-a-real-team-token\n"
 DETACHED_SPEC_TEXT = "# Requirements of a checkout on no branch\n"
+
+# --- The companion's name (issue #186 design C1 and § Data) ---------------------------------------------------------
+#: The design `require` names for a missing name: issue #174's for its rows, issue #186's for the rows of C1.
+DESIGN_COMMANDS = "issue #174 design D5"
+DESIGN_COMPANION_NAME = "issue #186 design C1"
+NAME_CLONE = "Clone"
+NAME_COMPANION_ERROR = "CompanionError"
+NAME_BOUND_COMPANION = "bound_companion"
+NAME_REMOTE_LOCATION_CLASS = "RemoteLocation"
+NAME_REMOTE_LOCATION = "remote_location"
+NAME_COMPANION_LOCATION = "companion_location"
+NAME_COMPANION_ORIGIN_ERROR = "CompanionOriginError"
+#: `main` and C1's five names, each asserted by every row of C1 before it reads one.
+COMPANION_NAME_NAMES = (
+    NAME_MAIN,
+    NAME_BOUND_COMPANION,
+    NAME_REMOTE_LOCATION_CLASS,
+    NAME_REMOTE_LOCATION,
+    NAME_COMPANION_LOCATION,
+    NAME_COMPANION_ORIGIN_ERROR,
+)
+#: C1's three problems of `CompanionOriginError`.
+PROBLEM_NOT_THE_TOP = "it is not the top of a git checkout"
+PROBLEM_NO_ORIGIN = "it has no origin"
+PROBLEM_NO_REPOSITORY = "its origin names no repository"
+ORIGIN_PROBLEMS = (PROBLEM_NOT_THE_TOP, PROBLEM_NO_ORIGIN, PROBLEM_NO_REPOSITORY)
+USER_PASSWORD_SEPARATOR = ":"
+#: The password of `USER_INFORMATION`: no message may hold it either.
+USER_PASSWORD = USER_INFORMATION.partition(USER_PASSWORD_SEPARATOR)[2]
+#: An https origin of one part, holding user information: § Data names no repository for it.
+ONE_PART_URL = f"https://{USER_INFORMATION}@example.invalid/target.git"
+#: § Data's scheme (`install_mode.URL_SCHEME_RE`, written here as this module reads it) and the scp form's drive prefix.
+GRAMMAR_SCHEME_RE = re.compile(pattern=r"[A-Za-z][A-Za-z0-9+.-]*://", flags=re.ASCII)
+DRIVE_PREFIX_RE = re.compile(pattern=r"[A-Za-z]:", flags=re.ASCII)
+SCHEME_END = "://"
+AUTHORITY_END_CHARACTERS = "/?#"
+PATH_END_CHARACTERS = "?#"
+USER_INFORMATION_END = "@"
+PORT_START = ":"
+SCP_PATH_START = ":"
+PATH_SEPARATOR = "/"
+GIT_SUFFIX = ".git"
+#: The parts § Data refuses, and the fewest parts it names a repository by.
+NOT_NAMES: Tuple[str, ...] = ("", ".", "..")
+MINIMUM_PARTS = 2
+#: The drawn texts' alphabets: no host and no part holds `USER_MARK`, which ends every drawn user, so an answer that
+#: holds the user information is seen.
+NAME_ALPHABET = f"{string.ascii_letters}{string.digits}-_."
+HOST_ALPHABET = f"{string.ascii_letters}{string.digits}-."
+USER_ALPHABET = f"{string.ascii_letters}{string.digits}-._@"
+PASSWORD_ALPHABET = f"{USER_ALPHABET}{USER_PASSWORD_SEPARATOR}"
+USER_MARK = "~"
+KNOWN_SCHEMES = ("https", "http", "ssh", "git", "git+ssh", "file", "HTTPS", "Ssh")
+SCHEME_NAME_PATTERN = r"[A-Za-z][A-Za-z0-9+.-]{0,6}"
+PORT_PATTERN = r"[0-9]{1,5}"
+#: A local path starts with one of these, or with a drive letter, `:` and one of `DRIVE_SEPARATORS`.
+LOCAL_PREFIXES = ("/", "./", "../", "")
+DRIVE_SEPARATORS = ("/", "\\", "")
+DRIVE_LETTERS = tuple(string.ascii_letters)
+NAME_MAX_SIZE = 8
+HOST_MAX_SIZE = 12
+USER_MAX_SIZE = 6
+PARTS_MAX_SIZE = 4
+#: `remote_location` starts no process, so the property draws many origins.
+GRAMMAR_EXAMPLE_COUNT = 300
 
 
 # --- Values the test computes itself --------------------------------------------------------------------------------
@@ -876,28 +954,33 @@ class World:
 # --- Loading and running --------------------------------------------------------------------------------------------
 
 
-def require(*, module: ModuleType, names: Sequence[str]) -> None:
+def require(*, module: ModuleType, names: Sequence[str], design: str = DESIGN_COMMANDS) -> None:
+    """Each of `names` is defined by `module`; a missing one fails an assertion naming it and `design`."""
     for name in names:
-        assert hasattr(module, name), f"{module.__name__} defines no {name} (issue #174 design D5)"
+        assert hasattr(module, name), f"{module.__name__} defines no {name} ({design})"
 
 
-def load_by_path(*, location: Path, names: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+def load_by_path(
+    *, location: Path, names: Sequence[str], monkeypatch: pytest.MonkeyPatch, design: str = DESIGN_COMMANDS
+) -> ModuleType:
     """The module at `location`, loaded afresh under a name of its own that `sys.modules` holds until `monkeypatch`
     is undone (`dataclasses._is_type`, Python 3.14, reads a class's module from there), with each of `names`
-    asserted; copied from `test_install_mode.py`."""
+    asserted; copied from `test_install_mode.py`, `design` naming the design of a missing name."""
     name = f"{LOADED_NAME_PREFIX}{next(_LOAD_COUNT)}"
     spec = importlib.util.spec_from_file_location(name=name, location=location)
     assert spec is not None and spec.loader is not None, f"{location} cannot be loaded"
     module = importlib.util.module_from_spec(spec=spec)
     monkeypatch.setitem(dic=sys.modules, name=name, value=module)
     spec.loader.exec_module(module=module)
-    require(module=module, names=names)
+    require(module=module, names=names, design=design)
     return module
 
 
-def load_script(*, monkeypatch: pytest.MonkeyPatch, names: Sequence[str] = (NAME_MAIN,)) -> ModuleType:
+def load_script(
+    *, monkeypatch: pytest.MonkeyPatch, names: Sequence[str] = (NAME_MAIN,), design: str = DESIGN_COMMANDS
+) -> ModuleType:
     assert SCRIPT.is_file(), MISSING_FILE.format(path=SCRIPT)
-    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch, design=design)
 
 
 def load_unregistered(*, location: Path, prefix: str) -> ModuleType:
@@ -2521,3 +2604,388 @@ def test_a_bind_whose_push_is_rejected_exits_3_and_binds(
         )
     )
     assert problems == [], f"{problems}: {outcome}; told {told!r}"
+
+
+# --- The companion's name: the origin grammar (issue #186 design C1 and § Data, AC-3.2) -----------------------------
+
+
+def first_index(*, text: str, characters: str) -> int:
+    """The index of the first of `characters` in `text`; its length where it holds none."""
+    found = [index for index in (text.find(character) for character in characters) if index >= 0]
+    return min(found) if found else len(text)
+
+
+def after_last_user_end(*, text: str) -> str:
+    """`text` after its last `@`; all of it where it holds none."""
+    return text[text.rfind(USER_INFORMATION_END) + len(USER_INFORMATION_END) :]
+
+
+def scheme_form(*, url: str) -> Optional[Tuple[str, str]]:
+    """§ Data's scheme form: the host and the path of `url`; None where `url` starts with no scheme. The authority runs
+    to the first `/`, `?` or `#` after `://`; the host is the text after its last `@`, up to that text's first `:`;
+    the path is what follows the authority, up to its first `?` or `#`."""
+    scheme = GRAMMAR_SCHEME_RE.match(string=url)
+    if scheme is None:
+        return None
+    rest = url[scheme.end() :]
+    end = first_index(text=rest, characters=AUTHORITY_END_CHARACTERS)
+    host = after_last_user_end(text=rest[:end]).partition(PORT_START)[0]
+    after = rest[end:]
+    return host, after[: first_index(text=after, characters=PATH_END_CHARACTERS)]
+
+
+def scp_form(*, url: str) -> Optional[Tuple[str, str]]:
+    """§ Data's scp form of a text with no scheme: the host and the path; None where the text starts with a drive
+    prefix (`<letter>:`), holds no `:`, or holds a `/` before its first `:`. The host is the text before that `:`,
+    after its last `@`; the path is what follows the `:`."""
+    if DRIVE_PREFIX_RE.match(string=url) is not None:
+        return None
+    before, colon, path = url.partition(SCP_PATH_START)
+    if not colon or PATH_SEPARATOR in before:
+        return None
+    return after_last_user_end(text=before), path
+
+
+def expected_location(*, url: str) -> Optional[Tuple[str, Tuple[str, ...]]]:
+    """§ Data's answer for `url`, worked out by this module: the host case folded and the parts of the path, which
+    loses one leading `/`, then one trailing `/`, then one trailing `.git`, and is split on `/`. None where neither form
+    reads `url`, the host is empty, a part is empty, `.` or `..`, or there are fewer than two parts."""
+    read = scheme_form(url=url)
+    if read is None:
+        read = scp_form(url=url)
+    if read is None:
+        return None
+    host, path = read
+    trimmed = path.removeprefix(PATH_SEPARATOR).removesuffix(PATH_SEPARATOR).removesuffix(GIT_SUFFIX)
+    parts = tuple(trimmed.split(sep=PATH_SEPARATOR))
+    if not host or len(parts) < MINIMUM_PARTS or any(part in NOT_NAMES for part in parts):
+        return None
+    return host.casefold(), parts
+
+
+@dataclass(frozen=True)
+class GrammarCase:
+    """One origin text and the user information drawn into it, empty where none was."""
+
+    url: str
+    user_information: str = NO_OUTPUT
+
+
+def is_name(text: str) -> bool:
+    """A part § Data keeps: not empty, `.` or `..`."""
+    return text not in NOT_NAMES
+
+
+NAMES = st.text(alphabet=NAME_ALPHABET, min_size=1, max_size=NAME_MAX_SIZE).filter(condition=is_name)
+#: Half the paths of names only, half of parts drawn from names, empty parts, `.` and `..`.
+PART_LISTS = st.one_of(
+    st.lists(elements=NAMES, max_size=PARTS_MAX_SIZE),
+    st.lists(elements=st.one_of(NAMES, st.sampled_from(elements=NOT_NAMES)), min_size=1, max_size=PARTS_MAX_SIZE),
+)
+#: A host of drawn case; the scp form's of two or more characters, since a one-letter host with no user before it is
+#: the drive prefix.
+HOSTS = st.text(alphabet=HOST_ALPHABET, min_size=1, max_size=HOST_MAX_SIZE)
+SCP_HOSTS = st.text(alphabet=HOST_ALPHABET, min_size=2, max_size=HOST_MAX_SIZE)
+SCHEME_NAMES = st.one_of(
+    st.sampled_from(elements=KNOWN_SCHEMES), st.from_regex(regex=SCHEME_NAME_PATTERN, fullmatch=True)
+)
+PORTS = st.from_regex(regex=PORT_PATTERN, fullmatch=True)
+USER_TEXTS = st.text(alphabet=USER_ALPHABET, max_size=USER_MAX_SIZE)
+PASSWORD_TEXTS = st.text(alphabet=PASSWORD_ALPHABET, max_size=USER_MAX_SIZE)
+
+
+@st.composite
+def path_texts(draw: st.DrawFn) -> str:
+    """Drawn parts joined with `/`, then `.git` or not, then a trailing `/` or not."""
+    parts = draw(strategy=PART_LISTS)
+    suffix = GIT_SUFFIX if draw(strategy=st.booleans()) else NO_OUTPUT
+    ending = PATH_SEPARATOR if draw(strategy=st.booleans()) else NO_OUTPUT
+    return f"{PATH_SEPARATOR.join(parts)}{suffix}{ending}"
+
+
+@st.composite
+def users(draw: st.DrawFn) -> str:
+    """A user: drawn text, then `USER_MARK`."""
+    return f"{draw(strategy=USER_TEXTS)}{USER_MARK}"
+
+
+@st.composite
+def scheme_urls(draw: st.DrawFn) -> GrammarCase:
+    """The scheme form: a drawn scheme, user information (a user, with a password or not) or none, a host, a port or
+    none, then `/` and a path."""
+    user_information = NO_OUTPUT
+    if draw(strategy=st.booleans()):
+        user_information = draw(strategy=users())
+        if draw(strategy=st.booleans()):
+            user_information = f"{user_information}{USER_PASSWORD_SEPARATOR}{draw(strategy=PASSWORD_TEXTS)}"
+    authority = draw(strategy=HOSTS)
+    if user_information:
+        authority = f"{user_information}{USER_INFORMATION_END}{authority}"
+    if draw(strategy=st.booleans()):
+        authority = f"{authority}{PORT_START}{draw(strategy=PORTS)}"
+    url = f"{draw(strategy=SCHEME_NAMES)}{SCHEME_END}{authority}{PATH_SEPARATOR}{draw(strategy=path_texts())}"
+    return GrammarCase(url=url, user_information=user_information)
+
+
+@st.composite
+def scp_urls(draw: st.DrawFn) -> GrammarCase:
+    """The scp form: a user and `@` or neither, a host of two or more characters, `:`, a `/` or none, and a path."""
+    user = draw(strategy=users()) if draw(strategy=st.booleans()) else NO_OUTPUT
+    prefix = f"{user}{USER_INFORMATION_END}" if user else NO_OUTPUT
+    leading = PATH_SEPARATOR if draw(strategy=st.booleans()) else NO_OUTPUT
+    url = f"{prefix}{draw(strategy=SCP_HOSTS)}{SCP_PATH_START}{leading}{draw(strategy=path_texts())}"
+    return GrammarCase(url=url, user_information=user)
+
+
+@st.composite
+def local_paths(draw: st.DrawFn) -> GrammarCase:
+    """A local path: one starting with a drive letter, `:` and `/`, a backslash or nothing (the path's `/` that
+    separator), or one starting with `/`, `./`, `../` or its first part."""
+    path = draw(strategy=path_texts())
+    if not draw(strategy=st.booleans()):
+        return GrammarCase(url=f"{draw(strategy=st.sampled_from(elements=LOCAL_PREFIXES))}{path}")
+    letter = draw(strategy=st.sampled_from(elements=DRIVE_LETTERS))
+    separator = draw(strategy=st.sampled_from(elements=DRIVE_SEPARATORS))
+    joined = path.replace(PATH_SEPARATOR, separator) if separator else path
+    return GrammarCase(url=f"{letter}{SCP_PATH_START}{separator}{joined}")
+
+
+REMOTE_TEXTS = st.one_of(scheme_urls(), scp_urls(), local_paths())
+
+#: The origins of `URL_CASES`, one of each form, and the clauses of § Data one at a time.
+GRAMMAR_HTTPS = GrammarCase(url=f"https://{USER_INFORMATION}@{HOST_PATH}", user_information=USER_INFORMATION)
+GRAMMAR_SSH = GrammarCase(url=f"ssh://{SSH_USER}@{HOST_PATH}", user_information=SSH_USER)
+GRAMMAR_SCP = GrammarCase(url=f"{SSH_USER}@{SCP_PATH}", user_information=SSH_USER)
+#: The host case folded, its port dropped; the parts keep their case; `.git/` dropped.
+GRAMMAR_CASED = GrammarCase(url="HTTPS://Example.INVALID:8443/Team/Target.git/")
+GRAMMAR_THREE_PARTS = GrammarCase(
+    url=f"ssh://{SSH_USER}@example.invalid:2222/group/sub/project.git", user_information=SSH_USER
+)
+GRAMMAR_QUERY = GrammarCase(url="https://example.invalid/team/target?ref=main#top")
+#: The authority ends at `?`, so the path is empty.
+GRAMMAR_QUERY_FIRST = GrammarCase(url="https://example.invalid?team/target")
+GRAMMAR_EMPTY_FIRST_PART = GrammarCase(url="https://example.invalid//team/target")
+GRAMMAR_ONE_PART = GrammarCase(url=ONE_PART_URL, user_information=USER_INFORMATION)
+GRAMMAR_DOT_DOT = GrammarCase(url="https://example.invalid/team/../target")
+#: An empty host.
+GRAMMAR_FILE = GrammarCase(url="file:///srv/team/target.git")
+GRAMMAR_SCP_NO_USER = GrammarCase(url="example.invalid:/team/target.git/")
+GRAMMAR_SCP_NO_HOST = GrammarCase(url=f"{SSH_USER}@:team/target", user_information=SSH_USER)
+#: A two-letter host is no drive prefix; a one-letter one is.
+GRAMMAR_TWO_LETTER_HOST = GrammarCase(url="ab:team/target")
+GRAMMAR_DRIVE_RELATIVE = GrammarCase(url="c:team/target")
+GRAMMAR_DRIVE_SLASH = GrammarCase(url="C:/team/target.git")
+GRAMMAR_DRIVE_BACKSLASH = GrammarCase(url="C:\\team\\target")
+GRAMMAR_POSIX = GrammarCase(url="/srv/team/target.git")
+#: A `/` before the first `:`: a local path, not the scp form.
+GRAMMAR_SLASH_BEFORE_COLON = GrammarCase(url="./team:x/target")
+
+
+def holds_user_information(*, location: Any, text: str) -> bool:
+    """Whether `text`, drawn user information, is in the host or in a part of `location`; an empty text is in none."""
+    return bool(text) and (text in location.host or any(text in part for part in location.parts))
+
+
+def test_remote_location_reads_the_url_grammar(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-3.2, design C1 and § Data, Hypothesis over origins of the scheme form (a drawn scheme, user information or
+    none, a port or none), of the scp form (a user or none, a host of two or more characters) and local paths,
+    drive-letter ones included, each with a host of drawn case and parts drawn from names, empty, `.` and `..`, then
+    `.git` and `/` or not: `remote_location` answers `RemoteLocation(host=<host case folded>, parts=<parts>)` of the
+    host and the parts § Data reads exactly where it reads the text as the scheme or the scp form, whatever strategy
+    drew it, the host is not empty and there are two or more parts, each a name (`expected_location`), else None; an
+    answer's `path` joins its parts with `/`, and no answer holds the user information."""
+    module = load_script(monkeypatch=monkeypatch, names=COMPANION_NAME_NAMES, design=DESIGN_COMPANION_NAME)
+    remote_location = getattr(module, NAME_REMOTE_LOCATION)
+    location_class = getattr(module, NAME_REMOTE_LOCATION_CLASS)
+
+    @hypothesis.settings(max_examples=GRAMMAR_EXAMPLE_COUNT, deadline=None)
+    @hypothesis.given(case=REMOTE_TEXTS)
+    @hypothesis.example(case=GRAMMAR_HTTPS)
+    @hypothesis.example(case=GRAMMAR_SSH)
+    @hypothesis.example(case=GRAMMAR_SCP)
+    @hypothesis.example(case=GRAMMAR_CASED)
+    @hypothesis.example(case=GRAMMAR_THREE_PARTS)
+    @hypothesis.example(case=GRAMMAR_QUERY)
+    @hypothesis.example(case=GRAMMAR_QUERY_FIRST)
+    @hypothesis.example(case=GRAMMAR_EMPTY_FIRST_PART)
+    @hypothesis.example(case=GRAMMAR_ONE_PART)
+    @hypothesis.example(case=GRAMMAR_DOT_DOT)
+    @hypothesis.example(case=GRAMMAR_FILE)
+    @hypothesis.example(case=GRAMMAR_SCP_NO_USER)
+    @hypothesis.example(case=GRAMMAR_SCP_NO_HOST)
+    @hypothesis.example(case=GRAMMAR_TWO_LETTER_HOST)
+    @hypothesis.example(case=GRAMMAR_DRIVE_RELATIVE)
+    @hypothesis.example(case=GRAMMAR_DRIVE_SLASH)
+    @hypothesis.example(case=GRAMMAR_DRIVE_BACKSLASH)
+    @hypothesis.example(case=GRAMMAR_POSIX)
+    @hypothesis.example(case=GRAMMAR_SLASH_BEFORE_COLON)
+    def the_grammar(case: GrammarCase) -> None:
+        answer = remote_location(url=case.url)
+        expected = expected_location(url=case.url)
+        wanted = None if expected is None else location_class(host=expected[0], parts=expected[1])
+        located = isinstance(answer, location_class)
+        problems = failed_checks(
+            checks=(
+                ("the answer is § Data's reading", answer == wanted),
+                ("its path joins its parts with /", not located or answer.path == PATH_SEPARATOR.join(answer.parts)),
+                (
+                    "no answer holds the user information",
+                    not located or not holds_user_information(location=answer, text=case.user_information),
+                ),
+            )
+        )
+        assert problems == [], f"{problems}: {case.url!r} answered {answer!r}; § Data reads {wanted!r}"
+
+    the_grammar()
+
+
+# --- The companion's name: the companion checkout (issue #186 design C1, AC-3.2) ------------------------------------
+
+
+@dataclass(frozen=True)
+class OriginCase:
+    """One directory `companion_location` refuses, and the origin URL no message may hold (None where there is
+    none)."""
+
+    checkout: Path
+    url: Optional[str]
+
+
+def a_subdirectory_of_a_checkout(*, world: StageOneWorld) -> OriginCase:
+    """C1's first read: a directory below the top of a checkout that has an `origin`."""
+    checkout = world.new_companion(path=world.companion)
+    below = checkout / SUBDIRECTORY_NAME
+    below.mkdir()
+    return OriginCase(checkout=below, url=world.origin_url(checkout=checkout))
+
+
+def a_directory_of_no_checkout(*, world: StageOneWorld) -> OriginCase:
+    """C1's first read: a directory that is no git checkout."""
+    plain = world.base / PLAIN_DIR_NAME
+    write_text(path=plain / NOTE_FILENAME, text=NOTE_TEXT)
+    return OriginCase(checkout=plain, url=None)
+
+
+def a_checkout_without_origin(*, world: StageOneWorld) -> OriginCase:
+    """C1's second read: the top of a checkout whose `origin` was removed."""
+    checkout = world.new_companion(path=world.companion)
+    url = world.origin_url(checkout=checkout)
+    world.git.text(repository=checkout, args=["remote", "remove", REMOTE_ORIGIN])
+    return OriginCase(checkout=checkout, url=url)
+
+
+def an_origin_that_is_a_local_path(*, world: StageOneWorld) -> OriginCase:
+    """§ Data refuses the origin: the path of `companion-origin.git` (a drive-letter one on Windows)."""
+    checkout = world.new_companion(path=world.companion)
+    return OriginCase(checkout=checkout, url=world.origin_url(checkout=checkout))
+
+
+def an_origin_of_one_part(*, world: StageOneWorld) -> OriginCase:
+    """§ Data refuses the origin: an https URL of one part, holding user information (`ONE_PART_URL`)."""
+    checkout = world.new_companion(path=world.companion)
+    world.git.text(repository=checkout, args=["remote", "set-url", REMOTE_ORIGIN, ONE_PART_URL])
+    return OriginCase(checkout=checkout, url=ONE_PART_URL)
+
+
+#: Each refusal: its arrangement, C1's problem it names, and its id.
+ORIGIN_REFUSALS: Tuple[Tuple[Callable[..., OriginCase], str, str], ...] = (
+    (a_subdirectory_of_a_checkout, PROBLEM_NOT_THE_TOP, "a-subdirectory-of-a-checkout"),
+    (a_directory_of_no_checkout, PROBLEM_NOT_THE_TOP, "a-directory-of-no-checkout"),
+    (a_checkout_without_origin, PROBLEM_NO_ORIGIN, "a-checkout-without-origin"),
+    (an_origin_that_is_a_local_path, PROBLEM_NO_REPOSITORY, "an-origin-that-is-a-local-path"),
+    (an_origin_of_one_part, PROBLEM_NO_REPOSITORY, "an-https-origin-of-one-part-holding-user-information"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("arrange", "problem"),
+    argvalues=[(arrange, problem) for arrange, problem, _ in ORIGIN_REFUSALS],
+    ids=[label for _, _, label in ORIGIN_REFUSALS],
+)
+def test_companion_location_refuses_a_checkout_without_origin(
+    arrange: Callable[..., OriginCase],
+    problem: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-3.2, design C1: `companion_location` raises `CompanionOriginError`, a `CompanionError`, whose message names
+    C1's problem and neither other one: `it is not the top of a git checkout` for a directory below the top of a
+    checkout and for a directory of no checkout, `it has no origin` for a checkout without `origin`, and `its origin
+    names no repository` for an `origin` § Data refuses (a local repository's path; an https URL of one part holding
+    user information). Neither its message, its details, standard output, standard error nor the log holds the origin
+    URL, the user information or its password."""
+    names = (*COMPANION_NAME_NAMES, NAME_COMPANION_ERROR)
+    module = load_script(monkeypatch=monkeypatch, names=names, design=DESIGN_COMPANION_NAME)
+    origin_error = getattr(module, NAME_COMPANION_ORIGIN_ERROR)
+    companion_location = getattr(module, NAME_COMPANION_LOCATION)
+    world = StageOneWorld(base=tmp_path)
+    case = arrange(world=world)
+    caplog.set_level(level=logging.DEBUG)
+    caplog.clear()
+    captured = io.StringIO()
+    errors = io.StringIO()
+
+    with contextlib.redirect_stdout(new_target=captured), contextlib.redirect_stderr(new_target=errors):
+        with pytest.raises(expected_exception=origin_error) as raised:
+            companion_location(checkout=case.checkout)
+
+    error = raised.value
+    said_texts = (str(error), error.message, *error.details, captured.getvalue(), errors.getvalue(), caplog.text)
+    told = LINE_FEED.join(said_texts)
+    secrets = [text for text in (case.url, USER_INFORMATION, USER_PASSWORD) if text]
+    named = [text for text in ORIGIN_PROBLEMS if text in error.message]
+    problems = failed_checks(
+        checks=(
+            (
+                f"{NAME_COMPANION_ORIGIN_ERROR} is a {NAME_COMPANION_ERROR}",
+                issubclass(origin_error, getattr(module, NAME_COMPANION_ERROR)),
+            ),
+            (f"the message names {problem!r} and neither other problem", named == [problem]),
+            (
+                "no message, output or log holds the origin URL or its user information",
+                [secret for secret in secrets if secret in told] == [],
+            ),
+        )
+    )
+    assert problems == [], f"{problems}: {case}; told {told!r}"
+
+
+# --- The companion's name: companion mode (issue #186 design C1, UB-1) ----------------------------------------------
+
+#: Each case: the mode record's `mode` (None: no record), whether the target holds the marker, whether the clone is in
+#: companion mode, and its id.
+BOUND_COMPANION_CASES: Tuple[Tuple[Optional[str], bool, bool, str], ...] = (
+    (None, False, False, "no-mode-record-not-installed"),
+    (None, True, False, "no-mode-record-committed-by-the-marker"),
+    (MODE_COMMITTED, False, False, "a-committed-record"),
+    (MODE_NO_COMMIT, False, True, "a-no-commit-record-the-control"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("mode", "marker", "bound"),
+    argvalues=[(mode, marker, bound) for mode, marker, bound, _ in BOUND_COMPANION_CASES],
+    ids=[label for _, _, _, label in BOUND_COMPANION_CASES],
+)
+def test_bound_companion_is_none_outside_no_commit(
+    mode: Optional[str], marker: bool, bound: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """UB-1, design C1: the clone bound to the companion by its root record, `bound_companion` of its `Clone` answers
+    None where the mode record is absent (the install state not-installed, or committed by the marker) or holds
+    committed, and, the control, the companion checkout, resolved, where the record holds no-commit."""
+    names = (*COMPANION_NAME_NAMES, NAME_CLONE)
+    module = load_script(monkeypatch=monkeypatch, names=names, design=DESIGN_COMPANION_NAME)
+    world = make_world(base=tmp_path)
+    if mode is not None:
+        record = world.common(checkout=world.target) / MODE_RECORD_FILENAME
+        write_text(path=record, text=json_text(document={FIELD_MODE: mode}))
+    if marker:
+        write_text(path=world.target / MARKER, text=WORK_PRODUCTS[MARKER])
+    assert world.record_path(checkout=world.target).is_file(), "the fixture's clone is not bound"
+    clone = getattr(module, NAME_CLONE).at(root=world.target)
+
+    answer = getattr(module, NAME_BOUND_COMPANION)(clone=clone)
+
+    expected = world.companion if bound else None
+    assert answer == expected, f"{NAME_BOUND_COMPANION} answered {answer!r}, not {expected!r}"

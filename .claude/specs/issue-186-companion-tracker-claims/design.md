@@ -543,7 +543,7 @@ Rollback is a revert: nothing was recorded, so the previous release's no-commit 
 | AC-3.2 | C1, C3, C4 | `test_remote_location_reads_the_url_grammar`; `test_companion_location_refuses_a_checkout_without_origin`; `test_an_unnamed_companion_refuses_every_tracker_verb`; `test_a_companion_that_is_the_target_refuses_every_tracker_verb`; `test_an_uncompared_companion_refuses_every_tracker_verb` (both new wrapper modules); `test_a_companion_on_the_target_origin_host_is_named` (`test_gitlab_wrapper_companion.py`) |
 | AC-4.1 | C7 | `test_the_intake_files_on_the_companion_naming_the_target_item` (`test_companion_texts.py`) |
 | AC-4.2 | C2, C6 | `test_companion_mode_judges_a_create_by_its_provenance` (`test_gate_filing.py`); the agreement property |
-| AC-5.1 | C2, C5 | `test_companion_mode_runs_one_claim_check` (`test_delivery_gates.py`); `test_the_companion_mode_reader_agrees_with_install_mode`; `test_the_companion_mode_reader_starts_no_process` (`test/test_install_mode_agreement.py`) |
+| AC-5.1 | C2, C5 | `test_companion_mode_runs_one_claim_check` (`test_delivery_gates.py`); `test_the_companion_mode_reader_agrees_with_install_mode`; `test_the_companion_mode_reader_starts_no_process` (`test/test_install_mode_agreement.py`); `test_a_gate_started_from_the_target_logs_under_the_companion` (`test/e2e_installer/e2e_companion.py`, the `installer-e2e` job) |
 | AC-6.1 | C7 | `test_the_companion_issue_closes_at_the_end_state` |
 | AC-7.1 | C7 | `test_the_companion_tracker_at_each_site`, one case per AC-7.1 site (the first five C7 rows) |
 | AC-7.2 | C7 | `test_the_pull_request_body_names_the_target_item` |

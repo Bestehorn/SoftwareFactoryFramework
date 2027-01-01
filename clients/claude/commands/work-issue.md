@@ -148,6 +148,8 @@ and every step reads as written)
      `maintainers`.
    - The escalation path writes the question to `qa_log.md` and `AWAITING_USER`; it comments on nothing and releases
      no claim.
+   - **Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session
+     comments on companion issue X with the pull request's URL, then closes X.
 
 **Step 1: Read issue X fresh from the remote**
    - `git fetch origin --prune --no-auto-gc`. Do NOT check out or fast-forward the shared

@@ -78,6 +78,19 @@ READER (no command line: ``run_checks.py`` and ``run_tests.py`` call it in the n
       where the rest is not empty and names an existing file or directory whose resolved path lies strictly below the
       resolved root; in the file's order, each once, relative to the root; no exclude file gives none
 
+COMPANION NAME (no command line: both wrappers call these for a tracker verb, issue #186 design C1)
+  bound_companion(clone=...)
+      the companion checkout, resolved, that the clone's root record names where the install state is no-commit (the
+      companion mode); None in every other state and with no root record. A mode record it cannot read raises
+      ModeRecordError, a root record naming no usable root CompanionRecordError
+  remote_location(url=...)
+      the host, case folded, and the path parts an origin URL names in the scheme form or, with no scheme, the scp form
+      of git-scm.com/docs/git-clone "GIT URLS" (a RemoteLocation); None for a local path, a drive-letter one included,
+      an empty host, fewer than two parts, or a part that is empty, "." or "..". It starts no process
+  companion_location(checkout=...)
+      remote_location of the checkout's origin; CompanionOriginError, a CompanionError, where the checkout is not the
+      top of a git checkout, has no origin, or its origin names no repository. No message holds the URL
+
 FILES (in the clone's git common directory, the one ``git rev-parse --git-common-dir`` names: never committed, and the
 same for the main checkout and every linked worktree)
   framework-install-mode.json  the mode record: one JSON object, indent 2 and a line feed, written atomically, whose
@@ -98,7 +111,10 @@ same for the main checkout and every linked worktree)
                                none.
   framework-root.json          the root record (issue #182 design D1) naming the companion checkout: written by
                                companion bind, through ``framework_settings.write_root_record``, after its commit and
-                               before its deletes, so a bind that stops earlier leaves the stage-1 install working
+                               before its deletes, so a bind that stops earlier leaves the stage-1 install working.
+                               In the no-commit mode both wrappers read it for every tracker verb
+                               (``bound_companion``, issue #186 design C1) and send the verb to the repository or
+                               project the companion's origin names (``companion_location``); nothing more is recorded
 
 FILES OF THE COMPANION (the checkout the clone's root record names, issue #174)
   companion.lock               in the companion's git common directory: it holds nothing. companion bind and companion
@@ -419,6 +435,25 @@ STATUS_SOURCE_CODES = "RC"
 #: The most path characters one batched `git status` carries, far below Windows' command-line limit (32,767).
 ARGUMENT_BUDGET = 8000
 
+# --- The companion's name (issue #186 design C1 and § Data) ---------------------------------------------------------
+#: § Data's origin grammar (git-scm.com/docs/git-clone "GIT URLS"): a scheme form's path ends at its query or
+#: fragment and its host at its port; a text with no scheme that starts with a drive prefix is a local path, never the
+#: scp form; the path loses one trailing `.git`, and names a repository by two or more parts, none empty, `.` or `..`.
+PATH_END_CHARACTERS = "?#"
+PORT_START = ":"
+DRIVE_PREFIX_RE = re.compile(pattern=r"[A-Za-z]:", flags=re.ASCII)
+GIT_SUFFIX = ".git"
+CURRENT_PART = "."
+NOT_PART_NAMES: Tuple[str, ...] = ("", CURRENT_PART, PARENT_PART)
+MINIMUM_REMOTE_PARTS = 2
+#: C1's problems of `CompanionOriginError`, and its message, `{checkout}` with forward slashes. No message holds the
+#: `origin` URL, whose authority can hold user information (`_origin_url`'s rule).
+ORIGIN_PROBLEM_NOT_THE_TOP = "it is not the top of a git checkout"
+ORIGIN_PROBLEM_NO_ORIGIN = f"it has no {REMOTE_NAME}"
+ORIGIN_PROBLEM_NO_REPOSITORY = f"its {REMOTE_NAME} names no repository"
+ORIGIN_PROBLEMS: Tuple[str, ...] = (ORIGIN_PROBLEM_NOT_THE_TOP, ORIGIN_PROBLEM_NO_ORIGIN, ORIGIN_PROBLEM_NO_REPOSITORY)
+COMPANION_UNNAMED = "the companion {checkout} cannot be named: {problem}"
+
 # --- worktree-install (issue #178, design D3 and D4) ----------------------------------------------------------------
 #: D3: the rules, carried after the hook runtime (`_runtime_roots`).
 RULES_RELATIVE = f"{CLAUDE_DIR_NAME}/rules"
@@ -526,6 +561,16 @@ class CompanionError(InstallModeError):
 
 class CompanionRecordError(CompanionError):
     """The root record names no usable companion: `framework_settings.FrameworkRootError`'s message and details."""
+
+
+class CompanionOriginError(CompanionError):
+    """Issue #186 design C1: the companion checkout cannot be named from its `origin` (`companion_location`).
+    ``problem`` is one of `ORIGIN_PROBLEMS`, which a wrapper's refusal names; neither it nor the message holds the
+    `origin` URL."""
+
+    def __init__(self, message: str, details: Optional[Sequence[str]] = None, *, problem: str) -> None:
+        super().__init__(message=message, details=details)
+        self.problem = problem
 
 
 class CompanionGitError(CompanionError):
@@ -1723,6 +1768,117 @@ def _companion_problems(
     if _holds(path=companion / GITIGNORE_FILENAME):
         problems.extend(ignore_problems(companion=companion, machine=machine))
     return problems
+
+
+# --- The companion's name (issue #186 design C1 and § Data) ---------------------------------------------------------
+
+
+def bound_companion(*, clone: Clone) -> Optional[Path]:
+    """Design C1, the Glossary's companion mode: the companion checkout, resolved, that the clone's root record names
+    (`_recorded_companion`), where the install state (`read_mode`) is no-commit; None in every other state and with no
+    root record. A mode record it cannot read raises `ModeRecordError`; a root record naming no usable root raises
+    `CompanionRecordError`. Its twin is `hooklib.companion_mode`, which answers True exactly where this is a path."""
+    if read_mode(clone=clone) != MODE_NO_COMMIT:
+        return None
+    return _recorded_companion(working=clone.root)
+
+
+@dataclass(frozen=True)
+class RemoteLocation:
+    """§ Data: the repository an `origin` URL names, its host case folded and the parts of its path (GitHub's owner
+    and repository, GitLab's project path)."""
+
+    host: str
+    parts: Tuple[str, ...]
+
+    @property
+    def path(self) -> str:
+        """The parts joined with `/`."""
+        return PATH_SEPARATOR.join(self.parts)
+
+
+def _first_index(*, text: str, characters: str) -> int:
+    """The index of the first of `characters` in `text`; its length where it holds none."""
+    found = [index for index in (text.find(character) for character in characters) if index >= 0]
+    return min(found) if found else len(text)
+
+
+def _after_user(*, text: str) -> str:
+    """`text` after its last `@`, so without its user information; all of it where it holds none."""
+    return text[text.rfind(USER_END) + len(USER_END) :]
+
+
+def _scheme_form(*, url: str) -> Optional[Tuple[str, str]]:
+    """§ Data's scheme form: the host and the path of `url`; None where it starts with no scheme (`URL_SCHEME_RE`).
+    The authority runs to the first `/`, `?` or `#` after `://`; the host is the text after its last `@`, up to that
+    text's first `:`; the path is what follows the authority, up to its first `?` or `#`."""
+    scheme = URL_SCHEME_RE.match(string=url)
+    if scheme is None:
+        return None
+    rest = url[scheme.end() :]
+    end = _first_index(text=rest, characters=framework_update_check.AUTHORITY_END_CHARACTERS)
+    host = _after_user(text=rest[:end]).partition(PORT_START)[0]
+    after = rest[end:]
+    return host, after[: _first_index(text=after, characters=PATH_END_CHARACTERS)]
+
+
+def _scp_form(*, url: str) -> Optional[Tuple[str, str]]:
+    """§ Data's scp form of a text with no scheme: the host, the text before the first `:` after its last `@`, and the
+    path, what follows that `:`; None where the text starts with a drive prefix (`<letter>:`), holds no `:`, or holds
+    a `/` before its first `:` (git: "only recognized if there are no slashes before the first colon")."""
+    if DRIVE_PREFIX_RE.match(string=url) is not None:
+        return None
+    before, colon, path = url.partition(SCP_PATH_START)
+    if not colon or PATH_SEPARATOR in before:
+        return None
+    return _after_user(text=before), path
+
+
+def _path_parts(*, path: str) -> Tuple[str, ...]:
+    """§ Data: `path` without one leading `/`, then one trailing `/`, then one trailing `.git`, split on `/`."""
+    trimmed = path.removeprefix(PATH_SEPARATOR).removesuffix(PATH_SEPARATOR).removesuffix(GIT_SUFFIX)
+    return tuple(trimmed.split(sep=PATH_SEPARATOR))
+
+
+def remote_location(*, url: str) -> Optional[RemoteLocation]:
+    """§ Data: the host, case folded, and the path parts `url` names in the scheme form or, with no scheme, the scp
+    form; None for every other text, a local path (a drive-letter one included) among them, and where the host is
+    empty, a part is empty, `.` or `..`, or there are fewer than two parts. It starts no process."""
+    read = _scheme_form(url=url)
+    if read is None:
+        read = _scp_form(url=url)
+    if read is None:
+        return None
+    host, path = read
+    parts = _path_parts(path=path)
+    if not host or len(parts) < MINIMUM_REMOTE_PARTS or any(part in NOT_PART_NAMES for part in parts):
+        return None
+    return RemoteLocation(host=host.casefold(), parts=parts)
+
+
+def _origin_error(*, checkout: Path, problem: str) -> CompanionOriginError:
+    """C1's refusal of `checkout` for `problem`, the checkout named with forward slashes."""
+    message = COMPANION_UNNAMED.format(checkout=checkout.as_posix(), problem=problem)
+    return CompanionOriginError(message=message, problem=problem)
+
+
+def companion_location(*, checkout: Path) -> RemoteLocation:
+    """Design C1 (AC-3.2): the repository the companion checkout's `origin` names. `git rev-parse --show-toplevel` in
+    `checkout` must name it, as `_companion_problems` asks it, else the problem `ORIGIN_PROBLEM_NOT_THE_TOP`; then
+    `git remote get-url origin`, as `_origin_url` reads it, a run that fails or prints nothing the problem
+    `ORIGIN_PROBLEM_NO_ORIGIN`; then `remote_location` of its first line, a URL the grammar refuses the problem
+    `ORIGIN_PROBLEM_NO_REPOSITORY`. Each raises `CompanionOriginError`; the URL is never printed, logged or held by
+    an error."""
+    if _named_directory(directory=checkout, args=SHOW_TOPLEVEL) != _resolved(path=checkout):
+        raise _origin_error(checkout=checkout, problem=ORIGIN_PROBLEM_NOT_THE_TOP)
+    asked = run_git(directory=checkout, args=GET_ORIGIN_URL)
+    url = asked.first_line()
+    if not asked.succeeded or not url:
+        raise _origin_error(checkout=checkout, problem=ORIGIN_PROBLEM_NO_ORIGIN)
+    location = remote_location(url=url)
+    if location is None:
+        raise _origin_error(checkout=checkout, problem=ORIGIN_PROBLEM_NO_REPOSITORY)
+    return location
 
 
 # --- companion bind: what the target holds (issue #174, design D6 step 3) -------------------------------------------

@@ -47,6 +47,9 @@ replace the parts of the steps they name; every other part reads as written:
   `issue release <iid> --run-id <run id>` right before the lock is removed, the operator's removal
   after the pull request is merged or closed included.
 - Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
+  - **Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N
+    of the run: at the end-state row the session comments on companion issue N with the pull
+    request's URL, then closes N.
 
 **Read `.claude/docs/run-identity.md` BEFORE this run's first state write.** It is the
 binding contract for run identity, the seeded fields, the release vocabulary, and the gate

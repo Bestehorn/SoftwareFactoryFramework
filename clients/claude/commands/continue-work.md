@@ -133,7 +133,9 @@ definition of done — merged and closed, or, under the steward or watcher mode 
 tests green with captured evidence, the PR landed, `check-handoff` passed, worktree and local branch torn
 down, the hand-off note posted), then the SESSION verdict. In a no-commit install the definition
 of done is the end state `pull request open — target CI green` instead: the pull request open on
-the target, every CI run of its head passed, the maintainers merge. Honor the agent definition's mandates
+the target, every CI run of its head passed, the maintainers merge. **Companion bound**
+(`python scripts/install_mode.py companion show` exits 0): at the end-state row the session comments
+on companion issue N with the pull request's URL, then closes N. Honor the agent definition's mandates
 throughout: complete command output (`no-output-shortening.md`), evidence for every claim and
 never assertion (`no-guessing.md`; the implementer never certifies its own work), no
 workarounds, wrapper-only remote operations, delegate EVERY conflict to `code-merge-reviewer`,
