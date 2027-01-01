@@ -154,8 +154,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `.claude/specs/issue-174-companion-work-products/design.md`,
   `.claude/specs/issue-179-no-commit-git-hooks/design.md`, `.claude/specs/issue-176-no-commit-leak-guard/change.md`,
   `.claude/specs/issue-172-no-commit-work-session/design.md`,
-  `.claude/specs/issue-178-worktree-no-commit-install/design.md` and
-  `.claude/specs/issue-191-stage-one-team-claims/design.md`.
+  `.claude/specs/issue-178-worktree-no-commit-install/design.md`,
+  `.claude/specs/issue-191-stage-one-team-claims/design.md` and `.claude/specs/issue-194-kiro-no-commit-setup/design.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last

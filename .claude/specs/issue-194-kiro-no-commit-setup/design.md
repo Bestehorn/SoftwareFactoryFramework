@@ -273,7 +273,7 @@ Verify `git status` no longer lists it.
 ```
 ~~~
 
-- The disclosure block is setup-claude Rule 8's block, byte for byte (AC-6.1, DL-015). The wrappers' refusal it
+- The disclosure block is setup-claude Rule 8's disclosure question block, byte for byte (AC-6.1, DL-015). The wrappers' refusal it
   names is #172's `_refuse_no_commit` (its design C3 step 4), shared by every client.
 - The search command is git's: `--no-exclude-standard` with `--untracked` also searches ignored files
   (git-scm.com/docs/git-grep), the exclude file among their sources (git-scm.com/docs/gitignore, DL-012).

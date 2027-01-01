@@ -186,3 +186,12 @@
 **Evidence:** `git merge-tree --write-tree --name-only origin/main HEAD` exit 0; merge commit 7943484
 **Supersedes:** none
 **Artifacts touched:** the merge commit; evidence/green/wave-2.txt (its command list)
+
+## DL-022 — 2027-01-01T11:14:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The trunk ba8cf2a (#191's team claims) is merged into the branch by code-merge-reviewer (de52fc3), TXT-10 compares Kiro's disclosure block with the one Rule 8 block that asks about disclosure, and the final capture is run again on the merged head with the team-claims tests of both wrappers added.
+**Driver:** #191 added the team question to setup-claude Rule 8, so `_same_block_gaps` met two question blocks (`test_rule_8_asks_the_disclosure_question` failed once, 384 passed); AC-6.1 names only the disclosure question.
+**Alternatives considered:** carry the team question into Kiro's Rule 8 — rejected, #191 leaves the Kiro texts to #196.
+**Evidence:** worktree `.claude/agent-state/code-merge-reviewer/decision-log.md` DL-001 to DL-005; its run `385 passed`; `CHECK SUMMARY - 3 passed`.
+**Supersedes:** none
+**Artifacts touched:** the merge commit; test/test_kiro_no_commit_texts.py; design.md (the disclosure sentence); docs/forLLMConsumption.md (the Designs list)
