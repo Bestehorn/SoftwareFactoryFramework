@@ -1,0 +1,186 @@
+# tasks: 2.1, 2.2, 2.3 (red)
+$ python scripts/run_tests.py src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_run_checks_no_commit_e2e.py src/payload/test/test_setup_hooks.py src/payload/test/test_github_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_instruction_corpus_budget.py test/test_install_mode_agreement.py test/test_git_hooks.py test/test_framework_install_layout.py test/cdk/test_boundaries.py test/test_client_contract_layout.py test/test_*_texts.py test/test_*_contract.py test/test_wrapper_verb_instructions.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_toolchain_manifest.py test/test_instruction_corpus_budget.py test/test_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_run_checks_no_commit_e2e.py src/payload/test/test_setup_hooks.py src/payload/test/test_github_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_instruction_corpus_budget.py test/test_install_mode_agreement.py test/test_git_hooks.py test/test_framework_install_layout.py test/cdk/test_boundaries.py test/test_client_contract_layout.py test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_gate_framework_paths_contract.py test/test_github_graphql_contract.py test/test_github_wrapper_contract.py test/test_gitlab_graphql_contract.py test/test_gitlab_wrapper_contract.py test/test_wrapper_verb_instructions.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_toolchain_manifest.py test/test_instruction_corpus_budget.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1839 items]
+
+........................................................................ [  3%]
+........................................................................ [  7%]
+.....................................................................F.. [ 11%]
+FF..F................................................................... [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+................................................................F....... [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+.......................................                                  [100%]
+================================== FAILURES ===================================
+__________ test_get_prints_committed_for_a_kiro_marker_and_no_record __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194\src\payload\test\test_install_mode.py:1260: in test_get_prints_committed_for_a_kiro_marker_and_no_record
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=MODE_COMMITTED)), (
+E   AssertionError: get with .kiro/FRAMEWORK_COMMIT and no record gave Outcome(code=0, out='not-installed\n')
+E   assert Outcome(code=...-installed\n') == Outcome(code=...'committed\n')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute out:
+E       out: [0m[33m'[39;49;00m[33mnot-installed[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mcommitted[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E       [0m[91m- committed[39;49;00m[90m[39;49;00m
+E       [92m+ not-installed[39;49;00m[90m[39;49;00m
+____________ test_marker_for_kiro_writes_its_line_after_its_entry _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194\src\payload\test\test_install_mode.py:1292: in test_marker_for_kiro_writes_its_line_after_its_entry
+    assert outcome == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_WROTE} {KIRO_MARKER_RELATIVE}")), (
+E   AssertionError: marker --client kiro gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=...ORK_COMMIT\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --client kiro
+___________ test_a_tracked_kiro_marker_is_refused_before_any_write ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194\src\payload\test\test_install_mode.py:1316: in test_a_tracked_kiro_marker_is_refused_before_any_write
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), (
+E   AssertionError: marker --client kiro over a tracked .kiro/FRAMEWORK_COMMIT gave Outcome(code=2, out='')
+E   assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --client kiro
+_______________ test_the_markers_are_the_update_checks_markers ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:1347: in test_the_markers_are_the_update_checks_markers
+    module = load_script(monkeypatch=monkeypatch, names=MARKER_OF_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:658: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:652: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_install_mode.py:639: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D3)"
+E   AssertionError: install_mode_under_test_118 defines no MARKER_OF (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_118' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-194\\src\\payload\\scripts\\install_mode.py'>, 'MARKER_OF')
+________________ test_the_map_names_the_kiro_no_commit_install ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1340: in test_the_map_names_the_kiro_no_commit_install
+    assert not gaps, _gap_report(where=f"{layout.where}, the {MAP_SCRIPT_BULLET!r} bullet,", gaps=gaps)
+E   AssertionError: docs/forLLMConsumption.md ## Layout, the '- src/payload/scripts/install_mode.py' bullet, does not state what design #194 states:
+E     D8: its bullet does not name '.kiro/FRAMEWORK_COMMIT'
+E     D8: its bullet does not name '--client kiro'
+E     D8: its bullet does not name 'prompts/setup-kiro.txt'
+E     D8: its bullet does not name 'e2e_kiro_no_commit.py'
+E   assert not ["D8: its bullet does not name '.kiro/FRAMEWORK_COMMIT'", "D8: its bullet does not name '--client kiro'", "D8: its bullet does not name 'prompts/setup-kiro.txt'", "D8: its bullet does not name 'e2e_kiro_no_commit.py'"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_get_prints_committed_for_a_kiro_marker_and_no_record
+FAILED src/payload/test/test_install_mode.py::test_marker_for_kiro_writes_its_line_after_its_entry
+FAILED src/payload/test/test_install_mode.py::test_a_tracked_kiro_marker_is_refused_before_any_write
+FAILED src/payload/test/test_install_mode.py::test_the_markers_are_the_update_checks_markers
+FAILED test/test_kiro_no_commit_texts.py::test_the_map_names_the_kiro_no_commit_install
+================= 5 failed, 1834 passed in 1116.24s (0:18:36) =================
+exit=1
+$ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 54 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [  9%]
+test\e2e_installer\e2e_companion.py .......                              [ 22%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 29%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [ 37%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 48%]
+test\e2e_installer\e2e_installer.py ........                             [ 62%]
+test\e2e_installer\e2e_kiro_no_commit.py .FFF..                          [ 74%]
+test\e2e_installer\e2e_no_commit_git_hooks.py ........                   [ 88%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+================================== FAILURES ===================================
+________ test_every_written_path_is_excluded_by_the_clone_exclude_file ________
+test\e2e_installer\e2e_kiro_no_commit.py:954: in test_every_written_path_is_excluded_by_the_clone_exclude_file
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39384\kiro-no-commit-e2e0\kiro-target\.git\info\exclude holds b"# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/operator-notes.txt\n/.kiro\n/venv\n/tmp\n/credentials\n__pycache__/\n*.py[cod]\n.pytest_cache/\n/reports/\n/scripts/install_mode.py\n/scripts/framework_settings.py\n/scripts/framework_update_check.py\n/scripts/suite_semaphore.py\n/scripts/run_tests.py\n/scripts/run_checks.py\n/scripts/ci_outage_mode.py\n/scripts/setup_hooks.py\n", not its prior bytes then each entry once: b"# git ls-files --others --exclude-from=.git/info/exclude\n# Lines that start with '#' are comments.\n# For a project mostly in C, the following would be a good set of\n# exclude patterns (uncomment them if you want to use them):\n# *.[oa]\n# *~\n/operator-notes.txt\n/.kiro\n/venv\n/tmp\n/credentials\n__pycache__/\n*.py[cod]\n.pytest_cache/\n/reports/\n/scripts/install_mode.py\n/scripts/framework_settings.py\n/scripts/framework_update_check.py\n/scripts/suite_semaphore.py\n/scripts/run_tests.py\n/scripts/run_checks.py\n/scripts/ci_outage_mode.py\n/scripts/setup_hooks.py\n/.kiro/FRAMEWORK_COMMIT\n"
+E     the sequence did not write ['.kiro/FRAMEWORK_COMMIT'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39384\kiro-no-commit-e2e0\kiro-target
+E   assert ['D:\\Users\\...\kiro-target'] == []
+E     
+E     Left contains 2 more items, first extra item: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39384\\kiro-no-commit-e2e0\\kiro-target\\.git\\info...tests.py\\n/scripts/run_checks.py\\n/scripts/ci_outage_mode.py\\n/scripts/setup_hooks.py\\n/.kiro/FRAMEWORK_COMMIT\\n"'
+E     Use -v to get more diff
+___________ test_the_kiro_marker_is_written_untracked_and_excluded ____________
+test\e2e_installer\e2e_kiro_no_commit.py:979: in test_the_kiro_marker_is_written_untracked_and_excluded
+    assert failures == [], report(failures=failures)
+E   AssertionError: marker --client kiro --line exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-194\\src\\payload\\scripts\\install_mode.py', 'marker', '--client', 'kiro', '--line', '5555555555555555555555555555555555555555 2027-01-01 v2027.01.01'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39384\kiro-no-commit-e2e0\kiro-target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: unrecognized arguments: --client kiro
+E     
+E     marker --client kiro --line does not print 'wrote .kiro/FRAMEWORK_COMMIT': ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-194\\src\\payload\\scripts\\install_mode.py', 'marker', '--client', 'kiro', '--line', '5555555555555555555555555555555555555555 2027-01-01 v2027.01.01'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39384\kiro-no-commit-e2e0\kiro-target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: unrecognized arguments: --client kiro
+E     
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39384\kiro-no-commit-e2e0\kiro-target\.kiro\FRAMEWORK_COMMIT holds None, not b'5555555555555555555555555555555555555555 2027-01-01 v2027.01.01\n'
+E   assert ['marker --cl...27.01.01\\n'"] == []
+E     
+E     Left contains 3 more items, first extra item: "marker --client kiro --line exits 2, not 0: ['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\v...\n--- stderr\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --client kiro\n"
+E     Use -v to get more diff
+___________ test_the_leak_guard_names_kiro_and_every_anchored_path ____________
+test\e2e_installer\e2e_kiro_no_commit.py:1026: in test_the_leak_guard_names_kiro_and_every_anchored_path
+    assert failures == [], report(failures=failures)
+E   AssertionError: framework_paths names ['operator-notes.txt', '.kiro', 'venv', 'tmp', 'credentials', 'reports', 'scripts/install_mode.py', 'scripts/framework_settings.py', 'scripts/framework_update_check.py', 'scripts/suite_semaphore.py', 'scripts/run_tests.py', 'scripts/run_checks.py', 'scripts/ci_outage_mode.py', 'scripts/setup_hooks.py'], which lacks ['.kiro/FRAMEWORK_COMMIT']
+E   assert ["framework_p...ORK_COMMIT']"] == []
+E     
+E     Left contains one more item: "framework_paths names ['operator-notes.txt', '.kiro', 'venv', 'tmp', 'credentials', 'reports', 'scripts/install_mode....scripts/run_checks.py', 'scripts/ci_outage_mode.py', 'scripts/setup_hooks.py'], which lacks ['.kiro/FRAMEWORK_COMMIT']"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_kiro_no_commit.py::test_every_written_path_is_excluded_by_the_clone_exclude_file
+FAILED test\e2e_installer\e2e_kiro_no_commit.py::test_the_kiro_marker_is_written_untracked_and_excluded
+FAILED test\e2e_installer\e2e_kiro_no_commit.py::test_the_leak_guard_names_kiro_and_every_anchored_path
+================== 3 failed, 51 passed in 423.95s (0:07:03) ===================
+exit=1
+done=0

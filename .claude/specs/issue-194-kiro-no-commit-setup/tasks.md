@@ -69,14 +69,14 @@ collects the new module and every other `e2e_*.py` module that runs the mode scr
 its `set` (`test/forge/forge_no_commit_session.py`, `test/forge_gitlab/forge_no_commit_session.py`) run in the
 `forge` and `forge-gitlab` jobs, whose verdict F.1 step 6 reads.
 
-- [ ] 2.1 TEST: `src/payload/test/test_install_mode.py`, UNIT-1 to UNIT-6 as design § Testing Strategy "Unit rows"
+- [x] 2.1 TEST: `src/payload/test/test_install_mode.py`, UNIT-1 to UNIT-6 as design § Testing Strategy "Unit rows"
   writes them, with the module's loading, seams and real-git fixtures; UNIT-6 names `MARKER_OF` among `load_script`'s
   `names`. Red: UNIT-1 (`get` prints `not-installed` for a Kiro marker today), UNIT-3 and UNIT-4 (`marker` takes no
   `--client` today: argparse's usage exit), UNIT-6 (no `MARKER_OF`). Guards: UNIT-2, UNIT-5, and the unchanged
   `test_get_prints_not_installed_without_a_record_or_a_marker`, `test_get_prints_committed_for_a_marker_and_no_record`
   and `test_marker_writes_its_line_after_its_entry` (UB-4). — Files: `src/payload/test/test_install_mode.py`
   — Validates: AC-3.1, UB-2, UB-4 — Pair: 2.4
-- [ ] 2.2 TEST: `test/e2e_installer/e2e_kiro_no_commit.py` (new), E2E-1 to E2E-6 over the world and the sequence of
+- [x] 2.2 TEST: `test/e2e_installer/e2e_kiro_no_commit.py` (new), E2E-1 to E2E-6 over the world and the sequence of
   design § Testing Strategy "The end-to-end check" steps 1 to 7, following `e2e_install_mode.py` (`_load_by_path`,
   `FixtureGit`, `NoCommitSequence`, `LazyWorld`, and the update check's end-to-end module loaded by path for
   `UpdateProject.identity` and `run_bounded`); `test/test_kiro_no_commit_texts.py` loaded by path at import, under a
@@ -86,7 +86,7 @@ its `set` (`test/forge/forge_no_commit_session.py`, `test/forge_gitlab/forge_no_
   Red: E2E-2, E2E-3 and E2E-4 (the marker step is argparse's usage exit today). Guards: E2E-1, E2E-5, E2E-6.
   — Files: `test/e2e_installer/e2e_kiro_no_commit.py` — Validates: AC-1.2, AC-2.1, AC-2.2, AC-2.7, AC-3.1, AC-4.1,
   AC-4.2, AC-5.1, AC-6.2 — Pair: 2.4
-- [ ] 2.3 TEST: TXT-19 in `test/test_kiro_no_commit_texts.py`: the bullet of the map's `## Layout` that names
+- [x] 2.3 TEST: TXT-19 in `test/test_kiro_no_commit_texts.py`: the bullet of the map's `## Layout` that names
   `src/payload/scripts/install_mode.py` holds D8's `.kiro/FRAMEWORK_COMMIT`, `--client kiro`, `prompts/setup-kiro.txt`
   and `e2e_kiro_no_commit.py`. Red: today's bullet names none of them. — Files: `test/test_kiro_no_commit_texts.py`
   — Validates: D8 (no criterion) — Pair: 2.5

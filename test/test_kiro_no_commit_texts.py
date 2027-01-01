@@ -1,6 +1,6 @@
 """The texts of the Kiro setup's install-mode question and its no-commit path (issue #194).
 
-The rows TXT-1 to TXT-18 of design #194 § Testing Strategy "Text pins", with the oracles of its § Correctness
+The rows TXT-1 to TXT-19 of design #194 § Testing Strategy "Text pins", with the oracles of its § Correctness
 Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
 
 - ``test_rule_6_stages_outside_the_target`` (TXT-1; AC-1.1, UB-3): ``### Rule 6:`` occurs once and its heading is
@@ -77,14 +77,18 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
   line ``|---|---|`` and one line per row R1 to R27, and its fenced blocks) and ``ITEM_14_TEXT`` (D7), since a
   rewording that reverses an obligation passes every phrase check above; a mismatch names the first sentence, in
   folded form, where each side differs (design DL-017).
+- ``test_the_map_names_the_kiro_no_commit_install`` (TXT-19; design D8): the one top-level bullet of the ``## Layout``
+  of ``docs/forLLMConsumption.md`` that opens with ``src/payload/scripts/install_mode.py`` names
+  ``.kiro/FRAMEWORK_COMMIT``, ``--client kiro``, ``prompts/setup-kiro.txt`` and ``e2e_kiro_no_commit.py``.
 
 Text is cut and matched with the helpers of ``test/test_install_mode_texts.py`` (``Cut``, ``Section``, ``_units``,
 ``_names``, ``_affirms`` and their kin), loaded by path once per process and kept in ``sys.modules`` under a key of
 this module's own, as ``test/test_git_hooks_texts.py`` ``_load_helpers`` loads them; that module's docstring states how
 a section is cut and how sentences, clauses, negation words and phrases are matched. A section is cut inside the test
 body: Rules 6, 7 and 8, Part 2.3, Part 6.2, 8.37 and "Shipped Python" each run from their heading to the next heading
-of level three or higher or ``---`` line outside a fenced block, 9.4 to the next heading of level four or higher, so
-a missing ``### Rule 7:`` or ``### Rule 8:`` fails an assertion that names it.
+of level three or higher or ``---`` line outside a fenced block, 9.4 to the next heading of level four or higher and
+the map's ``## Layout`` to the next of level two or higher, so a missing ``### Rule 7:`` or ``### Rule 8:`` fails an
+assertion that names it.
 
 The end-to-end check ``test/e2e_installer/e2e_kiro_no_commit.py`` loads this module by path for the steering texts it
 installs: ``part_8_37_block`` and ``part_9_4_block`` (each fenced body as written), ``step_a_paragraph`` (the
@@ -1311,3 +1315,26 @@ def _reviewed_text_report(*, reviewed: ReviewedText, found: str) -> str:
 def test_rules_7_8_and_item_14_keep_their_reviewed_text(reviewed: ReviewedText) -> None:
     found = texts._folded(text=reviewed.found())
     assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
+
+
+# --- D8: the map's install-mode bullet names the Kiro no-commit install ---------------------------------------------
+
+DESIGN_D8 = "D8"
+MAP_SCRIPT_BULLET = f"- {texts.SCRIPT_SOURCE}"
+CLIENT_KIRO_OPTION = "--client kiro"
+KIRO_E2E_MODULE = "e2e_kiro_no_commit.py"
+MAP_KIRO_PHRASES = (KIRO_MARKER, CLIENT_KIRO_OPTION, SETUP_KIRO, KIRO_E2E_MODULE)
+
+
+def test_the_map_names_the_kiro_no_commit_install() -> None:
+    layout = texts.MAP_LAYOUT_SECTION
+    bullets = _bullets(text=layout.found())
+    naming = _opening_indexes(bullets=bullets, opening=MAP_SCRIPT_BULLET)
+    assert len(naming) == 1, (
+        f"{DESIGN_D8}: {len(naming)} top-level bullets of {layout.where} open with {MAP_SCRIPT_BULLET!r}, expected "
+        "exactly one, the install-mode bullet"
+    )
+    gaps = [
+        f"{DESIGN_D8}: its bullet {gap}" for gap in texts._missing(text=bullets[naming[0]], phrases=MAP_KIRO_PHRASES)
+    ]
+    assert not gaps, _gap_report(where=f"{layout.where}, the {MAP_SCRIPT_BULLET!r} bullet,", gaps=gaps)
