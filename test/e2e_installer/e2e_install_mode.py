@@ -13,7 +13,13 @@ worktree before ``FixtureGit.assert_own_repository`` proves the repository its o
 git's top level there), so no fixture command can fall back to a repository that encloses the world, such as this
 checkout when the temporary directory lies inside it. The script under test is
 never imported: each command runs as a ``sys.executable`` child whose working directory is the checkout it acts on,
-as the prompt runs it (design D1).
+as the prompt runs it (design D1). The ``exclude`` steps run through bash, as Claude Code's shell runs them (issue
+#231): ``bash -c 'exec "$0" "$@"' <python> <script> exclude ...``, the bash on Windows Git for Windows'
+``bin/bash.exe`` three directories above ``git --exec-path`` (``operator_bash``; never ``shutil.which("bash")``, which
+can name WSL's launcher or ``usr/bin/bash.exe``), elsewhere ``bash``, its environment ``child_environment``'s without
+``MSYS2_ARG_CONV_EXCL`` and ``MSYS_NO_PATHCONV`` (``shell_environment``), so it rewrites an argument that starts with
+``/`` as the operator's shell does. No argument given to bash holds a wildcard: a ``bash.exe`` started from Python
+receives one expanded.
 
 The world (``World``) is built once per module, lazily, by the first test that asks for it (``LazyWorld``), in a
 directory of pytest's ``tmp_path_factory``; each test first asserts that ``src/payload/scripts/install_mode.py`` is a
@@ -29,14 +35,17 @@ The sequence (``NoCommitSequence``); every command runs the checkout's script un
 
 1. on A: ``get`` in A and in A's worktree;
 2. ``set --mode no-commit``;
-3. ``exclude /.claude /scripts/install_mode.py /scripts/framework_settings.py /scripts/framework_update_check.py
-   /scripts/suite_semaphore.py``; then the four scripts copied from the checkout into ``A/scripts/``, as Parts 2.2 and
-   5.3 copy them in every install, and ``.claude/settings.local.json`` written under a new ``A/.claude/``;
+3. ``exclude --entries-file`` of a fixture file outside A holding ``/.claude``, ``/scripts/install_mode.py``,
+   ``/scripts/framework_settings.py``, ``/scripts/framework_update_check.py`` and ``/scripts/suite_semaphore.py``, one
+   per line, through bash, as Rule 8 runs every ``exclude`` (issue #231 AC-1, AC-2); then the four scripts copied from
+   the checkout into ``A/scripts/``, as Parts 2.2 and 5.3 copy them in every install, and
+   ``.claude/settings.local.json`` written under a new ``A/.claude/``;
 4. ``marker --line`` with ``MARKER_LINE``, whose sha is one repeated digit (as ``MARKER_SHA`` of the update check's
    end-to-end module) so the secret scan passes it;
 5. ``instructions --from`` a fixture file outside A, which holds no ``@AGENTS.md`` line;
 6. ``get`` from ``A/scripts/install_mode.py`` in A, and from the same file in A's worktree;
-7. on B: ``get`` in B and in B's worktree.
+7. on B: ``get`` in B and in B's worktree; then positional ``exclude /venv`` through bash, B's exclude file read
+   before and after it (issue #231 AC-3, UB-1; in B, because A's exclude bytes are asserted exactly).
 
 Around it, in A: ``git status --porcelain --untracked-files=all``, ``git rev-parse HEAD``, every tracked file's bytes
 and the exclude file's bytes before step 1 and after step 6; then ``git check-ignore -v -z --stdin``, one call per
@@ -57,16 +66,22 @@ Rows:
   appended once, and the clone's exclude file the ``check-ignore`` source of every written path.
 * ``test_claude_local_md_holds_the_root_instructions_and_imports_agents_md`` (AC-3.1, AC-3.2).
 * ``test_the_marker_is_written_untracked_and_excluded`` (AC-4.1).
+* ``test_a_positional_entry_through_bash_is_refused_on_windows_and_appended_elsewhere`` (issue #231 AC-3, UB-1), its
+  oracle fixed by ``sys.platform``: on Windows exit 1, standard error naming the drive path Git Bash made of
+  ``/venv`` and ``--entries-file``, nothing printed, B's exclude file byte-identical; elsewhere ``excluded /venv`` and
+  ``/venv`` appended.
 
 Run: ``python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`` (CI's ``installer-e2e`` job, on
-Ubuntu and Windows). Needs git on PATH; no network.
+Ubuntu and Windows). Needs git on PATH and bash (on Windows, Git for Windows' own); no network.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -122,6 +137,8 @@ VERB_INSTRUCTIONS = "instructions"
 OPTION_MODE = "--mode"
 OPTION_LINE = "--line"
 OPTION_FROM = "--from"
+#: `exclude`'s file channel: FILE's whole lines are its entries (issue #231 AC-1.1).
+OPTION_ENTRIES_FILE = "--entries-file"
 MODE_COMMITTED = "committed"
 MODE_NO_COMMIT = "no-commit"
 NOT_INSTALLED = "not-installed"
@@ -129,6 +146,8 @@ LINE_RECORDED = "recorded {mode}"
 LINE_EXCLUDED = "excluded {entry}"
 LINE_WROTE = "wrote {path}"
 EXIT_SUCCESS = 0
+#: An install-mode refusal (the script's EXIT CODES), such as a refused `exclude` entry (issue #231 AC-3).
+EXIT_REFUSED = 1
 
 # --- The mode record (design D2) ------------------------------------------------------------------------------------
 RECORD_NAME = "framework-install-mode.json"
@@ -164,6 +183,34 @@ WRITTEN_PATHS: Tuple[str, ...] = (
     MARKER_PATH,
     LOCAL_INSTRUCTIONS,
 )
+#: The entry B's positional `exclude` is given through bash (issue #231 AC-3, UB-1).
+VENV_NAME = "venv"
+POSITIONAL_ENTRY = f"{ANCHOR}{VENV_NAME}"
+#: A drive path (an ASCII letter, `:` and `/`, issue #231 AC-3) ending in `/venv`: what Git Bash makes of `/venv`
+#: (msys2.org/docs/filesystem-paths/), `C:/Program Files/Git/venv` under Git for Windows' default install.
+CONVERTED_ENTRY_RE = re.compile(pattern=rf"[A-Za-z]:/[^'\"\r\n]*/{VENV_NAME}")
+
+# --- The shell an operator runs setup from (issue #231) -------------------------------------------------------------
+WINDOWS_PLATFORM = "win32"
+#: Which oracle the positional row applies: fixed by the platform, never skipped.
+ON_WINDOWS = sys.platform == WINDOWS_PLATFORM
+BASH_PROGRAM = "bash"
+BASH_MISSING = "bash is not on PATH: the exclude steps run through it, as an operator's shell runs them (issue #231)"
+EXEC_PATH: Tuple[str, ...] = ("--exec-path",)
+#: `git --exec-path` of Git for Windows names `<install>/mingw64/libexec/git-core`; its bash is
+#: `<install>/bin/bash.exe`, three directories above it (`Path.parents[2]` is the third).
+INSTALL_LEVEL = 2
+GIT_BIN_DIR_NAME = "bin"
+GIT_BASH_NAME = "bash.exe"
+BASH_COMMAND_FLAG = "-c"
+#: bash runs its first argument as the program and the rest as that program's arguments, each as given.
+EXEC_ARGUMENTS = 'exec "$0" "$@"'
+#: The switches that turn Git Bash's argument conversion off (msys2.org/docs/filesystem-paths/), left out of a bash
+#: child's environment so it converts as the operator's shell does; nothing is set in their place.
+CONVERSION_SWITCHES = frozenset({"MSYS2_ARG_CONV_EXCL", "MSYS_NO_PATHCONV"})
+#: A `bash.exe` started from Python receives an unquoted wildcard argument expanded (a probe's `src/*` arrived as
+#: `src/hooks` and `src/payload`), so no argument given to bash holds one of these.
+GLOB_CHARACTERS = "*?["
 
 # --- The fixture's contents -----------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
@@ -185,6 +232,9 @@ CLAUDE_FILE_BYTES = b"{}\n"
 #: The root instructions Part 8.1 composes, in a file outside A (design D3 `instructions --from`). It holds no line
 #: `@AGENTS.md`, so the script adds the import (AC-3.2).
 INSTRUCTIONS_BYTES = b"# Project instructions\n\nThe framework's root instructions for this target.\n"
+#: Step 3's `--entries-file`, a file outside A as Rule 8's file under `<staging>` is: `EXCLUDE_ENTRIES`, one per line
+#: (issue #231 AC-1.1).
+ENTRIES_BYTES = "".join(f"{entry}{LINE_FEED}" for entry in EXCLUDE_ENTRIES).encode(encoding=TEXT_ENCODING)
 #: The marker's one line, `<sha> <YYYY-MM-DD> <release tag>` (requirements Glossary "Marker"): its sha is one
 #: repeated digit, as `MARKER_SHA` of the update check's end-to-end module, so the secret scan passes it.
 MARKER_SHA = "7" * 40
@@ -200,6 +250,7 @@ REPOSITORY_B = "repository-b"
 LINKED_SUFFIX = "-linked"
 NO_EXCLUDES_NAME = "no-excludes"
 INSTRUCTIONS_SOURCE_NAME = "root-instructions.md"
+ENTRIES_SOURCE_NAME = "exclude-entries.txt"
 GIT_PROGRAM = "git"
 GIT_SUCCESS = 0
 COMMAND_FLAG = "-c"
@@ -229,13 +280,14 @@ EXCLUDE_NAME = "exclude"
 STEP_GET_A = "get in A before set"
 STEP_GET_A_LINKED = "get in A's worktree before set"
 STEP_SET = "set --mode no-commit in A"
-STEP_EXCLUDE = "exclude in A"
+STEP_EXCLUDE = "exclude --entries-file through bash in A"
 STEP_MARKER = "marker --line in A"
 STEP_INSTRUCTIONS = "instructions --from in A"
 STEP_GET_A_AFTER = "get from A's scripts/install_mode.py in A"
 STEP_GET_A_LINKED_AFTER = "get from A's scripts/install_mode.py in A's worktree"
 STEP_GET_B = "get in B"
 STEP_GET_B_LINKED = "get in B's worktree"
+STEP_EXCLUDE_B = "positional exclude /venv through bash in B"
 #: What `get` prints at each of its steps (AC-5.3).
 GET_ANSWERS: Tuple[Tuple[str, str], ...] = (
     (STEP_GET_A, NOT_INSTALLED),
@@ -278,6 +330,38 @@ def run_step(
     module."""
     completed = update_e2e.run_bounded(argv=list(argv), cwd=cwd, stdin_text=stdin_text, timeout_seconds=timeout_seconds)
     return Step(argv=tuple(argv), cwd=cwd, status=completed.returncode, output=completed.stdout, log=completed.stderr)
+
+
+def shell_environment() -> Dict[str, str]:
+    """`child_environment` of the update check's end-to-end module without `CONVERSION_SWITCHES`; nothing is set."""
+    inherited = update_e2e.child_environment()
+    return {name: value for name, value in inherited.items() if name.upper() not in CONVERSION_SWITCHES}
+
+
+def run_through_bash(
+    *, bash: str, argv: Sequence[str], cwd: Path, timeout_seconds: float = update_e2e.CHILD_TIMEOUT_SECONDS
+) -> Step:
+    """`argv` from `cwd` as `bash -c 'exec "$0" "$@"' <argv>`, as an operator's shell runs it (issue #231): bounded,
+    both streams captured as text, nothing on standard input, the environment `shell_environment`'s; an argument
+    holding a wildcard fails on an assertion before bash starts."""
+    globbed = [argument for argument in argv if any(character in argument for character in GLOB_CHARACTERS)]
+    assert not globbed, f"{globbed} hold a wildcard, which a bash started from Python receives expanded"
+    command = (bash, BASH_COMMAND_FLAG, EXEC_ARGUMENTS, *argv)
+    try:
+        completed = subprocess.run(
+            args=list(command),
+            cwd=str(cwd),
+            env=shell_environment(),
+            input=update_e2e.NO_INPUT,
+            capture_output=True,
+            encoding=TEXT_ENCODING,
+            errors=DECODE_ERRORS,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as expired:
+        raise AssertionError(f"{list(command)} in {cwd} did not end within {timeout_seconds} s") from expired
+    return Step(argv=command, cwd=cwd, status=completed.returncode, output=completed.stdout, log=completed.stderr)
 
 
 def write_bytes(*, path: Path, data: bytes) -> None:
@@ -341,6 +425,19 @@ class FixtureGit:
     def common_dir(self, *, cwd: Path) -> Path:
         """What `git rev-parse --git-common-dir` names for `cwd`, resolved; a relative answer is relative to `cwd`."""
         return (cwd / self.git(cwd=cwd, args=COMMON_DIR).strip()).resolve()
+
+
+def operator_bash(*, git: FixtureGit) -> str:
+    """The bash Claude Code's shell is (issue #231): on Windows Git for Windows' `bin/bash.exe`, three directories above
+    `git --exec-path`, never `shutil.which("bash")`, which can name WSL's launcher or `usr/bin/bash.exe`; elsewhere
+    `bash` on PATH."""
+    if not ON_WINDOWS:
+        assert shutil.which(cmd=BASH_PROGRAM) is not None, BASH_MISSING
+        return BASH_PROGRAM
+    exec_path = Path(git.git(cwd=git.base, args=EXEC_PATH).strip())
+    bash = exec_path.parents[INSTALL_LEVEL] / GIT_BIN_DIR_NAME / GIT_BASH_NAME
+    assert bash.is_file(), f"{bash}, three directories above git --exec-path {exec_path}, is not Git for Windows' bash"
+    return str(bash)
 
 
 # --- The repositories -----------------------------------------------------------------------------------------------
@@ -425,19 +522,22 @@ def state_of(*, git: FixtureGit, repository: Repository) -> TargetState:
 
 @dataclass
 class World:
-    """The built world: its root, A and B, the instructions file outside A, each step's outcome, A's state before and
-    after the sequence, each written path's `check-ignore` call, the marker's `ls-files` output, and the assertions
-    that stopped a part of the sequence."""
+    """The built world: its root, A and B, the instructions file and the entries file outside A, each step's outcome,
+    A's state before and after the sequence, each written path's `check-ignore` call, the marker's `ls-files` output,
+    B's exclude bytes before and after its positional `exclude`, and the assertions that stopped a part of the
+    sequence."""
 
     root: Path
     a: Repository
     b: Repository
     instructions_source: Path
+    entries_source: Path
     steps: Dict[str, Step] = field(default_factory=dict)
     before: Optional[TargetState] = None
     after: Optional[TargetState] = None
     ignored: Dict[str, Step] = field(default_factory=dict)
     marker_listing: Optional[str] = None
+    b_excludes: Optional[Tuple[Optional[bytes], Optional[bytes]]] = None
     problems: List[str] = field(default_factory=list)
 
 
@@ -445,10 +545,11 @@ class NoCommitSequence:
     """The design's sequence on A and on B, recorded in the `World`. A failed fixture git call or a missing script
     stops that part of the sequence and is recorded as a problem."""
 
-    def __init__(self, *, world: World, git: FixtureGit, scripts_source: Path) -> None:
+    def __init__(self, *, world: World, git: FixtureGit, scripts_source: Path, bash: str) -> None:
         self.world = world
         self.git = git
         self.scripts_source = scripts_source
+        self.bash = bash
 
     def run_all(self) -> None:
         for part in (self.on_a, self.on_b):
@@ -457,13 +558,23 @@ class NoCommitSequence:
             except AssertionError as error:
                 self.world.problems.append(str(error))
 
-    def mode_script(self, *, key: str, cwd: Path, arguments: Sequence[str], script: Optional[str] = None) -> None:
-        """`python <script> <arguments>` from `cwd`, recorded under `key`; `script`, the checkout's by default, must be
-        a file there."""
+    def mode_script(
+        self,
+        *,
+        key: str,
+        cwd: Path,
+        arguments: Sequence[str],
+        script: Optional[str] = None,
+        through_bash: bool = False,
+    ) -> None:
+        """`python <script> <arguments>` from `cwd`, through the operator's bash with `through_bash`, recorded under
+        `key`; `script`, the checkout's by default, must be a file there."""
         path = script or str(self.scripts_source / SCRIPT_NAME)
         assert self.git.inside(path=cwd), f"{key} would run in {cwd}, outside the world {self.git.base}"
         assert (cwd / path).is_file(), f"{cwd / path} is not a file, so {key} cannot run"
-        self.world.steps[key] = run_step(argv=(sys.executable, path, *arguments), cwd=cwd)
+        argv = (sys.executable, path, *arguments)
+        step = run_through_bash(bash=self.bash, argv=argv, cwd=cwd) if through_bash else run_step(argv=argv, cwd=cwd)
+        self.world.steps[key] = step
 
     def place(self, *, root: Path) -> None:
         """The four scripts copied into `scripts/` as Parts 2.2 and 5.3 copy them, and a file under a new `.claude/`."""
@@ -480,7 +591,8 @@ class NoCommitSequence:
         self.mode_script(key=STEP_GET_A, cwd=a.root, arguments=(VERB_GET,))
         self.mode_script(key=STEP_GET_A_LINKED, cwd=a.linked, arguments=(VERB_GET,))
         self.mode_script(key=STEP_SET, cwd=a.root, arguments=(VERB_SET, OPTION_MODE, MODE_NO_COMMIT))
-        self.mode_script(key=STEP_EXCLUDE, cwd=a.root, arguments=(VERB_EXCLUDE, *EXCLUDE_ENTRIES))
+        entries = (VERB_EXCLUDE, OPTION_ENTRIES_FILE, str(world.entries_source))
+        self.mode_script(key=STEP_EXCLUDE, cwd=a.root, arguments=entries, through_bash=True)
         self.place(root=a.root)
         self.mode_script(key=STEP_MARKER, cwd=a.root, arguments=(VERB_MARKER, OPTION_LINE, MARKER_LINE))
         instructions = (VERB_INSTRUCTIONS, OPTION_FROM, str(world.instructions_source))
@@ -498,20 +610,27 @@ class NoCommitSequence:
         b = self.world.b
         self.mode_script(key=STEP_GET_B, cwd=b.root, arguments=(VERB_GET,))
         self.mode_script(key=STEP_GET_B_LINKED, cwd=b.linked, arguments=(VERB_GET,))
+        before = read_optional(path=b.exclude_file)
+        positional = (VERB_EXCLUDE, POSITIONAL_ENTRY)
+        self.mode_script(key=STEP_EXCLUDE_B, cwd=b.root, arguments=positional, through_bash=True)
+        self.world.b_excludes = (before, read_optional(path=b.exclude_file))
 
 
 def build_world(*, root: Path, scripts_source: Path) -> World:
-    """A, B and the instructions file under `root` (resolved, so every git argument is absolute), then the sequence
-    with the scripts of `scripts_source`."""
+    """A, B, the instructions file and the entries file under `root` (resolved, so every git argument is absolute),
+    then the sequence with the scripts of `scripts_source`, its `exclude` steps through `operator_bash`."""
     assert shutil.which(cmd=GIT_PROGRAM) is not None, update_e2e.GIT_MISSING
     root = root.resolve()
     git = FixtureGit(base=root)
+    bash = operator_bash(git=git)
     a = build_repository(git=git, root=root, name=REPOSITORY_A, files=TARGET_FILES)
     b = build_repository(git=git, root=root, name=REPOSITORY_B, files={**TARGET_FILES, MARKER_PATH: MARKER_BYTES})
     source = root / INSTRUCTIONS_SOURCE_NAME
     write_bytes(path=source, data=INSTRUCTIONS_BYTES)
-    world = World(root=root, a=a, b=b, instructions_source=source)
-    NoCommitSequence(world=world, git=git, scripts_source=scripts_source).run_all()
+    entries = root / ENTRIES_SOURCE_NAME
+    write_bytes(path=entries, data=ENTRIES_BYTES)
+    world = World(root=root, a=a, b=b, instructions_source=source, entries_source=entries)
+    NoCommitSequence(world=world, git=git, scripts_source=scripts_source, bash=bash).run_all()
     return world
 
 
@@ -662,9 +781,9 @@ def clean_tree_failures(*, world: World) -> List[str]:
 
 
 def test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were(world: LazyWorld) -> None:
-    """AC-2.1: in A, whose `git status --porcelain --untracked-files=all` printed nothing before the sequence, it
-    prints nothing after it; every tracked file's bytes and `git rev-parse HEAD` equal those before it; and the
-    sequence ran to its end."""
+    """AC-2.1, issue #231 AC-2: in A, whose `git status --porcelain --untracked-files=all` printed nothing before the
+    sequence, it prints nothing after it, step 3's `exclude` having run through bash; every tracked file's bytes and
+    `git rev-parse HEAD` equal those before it; and the sequence ran to its end."""
     assert_script_present()
     built = world.result()
     failures = [f"the sequence stopped: {problem}" for problem in built.problems]
@@ -716,10 +835,11 @@ def ignore_source_failures(*, world: World, path: str) -> List[str]:
 
 
 def test_every_written_path_is_excluded_by_the_clone_exclude_file(world: LazyWorld) -> None:
-    """AC-2.2: `exclude` exits 0 printing `excluded <entry>` for each entry, in order; A's exclude file keeps the seeded
-    line and every byte it held, then holds each entry the sequence appended once; and for every path the sequence
-    wrote (the `.claude/` file, the four scripts, the marker, `CLAUDE.local.md`) one `git check-ignore -v -z` call
-    names the clone's exclude file as its source."""
+    """AC-2.2, issue #231 AC-1: `exclude --entries-file` through bash exits 0 printing `excluded <entry>` for each
+    entry of the file, in order; A's exclude file keeps the seeded line and every byte it held, then holds each entry
+    the sequence appended once, as the file gives it; and for every path the sequence wrote (the `.claude/` file, the
+    four scripts, the marker, `CLAUDE.local.md`) one `git check-ignore -v -z` call names the clone's exclude file as
+    its source."""
     assert_script_present()
     built = world.result()
     added = appended_entries(before=built.before.exclude if built.before is not None else None)
@@ -788,4 +908,54 @@ def test_the_marker_is_written_untracked_and_excluded(world: LazyWorld) -> None:
     elif built.marker_listing:
         failures.append(f"git ls-files lists the marker: {built.marker_listing!r}")
     failures.extend(ignore_source_failures(world=built, path=MARKER_PATH))
+    assert failures == [], report(failures=failures)
+
+
+# --- Issue #231 AC-3, UB-1: a positional anchored entry through bash ------------------------------------------------
+
+
+def refused_drive_path_failures(*, step: Step, before: Optional[bytes], after: Optional[bytes]) -> List[str]:
+    """Windows: Git Bash handed the script the drive path it makes of `/venv`, so `exclude` exits 1, its standard
+    error names that drive path and `--entries-file`, it prints nothing, and B's exclude file is byte-identical."""
+    failures = []
+    if step.status != EXIT_REFUSED:
+        failures.append(f"{STEP_EXCLUDE_B} exits {step.status}, not {EXIT_REFUSED}: {step.described()}")
+    if CONVERTED_ENTRY_RE.search(string=step.log) is None:
+        failures.append(f"{STEP_EXCLUDE_B}'s standard error names no drive path ending in /{VENV_NAME}: {step.log!r}")
+    if OPTION_ENTRIES_FILE not in step.log:
+        failures.append(f"{STEP_EXCLUDE_B}'s standard error does not name {OPTION_ENTRIES_FILE}: {step.log!r}")
+    if step.lines():
+        failures.append(f"{STEP_EXCLUDE_B} prints {step.lines()}, not nothing")
+    if after != before:
+        failures.append(f"B's exclude file held {before!r} and holds {after!r}: the refused entry was written")
+    return failures
+
+
+def appended_entry_failures(*, world: World, before: Optional[bytes], after: Optional[bytes]) -> List[str]:
+    """Elsewhere no shell rewrites the argument, so `exclude` exits 0 printing `excluded /venv`, and B's exclude file
+    holds its prior bytes (which end in a line feed) and then `/venv` and a line feed (UB-1)."""
+    printed = (LINE_EXCLUDED.format(entry=POSITIONAL_ENTRY),)
+    failures = lines_failures(world=world, key=STEP_EXCLUDE_B, lines=printed)
+    expected = (before or b"") + f"{POSITIONAL_ENTRY}{LINE_FEED}".encode(encoding=TEXT_ENCODING)
+    if after != expected:
+        failures.append(f"B's exclude file holds {after!r}, not its prior bytes then {POSITIONAL_ENTRY}: {expected!r}")
+    return failures
+
+
+def test_a_positional_entry_through_bash_is_refused_on_windows_and_appended_elsewhere(world: LazyWorld) -> None:
+    """Issue #231 AC-3, UB-1: positional `exclude /venv` runs through the operator's bash in B, its environment without
+    `MSYS2_ARG_CONV_EXCL` and `MSYS_NO_PATHCONV`. The oracle is fixed by `sys.platform`: on Windows it exits 1, its
+    standard error naming the drive path Git Bash made of `/venv` and `--entries-file`, prints nothing, and B's
+    exclude file is byte-identical; elsewhere it exits 0 printing `excluded /venv` and appends `/venv`."""
+    assert_script_present()
+    built = world.result()
+    step = built.steps.get(STEP_EXCLUDE_B)
+    if step is None or built.b_excludes is None:
+        failures = [f"{STEP_EXCLUDE_B} is not recorded{stopped(world=built)}"]
+    elif ON_WINDOWS:
+        before, after = built.b_excludes
+        failures = refused_drive_path_failures(step=step, before=before, after=after)
+    else:
+        before, after = built.b_excludes
+        failures = appended_entry_failures(world=built, before=before, after=after)
     assert failures == [], report(failures=failures)
