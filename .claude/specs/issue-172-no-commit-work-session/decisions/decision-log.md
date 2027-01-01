@@ -179,3 +179,6 @@
 **Evidence:** review/best-practice/iteration-02.md#B3; review/devops/iteration-02.md "Cross-lane"; `gitlab_api/commands/mr.py` `checks_mr`
 **Supersedes:** none
 **Artifacts touched:** `requirements.md`, `design.md`
+
+Correction, appended: DL-020 was recorded at 2027-01-01T01:32Z (`date -u` at its commit), not at the time its header
+gives.

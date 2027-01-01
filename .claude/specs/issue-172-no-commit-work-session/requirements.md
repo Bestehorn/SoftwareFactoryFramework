@@ -1,6 +1,6 @@
 # Requirements — issue #172: work an issue in the no-commit mode: no tracker writes, end at an open pull request
 
-Type: FEATURE. Tier: M. Binding decisions: DL-001 to DL-018 (`decisions/decision-log.md`). The ask is the body of issue
+Type: FEATURE. Tier: M. Binding decisions: DL-001 to DL-020 (`decisions/decision-log.md`). The ask is the body of issue
 #172 and its comments: the #166 decisions, the #191 limit on AC-2, and the disclosure record carried over from #177.
 
 ## Overview
@@ -31,8 +31,9 @@ branch push, and the install records that answer.
     `enqueue-pr`, `dequeue-pr`;
   - on both, `call` of a record that is not a read record, except the companion creations of Rule 9 (GitHub
     `repos/create-for-authenticated-user` and `repos/create-in-org`, GitLab `tenant-scale#create-a-project`) and GitLab
-    `ai-coding#update-a-merge-request` given no attribute but `description`, which sets the description of the merge
-    request `mr create` opened.
+    `ai-coding#update-a-merge-request` given no attribute but `description`, which the texts send only for the merge
+    request `mr create` opened; the wrapper sends it for any merge request the token writes, and GitLab runs the
+    quick actions its description holds.
 - **Read record** — a `call` record whose REST method is `GET`, or whose GraphQL document is a query.
 - **Work texts** — `clients/claude/commands/work-issue.md`, `auto-work.md`, `continue-work.md`, `close-session.md`
   and `clients/claude/agents/issue-work-orchestrator.md`.
@@ -86,8 +87,8 @@ only, so that no framework file reaches my repository.
 - **AC-3.2** The work texts SHALL state that in a no-commit install with no companion bound the ledger rows and
   lessons `memory_compile.py` writes stay uncommitted in the hidden files of the main checkout, and that with a
   companion bound the bound branch of each step applies as written. "The findings ledger" of
-  `clients/claude/rules/issue-filing-discipline.md` SHALL state that such a row stays uncommitted and that the filing
-  gate refuses every create.
+  `clients/claude/rules/issue-filing-discipline.md` SHALL state that in a no-commit install the filing gate refuses
+  every create, and that with no companion bound a row stays uncommitted.
 - **AC-3.3** The work texts SHALL state that the pull request body names issue X with `Refs #X`, the change and its
   tests, and no path the clone's exclude file hides.
 
@@ -107,11 +108,12 @@ read as clean, so that no check tells me to edit the target's `.gitignore`.
 **User story:** As the operator, I want a no-commit session to end when its pull request waits only for the
 maintainers, so that I can close the session at a glance.
 
-- **AC-5.1** The work texts SHALL state that in a no-commit install, once the pull request is open and
-  `evidence/REPORT.md` is written, the session lists the CI runs of the head (GitHub `ci runs --sha <full SHA>`,
-  GitLab `mr checks <iid>`) and waits for each listed run (GitLab: the newest pipeline of each `ref`) with the
-  wrapper's bounded foreground wait (`wait-run`, GitLab `pipeline wait`), re-issued while it exits 11. It lists the
-  runs again after the last wait, and awaits a run the new listing adds the same way.
+- **AC-5.1** The work texts SHALL state that in a no-commit install, once the pull request is open, the session lists
+  the CI runs of the head (GitHub `ci runs --sha <full SHA>`, GitLab `mr checks <iid>`) and waits for each listed run
+  (GitLab: the newest pipeline of each `ref`, a listing taken after a push leaving out every pipeline that a listing
+  taken before that push held) with the wrapper's bounded foreground wait (`wait-run`, GitLab `pipeline wait`),
+  re-issued while it exits 11. It lists the runs again after the last wait, and awaits a run the new listing adds the
+  same way.
 - **AC-5.2** The work texts SHALL state that WHEN every run of a listing taken after the last wait has concluded with
   success, issue X's row is the end-state row: PR `#<n> open` (GitLab `!<iid> open`), Tasks `—`, Next `maintainers`. A
   single-issue run then appends `Phase: DONE` and `Status: COMPLETED`, and a loop run goes on to its next issue.
@@ -122,9 +124,10 @@ maintainers, so that I can close the session at a glance.
 - **AC-5.4** The work texts SHALL state that in a no-commit install the session runs none of Step 8's three delivery
   modes and not Step 7's first bullet, reads neither delivery setting, and runs no `record-landing` and no
   `check-handoff`.
-- **AC-5.5** The work texts and `keep-git-clean.md` SHALL state that the close-out of a no-commit issue keeps its
-  worktree, its local branch, its remote branch where one exists and its local lock, pushes nothing, and deletes its
-  run watchdog. The work texts SHALL state that in a no-commit install no issue whose local lock exists is taken.
+- **AC-5.5** The work texts SHALL state that the close-out of a no-commit issue keeps its worktree, its local branch,
+  its remote branch where one exists and its local lock, pushes nothing, and deletes its run watchdog, and
+  `keep-git-clean.md` SHALL state the same but the watchdog. The work texts SHALL state that in a no-commit install no
+  issue whose local lock exists is taken.
 - **AC-5.6** WHILE the session's project directory is a no-commit install, the `session-verdict` gate SHALL accept
   `SESSION: CAN CLOSE` over an issue row whose Now cell starts with `pull request open`, and its refusal message SHALL
   name the end-state value among the Now values.

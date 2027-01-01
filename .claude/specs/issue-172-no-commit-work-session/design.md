@@ -1,7 +1,7 @@
 # Design — issue #172: work an issue in the no-commit mode: no tracker writes, end at an open pull request
 
 Type: FEATURE. Tier: M. Scope: `requirements.md` (AC-1.1 to AC-6.7, UB-1 to UB-7), frozen. Binding decisions: DL-001 to
-DL-018.
+DL-020.
 
 E2E: `test/forge/forge_no_commit_session.py`, run by the `forge` job, and `test/forge_gitlab/forge_no_commit_session.py`,
 run by the `forge-gitlab` job, of `.github/workflows/ci.yml`; each on an ephemeral `sff-test-*` repository or project.
@@ -111,8 +111,8 @@ Its steps:
    nothing to the target's tracker and lands no pull request; nothing was sent`.
 4. **The disclosure.** `OPENS_PULL` reads `install_mode.read_disclosure`: `not-required` returns. `required` refuses
    with `<verb>: this clone records the disclosure answer required (<record>): the operator discloses and opens this
-   pull request by hand; nothing was sent`. `unasked` refuses with `<verb>: this clone records no disclosure answer
-   (<record>): the operator records it with python scripts/install_mode.py set --mode no-commit --disclosure
+   pull request by hand; nothing was sent`. `unasked` refuses with `<verb>: this clone records the disclosure answer
+   unasked (<record>): the operator records it with python scripts/install_mode.py set --mode no-commit --disclosure
    <required|not-required>; nothing was sent`. A `ModeRecordError` refuses as in step 2.
 
 The wrappers' own credential and repository checks still come first, and the test marker's refusal runs before this
@@ -121,8 +121,8 @@ one (UB-5). No message carries a token.
 ### C4 — The gates (AC-1.3, AC-2.1, AC-5.6, AC-5.7)
 
 - **`gate_claim.run`**: after the issue number is matched, `lib.no_commit_install(project_dir=ctx.project_dir)` allows
-  with `ctx.log(hook=HOOK, decision=DECISION_ALLOW_NO_COMMIT, detail=f"issue={issue} no-commit install: no tracker
-  claim")`, where `DECISION_ALLOW_NO_COMMIT = "ALLOW"`; the wrapper is not run. The docstring says so, and that #191
+  with `ctx.log(hook=HOOK, decision=DECISION_ALLOW, detail=f"issue={issue} no-commit install: no tracker claim")`,
+  where `DECISION_ALLOW = "ALLOW"`; the wrapper is not run. The docstring says so, and that #191
   will decide this branch from its shared claim place.
 - **`gate_filing.run`**: in a no-commit install, a command for which `_create_calls` returns any call, or, for a command
   the lexer cannot split, whose raw text `CREATE_RE` matches outside a text tool (`TEXT_TOOL_RE`), gets
@@ -156,7 +156,8 @@ Step 0 and Step 1 and says:
 
 - Step 1: reads only; an issue labelled `framework-update` is not taken (#183).
 - Step 2: the local lock only; no tracker claim, no parent link. Where `.locks/issue-<X>.lock` exists, whatever its
-  owner's state, the session stops with X as `not started: locked (<lock path>)`.
+  owner's state, the session stops with X as `not started: locked (<lock path>): /continue-work resumes an unfinished
+  run; after its pull request is merged or closed the operator removes the lock`.
 - Step 3: the claim gate allows the worktree; the spec directory as Step 3 decides it.
 - Steps 4 to 7: every note and question that `issue-tracking.md` and these steps put on issue X goes to the spec's
   `qa_log.md` and to `resume_state.md` instead, and the five-line message is still sent. A note in `resume_state.md`
@@ -176,13 +177,15 @@ Step 0 and Step 1 and says:
     line naming the branch, the worktree and the command the operator runs, `install_mode.py set --mode no-commit
     --disclosure <required|not-required>`.
   - The session runs no `install_mode.py set`. Any other exit stops the step, its standard error quoted.
-- Then the CI of the head, `git -C <worktree> rev-parse HEAD`. The first listing comes after the pull request is open
-  and `evidence/REPORT.md` is written: GitHub `ci runs --sha <full SHA>`, each run awaited with `wait-run <id>
-  --timeout-seconds 540`; GitLab `mr checks <iid>`, the newest pipeline of each `ref` awaited with `pipeline wait <id>
-  --timeout-seconds 540`. Each wait is re-issued while it exits 11. The runs are listed again after the last wait, and
-  a run a new listing adds is awaited the same way.
-  - A run whose wait exits 10 and that has a failed job is fixed as Step 7 fixes a red run, pushed once, and the new
-    head's runs are listed the same way.
+- Then the CI of the head, `git -C <worktree> rev-parse HEAD`. The first listing comes after the pull request is open:
+  GitHub `ci runs --sha <full SHA>`, each run awaited with `wait-run <id> --timeout-seconds 540`; GitLab
+  `mr checks <iid>`, the newest pipeline of each `ref` awaited with `pipeline wait <id> --timeout-seconds 540`, a
+  listing taken after a push leaving out every pipeline that a listing taken before that push held. Each wait is
+  re-issued while it exits 11. The runs are listed again after the last wait, and a run a new listing adds is awaited
+  the same way.
+  - A run whose wait exits 10 and that has a failed job (GitLab: the failed jobs of pipeline `<id>` read with
+    `ci grep <pattern> <id> --failed-only`, not with `pipeline log`, which reads the project's newest pipeline) is
+    fixed as Step 7 fixes a red run, pushed once, and the new head's runs are listed the same way.
   - Any other run that does not conclude with success: the row `blocked: CI run <id> did not pass`, with an
     `AWAITING_USER` line naming the pull request.
   - Only a second empty listing gives the row `blocked: no CI run on the head`, with an `AWAITING_USER` line naming
@@ -208,9 +211,11 @@ Step 0 and Step 1 and says:
   and lessons stay uncommitted in the main checkout's hidden files.
 - PROOF_GATE's whole-suite verdict is the pre-push hook's local run (#179).
 - DOCUMENT adds no note and no tick. PR step 2 stages code and tests. PR step 3 runs only after the work-issue block's
-  `install_mode.py get --disclosure` check, with its rows. PR step 4 uses the no-commit body.
-- PR step 5 is not run. PR step 6's wait is the CI wait of the head as the work-issue block states it (`ci runs --sha`,
-  GitLab `mr checks`, the second listing, the `blocked` rows), and it ends at the end state, not at QUEUE, HAND_OFF or
+  `install_mode.py get --disclosure` check, with its rows and `AWAITING_USER` lines; the run runs no
+  `install_mode.py set`. PR step 4 uses the no-commit body.
+- PR step 5 is not run. PR step 6's wait is the CI wait of the head as the work-issue block states it (`ci runs --sha`;
+  GitLab `mr checks`, a listing taken after a push leaving out every pipeline that a listing taken before that push
+  held; the second listing; the `blocked` rows), and it ends at the end state, not at QUEUE, HAND_OFF or
   MERGE_CLEANUP. A single-issue run then records `Phase: DONE` and `Status: COMPLETED`; a loop marks X
   `pull request open` in `issue_queue.md` and continues at refresh → LOAD_ISSUES.
 - QUEUE, HAND_OFF, MERGE_CLEANUP and RESOLVE are not run. Each no-commit issue's close-out keeps its worktree, branch,
@@ -237,7 +242,8 @@ re-enqueues nothing, and a green pull request goes to the end state, not to QUEU
 - Step 2 reads nothing; its row says `no-commit: the tracker list is the maintainers'`.
 - Step 3 runs no `framework_update_issue.py file`.
 - Step 4's remedy for an unignored never-commit file is `python scripts/install_mode.py exclude <entry>`.
-- Step 6 keeps what work-issue's close-out keeps and releases no claim; its row is ✅ `kept for open PR #<n>`.
+- Step 6 keeps what work-issue's close-out keeps, pushes nothing and releases no claim; its row is ✅
+  `kept for open PR #<n>`, or ✅ `kept: disclosure stop, no pull request` after a disclosure stop.
 - Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
 
 The Issues grammar adds `worked → pull request open, target CI green`.
@@ -250,8 +256,9 @@ keeps its worktree, branch, remote branch where one exists and local lock at its
 write: the claim is the local lock, and the notes, questions and answers go to the spec's `qa_log.md` and the run's
 `resume_state.md`".
 
-**`issue-filing-discipline.md`.** The rows sentence of "The findings ledger" gains "in a no-commit install with no
-companion bound, a row stays uncommitted in the hidden ledger, and the filing gate refuses every create".
+**`issue-filing-discipline.md`.** The rows sentence of "The findings ledger" gains "in a no-commit install the
+`issue-filing-gate` gate refuses every create, and with no companion bound a row stays uncommitted in the hidden
+ledger".
 
 **`delivery.md`.** §1 gains a paragraph under the table: a no-commit install has no row. The session opens the pull
 request, waits for every CI run of its head, and ends at `pull request open — target CI green`; the maintainers merge,
@@ -312,8 +319,8 @@ Rule 6 and the table rows, the Part 7, Part 7.1 and items 5b and 14 rows include
 - `issue-tracking.md` makes the issue the live record. In a no-commit install the work texts put that record in
   `qa_log.md` and `resume_state.md` (DL-004), and the rule says so (C5).
 - `issue-filing-discipline.md` commits a ledger row with its change and files through `issue-intake-agent`. In a
-  no-commit install with no companion bound the row stays uncommitted in the hidden ledger (AC-3.2) and nothing is
-  filed (AC-1.3); the rule says so (C5).
+  no-commit install nothing is filed (AC-1.3), and with no companion bound the row stays uncommitted in the hidden
+  ledger (AC-3.2); the rule says so (C5).
 - `remote-ci-must-pass.md` completes a push with no CI configured. A no-commit head that lists no run stops at
   `blocked: no CI run on the head` and asks the operator (AC-5.3).
 
@@ -350,14 +357,15 @@ then:
 6. Runs the approve, merge and enqueue verbs on it; each exits 2 with the no-commit line, and the pull request is still
    open.
 7. Runs `install_mode.py set --mode no-commit --disclosure required` as step 2 does and pushes a second branch. The
-   open verb exits 2 naming the answer, and no pull request lists that branch.
+   open verb exits 2 with `the disclosure answer required`, and no pull request lists that branch.
 8. Reads the issue again and asserts it equal to the first read.
 
 A verb goes through the runner's `run`, whose `Invocation` holds the exit and the standard error. On GitHub every
 issue and pull-request creation goes through the support module's `create_issue` and `create_pull_request`, since no
 `test/forge/forge_*.py` spells `create-issue` or `create-pr` (`test_no_forge_module_spells_a_creation_command`); a
 refused one is asserted through the `ForgeCommandError` the helper raises, whose message holds the exit and the
-standard error (`_failure`). On GitLab `issue create` and `mr create` go through `run`. Neither module imports
+standard error (`_failure`), and the verb in its line is read as `support.CREATE_ISSUE_SUBCOMMAND`, since a literal
+`create-issue` fails that test. On GitLab `issue create` and `mr create` go through `run`. Neither module imports
 `subprocess` or reads `main` (`module_problems`, `gitlab_module_problems`), and no support-module function is added.
 The fixture deletes the repository, and its `remove_tree` of the workspace removes the second clone and its token copy.
 
@@ -388,14 +396,18 @@ The fixture deletes the repository, and its `remove_tree` of the workspace remov
   - AC-1.4: the work-issue block, the orchestrator section, auto-work's non-negotiable 3 and "Keep issue N itself
     updated live", continue-work Step 2, the close-session block's Step 3 bullet, and the "Trackers differ" sentence
     of `issue-tracking.md`;
-  - AC-3.1 to AC-3.3, AC-5.1 to AC-5.4, AC-6.5: the work-issue block, which holds every token of each criterion; the
-    orchestrator section, for what it maps (no SPEC PUSH, code and tests, the uncommitted ledger rows,
-    `get --disclosure`, `ci runs --sha`, `mr checks`, PR step 5 not run, the end state); AC-3.2 also the rows sentence
-    of `issue-filing-discipline.md` "The findings ledger";
-  - AC-5.5: the work-issue block, the orchestrator section, the close-session block's Step 6 bullet and the worktree
-    bullet of `keep-git-clean.md`;
-  - AC-5.8: `delivery.md` §1 and §7, `run-identity.md` §5, "The SESSION verdict", the close-session Issues grammar,
-    auto-work's `/goal` condition and continue-work's Done;
+  - AC-3.1 to AC-3.3, AC-5.1 to AC-5.4, AC-6.5: the work-issue block, which holds every token of each criterion but
+    AC-5.2's loop clause; the orchestrator section, for what it maps (no SPEC PUSH, code and tests, the uncommitted
+    ledger rows, `get --disclosure` and no `install_mode.py set`, `ci runs --sha`, `mr checks`, PR step 5 not run, the
+    end state, the single-issue `Phase: DONE` and `Status: COMPLETED`, and the loop's `pull request open` in
+    `issue_queue.md` and refresh → LOAD_ISSUES); AC-3.2 also the rows sentence of `issue-filing-discipline.md` "The
+    findings ledger";
+  - AC-5.5: the work-issue block (every token, `CronDelete` and Step 2's lock stop included); the orchestrator section
+    (the four kept items, `pushes nothing`, SELECT's `.locks/issue-<N>.lock` skip); the close-session block's Step 6
+    bullet (`keeps what work-issue's close-out keeps`, `pushes nothing`, `releases no claim`); the worktree bullet of
+    `keep-git-clean.md` (the four kept items, `pushes nothing`);
+  - AC-5.8: `delivery.md` §1 and §7, `run-identity.md` §5 (there `end state`), "The SESSION verdict", the
+    close-session Issues grammar, auto-work's `/goal` condition and continue-work's Done;
   - AC-4.2: the "What to commit" sentence of `keep-git-clean.md` and the close-session block's Step 4 bullet.
 - **AC-2.1**: `test_no_commit_allows_the_worktree_without_running_the_wrapper` (a wrapper stub that records any run;
   the decision log holds one `claim-before-worktree` `ALLOW` line naming the no-commit install),
@@ -417,7 +429,8 @@ The fixture deletes the repository, and its `remove_tree` of the workspace remov
   `test_get_disclosure_prints_each_answer_and_unasked`, `test_a_bad_disclosure_member_exits_1_naming_the_record` (a
   member of another value, and a record that is not JSON).
 - **AC-6.4**: `test_open_pull_is_sent_only_when_not_required`, `test_required_and_unasked_refuse_naming_the_answer`:
-  each refusal names its answer, and the `unasked` one `install_mode.py set --mode no-commit --disclosure`; E2E step 7.
+  the `required` refusal holds `the disclosure answer required`, and the `unasked` one `the disclosure answer unasked`
+  and `install_mode.py set --mode no-commit --disclosure`; E2E step 7 asserts `the disclosure answer required`.
 - **AC-6.6, AC-6.7**: `RULE_8_TEXT` updated, and `test_rule_8_asks_the_disclosure_question`: one fenced block in
   Rule 8, `required` first and marked `(Recommended)`, the `set --disclosure` command named, and no
   `the work session's tracker writes and merge (#172)` left in Rule 8.
@@ -477,19 +490,22 @@ recorded answer.
 ## Residuals
 
 - A pull-request head in a fork, on either forge (DL-005) → ledger.
-- The Kiro work texts, the Kiro copies of the verdict words and `prompts/setup-kiro.txt` §8.29 → #196.
+- The Kiro work texts, the Kiro copies of the verdict words and `prompts/setup-kiro.txt` §8.29, §8.30 and §8.32 → #196.
 - A shared claim place and sibling discovery without the in-progress label, which narrows AC-2.1 → #191.
 - Notes and questions written to a companion's tracker → #186.
 - Rule 8's Part 7, Part 7.1 and items 5b and 14 rows still read `skipped: #172` for steps this change leaves out → ledger.
 - After the end state nothing reads the pull request: the Stop gate at `Phase: DONE` (as in the direct mode), no step
-  that removes the kept worktree once it is merged or closed, no resume of its review feedback or of a pull request
-  opened by hand after a disclosure stop → ledger.
+  that removes the kept worktree and its local lock once it is merged or closed, no resume of its review feedback or
+  of a pull request opened by hand after a disclosure stop → ledger.
 - Not refused in a no-commit install: a forge CLI or API request outside the wrappers, a direct `merge_steward.py` run,
-  and the wrappers' `rerun`, `cancel`, `delete-remote-branch` and `delete-branch`, which write CI and refs → ledger.
+  the wrappers' `rerun`, `cancel`, `delete-remote-branch` and `delete-branch`, which write CI and refs, and the exempt
+  merge-request update of any merge request the token writes, whose description's quick actions GitLab runs
+  (`/close`, `/label`, `/assign`, `/approve`, `/target_branch`, `/lock`) → ledger.
 - The GitLab wrapper run from a companion checkout reads the companion clone's mode and sends refused verbs to the
   target's project → ledger.
-- A pull request that conflicts with its base gets no `pull_request` run and reads as `blocked: no CI run on the head`
-  → ledger.
+- `blocked: no CI run on the head` is also the row of a pull request that conflicts with its base, which gets no
+  `pull_request` run, and of a head whose run GitHub or GitLab has not yet created when an empty first listing is
+  followed at once by the second → ledger.
 - The disclosure stops are text-only: the pre-push hook reads no disclosure, and nothing refuses a session's own
   `install_mode.py set` (DL-014) → ledger.
 
