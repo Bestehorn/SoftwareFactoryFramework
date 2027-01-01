@@ -1,0 +1,100 @@
+# Decision Log
+
+## DL-001 — 2026-12-31T23:58:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M, as the issue states: one mode switch across the work commands, three gates and the delivery contract.
+**Driver:** issue #172 "Size" section; `proportionality.md` tier M (a feature across several components with a design choice).
+**Alternatives considered:** Split now into tracker writes plus end state, and work products plus clean-tree checks; kept for the case the spec exceeds the M caps, as the issue says.
+**Evidence:** issue #172 body, sections "Where" and "Size"
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-002 — 2026-12-31T23:58:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** A session reads the mode from the install-mode record of #177 (`install_mode.read_mode`, `setup_hooks.recorded_mode`); the open question "where does a session read the mode from" is settled by the code, not asked.
+**Driver:** issue #172 open question 1; #177 closed with the record in the git common directory.
+**Alternatives considered:** A new setting in `config/framework.json`; rejected, the target carries no committed framework file in this mode.
+**Evidence:** `src/payload/scripts/install_mode.py` `read_mode`, `MODE_NO_COMMIT`; `src/payload/scripts/setup_hooks.py` `recorded_mode`
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-003 — 2026-12-31T23:58:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The pull request branch goes to the remote the clone pushes that branch to (a fork or the target, as the operator set the clone up), and the pull request is opened on the target; not asked.
+**Driver:** issue #172 open question 2; #166 decision 1 puts repositories that accept no tool files in scope, whose outside contributors push to a fork; #166 decision 4 rules out a fork branch only as the CI stand-in.
+**Alternatives considered:** Target only (excludes contributors without write access, against decision 1); fork only (excludes client repositories with write access).
+**Evidence:** `docs/reports/no-commit-install-research-2026-12-19.md` section 8 items 1 and 4; issue #166 comments of 2026-12-28
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-004 — 2026-12-31T23:58:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Before #186 exists, the notes and questions `issue-tracking.md` puts on the issue are written to the spec directory (`qa_log.md`) and the run's state, which stay in the hidden tree; not asked.
+**Driver:** issue #172 open question 3 and AC-1 (no write to the target's tracker); #186 (N12) moves them to the companion's tracker in stage 2.
+**Alternatives considered:** A local file outside the spec; rejected, the spec directory is already the place `continuous-work.md` names for a question ("the issue, or the spec's qa_log.md").
+**Evidence:** `clients/claude/rules/continuous-work.md` "How to ask"; issue #186 body
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-005 — 2027-01-01T00:08:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** #172 pushes the pull request branch to the clone's `origin`, the target, and opens the pull request there; a head in a fork is a residual routed to its own issue, not part of this change.
+**Driver:** research/forge-and-e2e.md "Facts the design hinges on": `create-pr` never sends `head_repo`, `list-prs` cannot see a fork head, GitLab `mr create` has no `target_project_id` and a fork MR's pipeline runs in the fork; the ask names no fork (`proportionality.md`: the ask decides).
+**Alternatives considered:** Fork and target heads on both forges here (new wrapper addressing on two forges, beyond the ask); a GitHub-only fork head (asymmetric forges).
+**Evidence:** research/forge-and-e2e.md sections 1 to 3; issue #172 "Ask"
+**Supersedes:** DL-003
+**Artifacts touched:** none
+
+## DL-006 — 2027-01-01T00:45:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** AC-1 is enforced at the wrappers' entry point: a no-commit clone refuses every handler classified as a tracker write, approve, merge, enqueue or dequeue, and `call` of any record that is not a read (REST `GET`, GraphQL query) but GitLab `ai-coding#update-a-merge-request`; a test classifies every subcommand.
+**Driver:** AC-1 and AC-5 ("without approving, merging or enqueueing"); `framework_update_issue.py file` runs the wrapper as a child process, which no Bash gate sees.
+**Alternatives considered:** A PreToolUse gate only; a per-forge table of verb names; refusing `call` entirely.
+**Evidence:** design.md C3; research/code-map.md section 3; `github_wrapper.py` `_refuse_unless_ephemeral`
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-007 — 2027-01-01T00:45:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The hooks read the mode with a new `hooklib` reader over `ctx.project_dir` that starts no process, held to `install_mode._recorded_mode` by an agreement property; the filing gate blocks every create call and the claim gate allows the worktree in the mode.
+**Driver:** AC-1.3, AC-2; hooks start no process; with a companion bound the framework root's clone holds no mode record.
+**Alternatives considered:** Run `install_mode.py get` as a child process; import `install_mode` into the hooks.
+**Evidence:** design.md C1, C4; `test/test_framework_root_agreement.py` (the precedent)
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-008 — 2027-01-01T00:45:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The end state is the Now value `pull request open — target CI green`, released by `Phase: DONE` with the queue check skipped in the mode; it counts toward CAN CLOSE only in a no-commit install; `SESSION_TEMPLATE` stays.
+**Driver:** AC-5; `run-identity.md` section 5 vocabulary; UB-1 and UB-6.
+**Alternatives considered:** A new terminal Phase value; accepting the value in every install.
+**Evidence:** design.md C4, C5; `hooklib._can_close_problems`, `gate_issue_loop.run`
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-009 — 2027-01-01T00:45:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The close-out of a no-commit issue whose pull request is open keeps its worktree, local and remote branch and lock; flagged as a deviation from the ephemeral-worktree rule, which names the exception.
+**Driver:** The hidden spec lives in the worktree; the lock stops re-selection; deleting the head branch closes the pull request.
+**Alternatives considered:** Move the spec to the main checkout and remove the worktree; remove everything.
+**Evidence:** design.md C5 and Deviations flagged; work-issue.md Steps 2 and 8
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-010 — 2027-01-01T00:45:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The disclosure answer is a `disclosure` member of the mode record (`required`, `not-required`, absent = `unasked`), asked in Rule 8; `create-pr`/`mr create` are refused unless it is `not-required`, and the texts stop before the push.
+**Driver:** #166 decision 5 and the #177 residual; a disclosure may sit in commit trailers, so the stop precedes the push; Rule 6 is pinned by `RULE_6_TEXT`.
+**Alternatives considered:** A separate record file; stopping in the texts only; asking in Rule 6.
+**Evidence:** design.md C2, C3, C6; `install_mode.record_mode`
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-011 — 2027-01-01T00:45:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** Each work text gets one no-commit block that replaces named steps, as #174's "Bound to a companion" does, and a GitLab forge end-to-end check mirrors the GitHub one.
+**Driver:** #174 precedent; `always-test-e2e.md` (the GitLab refusal is runtime behaviour).
+**Alternatives considered:** Edits in every step; a GitHub-only end-to-end check.
+**Evidence:** design.md C5, Testing Strategy
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
