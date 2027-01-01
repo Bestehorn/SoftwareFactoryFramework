@@ -376,11 +376,13 @@ entries anchored by a leading `/`:
   `credentials/*`); the `!` lines and the build-output and root-directory lines (`build/`, `dist/`,
   `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out.
 
-On Windows, every `install_mode.py exclude` runs from PowerShell or Command Prompt, never from Git
-Bash. Git Bash's MSYS2 runtime rewrites an argument that starts with `/` into a Windows path before
-Python reads it (msys2.org/docs/filesystem-paths/): `exclude /venv` writes
-`C:/Program Files/Git/venv`. Every `excluded` line the command prints names an entry as given; one
-that does not stops setup before that Part writes.
+Every `install_mode.py exclude` setup runs (the list above, the "PART 3: `.gitignore` lines" row,
+PART 13 item 14) takes its entries from a file under `<staging>`, one entry per line, with
+`--entries-file <file>`, never as arguments, because on Windows Kiro's default terminal can be Git
+Bash, which rewrites an argument that starts with `/` into a Windows path
+(msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the
+wrappers' file options; `exclude` refuses an entry so rewritten and writes nothing, and setup stops
+before that Part writes.
 
 No entry is written to the global excludes file (`core.excludesFile`), whose paths Kiro's read tool
 refuses (kiro.dev/docs/kiroignore/). The kept lines also cover what the tools generate, such as the
@@ -457,9 +459,10 @@ belong, add an entry to .gitignore (preserve existing). Verify `git status` no l
 files." reads:
 
 ```markdown
-For each file that doesn't belong, add an anchored entry for it to the clone's exclude file with
-`python scripts/install_mode.py exclude /<path>`, on Windows from PowerShell or Command Prompt,
-never to `.gitignore`, which the target tracks. Verify `git status` no longer lists it.
+For each file that doesn't belong, add an anchored entry for it to the clone's exclude file, never
+to `.gitignore`, which the target tracks: write `/<path>` to a file under `tmp/` (excluded as
+`/tmp`), one entry per line, and run `python scripts/install_mode.py exclude --entries-file <file>`.
+Verify `git status` no longer lists it.
 ```
 
 ---

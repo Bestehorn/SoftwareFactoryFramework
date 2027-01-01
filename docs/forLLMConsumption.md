@@ -104,7 +104,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `disclosure` member (refused with `committed`; issue #172), which `get --disclosure` prints (`read_disclosure`:
   `unasked` where there is none, exit 1 on any other value); `--claims PLACE` with `no-commit` (issue #191) records a
   team's claims place (`owner/repo`, a GitLab path or project id) as its `claims` member, which `get --claims` prints
-  (`read_claims`: `none` where there is none); `exclude` (the clone's `info/exclude`), `marker`
+  (`read_claims`: `none` where there is none); `exclude` (the clone's `info/exclude`; setup passes its entries with
+  `--entries-file FILE`, because Git Bash rewrites an argument that starts with `/`, and a drive path is refused,
+  issue #231), `marker`
   (`.claude/FRAMEWORK_COMMIT`, or `.kiro/FRAMEWORK_COMMIT` with `--client kiro`) and `instructions --from`
   (`CLAUDE.local.md`) are the no-commit path's local writes, and `hidden_paths` reads the hidden install's paths back
   from that file. In `prompts/setup-claude.txt` Rule 6 asks the mode; Rule 8 is the no-commit path; Rule 9 creates or
