@@ -1,0 +1,63 @@
+Mutant a2: checkable asks Path.exists, not Path.is_file
+Clause: AC-1/DL-007: an entry whose framework root holds the script; a script whose existence cannot be told is absent
+Owning row (expected): test_a_script_whose_existence_cannot_be_told_is_not_checked
+Tree: HEAD beb7b20229371c3f6441f71a5d18e47dd0ec0377; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+Unit result: exit 1, 1 failed, 79 passed in 54.24s
+Failed unit rows (exception class from the short summary):
+  src/payload/test/test_fleet_framework_update.py::test_a_script_whose_existence_cannot_be_told_is_not_checked - AssertionError
+restored tree, the failed rows re-run: exit 0, 1 passed in 1.75s
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -140,7 +140,7 @@
+     if not entry.available:
+         return False
+     try:
+-        return (entry.project.framework_root / SCRIPTS_DIRNAME / CHECK_SCRIPT).is_file()
++        return (entry.project.framework_root / SCRIPTS_DIRNAME / CHECK_SCRIPT).exists()
+     except OSError:
+         return False
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 80 items
+
+src\payload\test\test_fleet_framework_update.py ...F..................   [ 27%]
+src\payload\test\test_fleet_keeper.py .................................. [ 70%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________ test_a_script_whose_existence_cannot_be_told_is_not_checked _________
+src\payload\test\test_fleet_framework_update.py:1432: in test_a_script_whose_existence_cannot_be_told_is_not_checked
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the untold script: no Path.is_file of 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39002\\test_a_script_whose_existence_0\\a-untold\\scripts\\framework_update_check.py' was asked, so no OSError was raised
+E     the untold script: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39002\\test_a_script_whose_existence_0\\a-untold', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39002\\test_a_script_whose_existence_0\\b-served', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39002\\test_a_script_whose_existence_0\\b-served', 'framework_update_check.py')]
+E     the untold script, a-untold: the unserved entry's update_check is {'at': '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'current v2026.12.31 (listed)', 'step': 'check'}, not null (AC-5)
+E   assert not ["the untold script: no Path.is_file of 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pyte...: '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'current v2026.12.31 (listed)', 'step': 'check'}, not null (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_script_whose_existence_cannot_be_told_is_not_checked
+======================== 1 failed, 79 passed in 54.24s ========================
+exit=1
+seconds=57.1
+--- the failed rows on the restored tree ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py::test_a_script_whose_existence_cannot_be_told_is_not_checked
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py::test_a_script_whose_existence_cannot_be_told_is_not_checked
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_framework_update.py .                        [100%]
+
+============================== 1 passed in 1.75s ==============================
+exit=0
+seconds=4.1
