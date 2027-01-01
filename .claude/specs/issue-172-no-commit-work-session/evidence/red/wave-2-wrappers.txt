@@ -1,0 +1,955 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py src/payload/test/test_github_wrapper_marker.py src/payload/test/test_github_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_gitlab_wrapper_marker.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_wrapper_delivery.py test/test_github_wrapper_contract.py test/test_gitlab_wrapper_contract.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [887 items]
+
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+...........................................F.................F.......... [ 48%]
+..F.F..FFFFFFFFFFFFFFFFFFFF.F.F.F........FF.F.FF.FF.FFF.F.F.F.F......... [ 56%]
+.......................F...F...F..F...F................................. [ 64%]
+........................................................................ [ 73%]
+........................................................................ [ 81%]
+.........................F..F..FFFFFFFFFFF.F.FFFFFF.F.F..F.FF.F.FF.F..F. [ 89%]
+.F...................................................................... [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-assign] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "assignees": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/user', 'POST https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+______ test_every_refused_verb_exits_2_and_sends_nothing[comment-issue] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[update-issue] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "closed",\n  "body": null,\n  "labels": [],\n  "html_url": "https://github.com/o/r/issues/5"\n}\n'; requests ['PATCH https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[create-issue] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 44,\n  "title": "Wrapper drops labels",\n  "state": "open",\n  "body": "Seen on #12.",\n  "labels": [\n    {\n      "name": "bug"\n    },\n    {\n      "name": "ui"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/44"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[reopen-issue] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{"issue": 5, "state": "open", "changed": true}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'PATCH https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[start-issue] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+______ test_every_refused_verb_exits_2_and_sends_nothing[checklist-tick] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{"issue": 5, "item": "wire", "ticked": 2, "total": 3, "unticked": ["docs"]}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'PATCH https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+______ test_every_refused_verb_exits_2_and_sends_nothing[release-issue] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement"\n  ],\n  "claimed": false,\n  "unassigned": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'DELETE https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'DELETE https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+_____ test_every_refused_verb_exits_2_and_sends_nothing[checklist-untick] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{"issue": 9, "item": "tests", "ticked": 0, "total": 2, "unticked": ["write tests", "docs"]}\n'; requests ['GET https://api.github.com/repos/o/r/issues/9', 'PATCH https://api.github.com/repos/o/r/issues/9', 'GET https://api.github.com/repos/o/r/issues/9']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+________ test_every_refused_verb_exits_2_and_sends_nothing[label-add] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '[\n  {\n    "name": "enhancement"\n  },\n  {\n    "name": "bug"\n  },\n  {\n    "name": "ui"\n  }\n]\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/labels']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+___ test_every_refused_verb_exits_2_and_sends_nothing[checklist-tick-file] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{"issue": 5, "item": "Keep \\"both quotes\\", it\'s `wait-run` at $HOME\\\\bin", "ticked": 2, "total": 2, "unticked": []}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'PATCH https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[label-remove] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '[\n  {\n    "name": "enhancement"\n  }\n]\n'; requests ['DELETE https://api.github.com/repos/o/r/issues/5/labels/area%2Fui']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+__ test_every_refused_verb_exits_2_and_sends_nothing[checklist-untick-file] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{"issue": 9, "item": "Keep \\"both quotes\\", it\'s `wait-run` at $HOME\\\\bin", "ticked": 1, "total": 2, "unticked": ["Keep \\"both quotes\\", it\'s `wait-run` at $HOME\\\\bin"]}\n'; requests ['GET https://api.github.com/repos/o/r/issues/9', 'PATCH https://api.github.com/repos/o/r/issues/9', 'GET https://api.github.com/repos/o/r/issues/9']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+__________ test_every_refused_verb_exits_2_and_sends_nothing[assign] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "assignees": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/user', 'POST https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[label-create] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "name": "sff-no-commit",\n  "color": "0e8a16"\n}\n'; requests ['POST https://api.github.com/repos/o/r/labels']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-start] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+________ test_every_refused_verb_exits_2_and_sends_nothing[approve-pr] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 80,\n  "user": {\n    "login": "hubot"\n  },\n  "body": "",\n  "state": "APPROVED",\n  "html_url": "https://github.com/o/r/pull/77#pullrequestreview-80"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls/77/reviews']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+______ test_every_refused_verb_exits_2_and_sends_nothing[issue-release] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement"\n  ],\n  "claimed": false,\n  "unassigned": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'DELETE https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'DELETE https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...tware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), messages=(), commands=()).wrapper
+_________ test_every_refused_verb_exits_2_and_sends_nothing[merge-pr] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",\n  "merged": true,\n  "message": "Pull Request successfully merged"\n}\n'; requests ['PUT https://api.github.com/repos/o/r/pulls/77/merge']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_____ test_every_refused_verb_exits_2_and_sends_nothing[issue-label-add] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '[\n  {\n    "name": "enhancement"\n  },\n  {\n    "name": "bug"\n  },\n  {\n    "name": "ui"\n  }\n]\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/labels']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+________ test_every_refused_verb_exits_2_and_sends_nothing[enqueue-pr] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests []; steward [('enqueue-pr', ['77'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).wrapper
+________ test_every_refused_verb_exits_2_and_sends_nothing[dequeue-pr] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests []; steward [('dequeue-pr', ['77', '--reason', 'superseded'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...'', requests=(), steward_calls=(('dequeue-pr', ['77', '--reason', 'superseded'], 'github'),), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...'', requests=(), steward_calls=(('dequeue-pr', ['77', '--reason', 'superseded'], 'github'),), messages=(), commands=()).wrapper
+____ test_every_refused_verb_exits_2_and_sends_nothing[issue-label-remove] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '[\n  {\n    "name": "enhancement"\n  }\n]\n'; requests ['DELETE https://api.github.com/repos/o/r/issues/5/labels/area%2Fui']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+___ test_every_refused_verb_exits_2_and_sends_nothing[call-a-write-record] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:615: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_sent_nothing(run=refused)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests ['PUT https://api.github.com/repos/o/r/issues/5/lock']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_____________________ test_every_subcommand_is_classified _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_wrapper_no_commit.py:711: in test_every_subcommand_is_classified
+    assert missing == [], f"{ENTRY_SCRIPT} defines no {missing} (design C3 step 1)"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\scripts\github_wrapper.py defines no ['_no_commit_kind', 'REFUSED', 'OPENS_PULL'] (design C3 step 1)
+E   assert ['_no_commit_... 'OPENS_PULL'] == []
+E     
+E     Left contains 3 more items, first extra item: [0m[33m'[39;49;00m[33m_no_commit_kind[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_write_record_call_is_refused_and_a_read_record_call_is_sent[rest-write-refused] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:832: in test_a_write_record_call_is_refused_and_a_read_record_call_is_sent
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '[\n  {\n    "name": "bug"\n  }\n]\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/labels']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_a_write_record_call_is_refused_and_a_read_record_call_is_sent[graphql-mutation-refused] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:832: in test_a_write_record_call_is_refused_and_a_read_record_call_is_sent
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "pinIssue": {\n    "clientMutationId": null,\n    "issue": {\n      "id": "I_1"\n    }\n  }\n}\n'; requests ['POST https://api.github.com/graphql']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ixtureCredential', 'user-agent': 'software-factory-github-wrapper/1.0'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ixtureCredential', 'user-agent': 'software-factory-github-wrapper/1.0'}),), steward_calls=(), messages=(), commands=()).wrapper
+_________________ test_enqueue_starts_no_steward[enqueue-pr] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:929: in test_enqueue_starts_no_steward
+    assert started == [], f"a no-commit install started the steward: {started}; {outcome_of(run=run)}"
+E   AssertionError: a no-commit install started the steward: [('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts\\merge_steward.py', '--token-stdin', 'enqueue', '77')]; exit 0; stdout ''; requests []; steward []; log []
+E   assert [('D:\\Code W...queue', '77')] == []
+E     
+E     Left contains one more item: [0m([33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33mpython.exe[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mscripts[39;49;00m[33m\\[39;49;00m[33mmerge_steward.py[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--token-stdin[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33menqueue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m77[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_enqueue_starts_no_steward[dequeue-pr] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:929: in test_enqueue_starts_no_steward
+    assert started == [], f"a no-commit install started the steward: {started}; {outcome_of(run=run)}"
+E   AssertionError: a no-commit install started the steward: [('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts\\merge_steward.py', '--token-stdin', 'dequeue', '77', '--reason', 'superseded')]; exit 0; stdout ''; requests []; steward []; log []
+E   assert [('D:\\Code W...reason', ...)] == []
+E     
+E     Left contains one more item: [0m([33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33mpython.exe[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mscripts[39;49;00m[33m\\[39;49;00m[33mmerge_steward.py[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--token-stdin[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mdequeue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m77[39;49;00m[33m'[39;49;00m, ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-not-utf-8] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-not-json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-not-an-object] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-another-mode] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+__ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-utf-8] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests []; steward [('enqueue-pr', ['77'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).wrapper
+__ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests []; steward [('enqueue-pr', ['77'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-an-object] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests []; steward [('enqueue-pr', ['77'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-another-mode] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; requests []; steward [('enqueue-pr', ['77'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['77'], 'github'),), messages=(), commands=()).wrapper
+__ test_an_unreadable_record_refuses_a_write_naming_it[create-pr-not-utf-8] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+___ test_an_unreadable_record_refuses_a_write_naming_it[create-pr-not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[create-pr-not-an-object] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[create-pr-another-mode] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:980: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+___________ test_open_pull_is_sent_only_when_not_required[required] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:1060: in test_open_pull_is_sent_only_when_not_required
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+___________ test_open_pull_is_sent_only_when_not_required[unasked] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:1060: in test_open_pull_is_sent_only_when_not_required
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+________ test_open_pull_is_sent_only_when_not_required[another-value] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:1060: in test_open_pull_is_sent_only_when_not_required
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+________ test_required_and_unasked_refuse_naming_the_answer[required] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:1102: in test_required_and_unasked_refuse_naming_the_answer
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_________ test_required_and_unasked_refuse_naming_the_answer[unasked] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:1102: in test_required_and_unasked_refuse_naming_the_answer
+    assert_sent_nothing(run=run)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_github_wrapper_no_commit.py:420: in assert_sent_nothing
+    assert run.exit_code == run.wrapper.EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).exit_code
+E    +  and   2 = <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'>.EXIT_REFUSED
+E    +    where <module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\github_wrapper.py'> = Run(wrapper=<module 'github_wrapper_no_commit_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\...ware-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), messages=(), commands=()).wrapper
+_ test_an_unreadable_record_refuses_a_write_naming_it[issue-comment-not-json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 501,\n  "body": "Claimed; working on it."\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "id": 501,\n  "body": "Claimed; working on it."\n}\n', stderr='', requests=(RecordedRequ...body=b'{"body": "Claimed; working on it.\\n\\n<!-- software-factory-framework -->"}'),), steward_calls=(), messages=()).exit_code
+_ test_an_unreadable_record_refuses_a_write_naming_it[issue-comment-not-utf-8] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 501,\n  "body": "Claimed; working on it."\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "id": 501,\n  "body": "Claimed; working on it."\n}\n', stderr='', requests=(RecordedRequ...body=b'{"body": "Claimed; working on it.\\n\\n<!-- software-factory-framework -->"}'),), steward_calls=(), messages=()).exit_code
+_ test_an_unreadable_record_refuses_a_write_naming_it[issue-comment-another-mode] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "id": 501,\n  "body": "Claimed; working on it."\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "id": 501,\n  "body": "Claimed; working on it."\n}\n', stderr='', requests=(RecordedRequ...body=b'{"body": "Claimed; working on it.\\n\\n<!-- software-factory-framework -->"}'),), steward_calls=(), messages=()).exit_code
+__ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; stderr ''; requests []; steward [('enqueue-pr', ['21'], 'gitlab')]; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['21'], 'gitlab'),), messages=()).exit_code
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-create] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/issues answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...POST https://gitlab.example.com/api/v4/projects/1/issues answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+__ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-utf-8] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; stderr ''; requests []; steward [('enqueue-pr', ['21'], 'gitlab')]; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['21'], 'gitlab'),), messages=()).exit_code
+_ test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-another-mode] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; stderr ''; requests []; steward [('enqueue-pr', ['21'], 'gitlab')]; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['21'], 'gitlab'),), messages=()).exit_code
+______ test_every_refused_verb_exits_2_and_sends_nothing[issue-comment] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...ps://gitlab.example.com/api/v4/projects/1/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues/7/notes answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+___ test_an_unreadable_record_refuses_a_write_naming_it[mr-create-not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...: "main", "title": "Fix the parser on an empty file", "remove_source_branch": true}'),), steward_calls=(), messages=()).exit_code
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-start] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/1/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+__ test_an_unreadable_record_refuses_a_write_naming_it[mr-create-not-utf-8] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...: "main", "title": "Fix the parser on an empty file", "remove_source_branch": true}'),), steward_calls=(), messages=()).exit_code
+_ test_an_unreadable_record_refuses_a_write_naming_it[mr-create-another-mode] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:784: in test_an_unreadable_record_refuses_a_write_naming_it
+    assert_refused(run=run, texts=(harness.shown_record, problem))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...: "main", "title": "Fix the parser on an empty file", "remove_source_branch": true}'),), steward_calls=(), messages=()).exit_code
+______ test_every_refused_verb_exits_2_and_sends_nothing[issue-release] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...jects/1/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_____ test_every_refused_verb_exits_2_and_sends_nothing[issue-label-add] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['PUT https://gitlab.example.com/api/v4/projects/1/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='PUT', url='https://gitlab.example.com/api/v4/...UT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+____ test_every_refused_verb_exits_2_and_sends_nothing[issue-label-remove] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['PUT https://gitlab.example.com/api/v4/projects/1/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='PUT', url='https://gitlab.example.com/api/v4/...UT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+________________ test_open_pull_is_sent_only_when_not_required ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:815: in test_open_pull_is_sent_only_when_not_required
+    assert run.exit_code == EXIT_REFUSED, f"disclosure {disclosure!r}: {outcome_of(run=run)}"
+E   AssertionError: disclosure 'required': exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...: "main", "title": "Fix the parser on an empty file", "remove_source_branch": true}'),), steward_calls=(), messages=()).exit_code
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-assign] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/user']; steward []; logged ['GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...), messages=('GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+________ test_required_and_unasked_refuse_naming_the_answer[required] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:828: in test_required_and_unasked_refuse_naming_the_answer
+    assert_refused(run=run, texts=(MR_CREATE_WORDS, harness.shown_record, *phrases))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...ps://gitlab.example.com/api/v4/projects/1/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/merge_requests answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_________ test_required_and_unasked_refuse_naming_the_answer[unasked] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:828: in test_required_and_unasked_refuse_naming_the_answer
+    assert_refused(run=run, texts=(MR_CREATE_WORDS, harness.shown_record, *phrases))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...ps://gitlab.example.com/api/v4/projects/1/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/merge_requests answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-close] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['PUT https://gitlab.example.com/api/v4/projects/1/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='PUT', url='https://gitlab.example.com/api/v4/...UT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_______ test_every_refused_verb_exits_2_and_sends_nothing[issue-reopen] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/1/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_______ test_every_refused_verb_exits_2_and_sends_nothing[label-create] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/labels', 'GET https://gitlab.example.com/api/v4/projects/1/labels/blocked']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/1/labels/blocked answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...ps://gitlab.example.com/api/v4/projects/1/labels/blocked answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/labels/blocked answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 GET https://gitlab.example.com/api/v4/projects/1/labels/blocked answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+________ test_every_refused_verb_exits_2_and_sends_nothing[mr-approve] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests/21/approve']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/merge_requests/21/approve answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4....example.com/api/v4/projects/1/merge_requests/21/approve answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/merge_requests/21/approve answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/merge_requests/21/approve answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_________ test_every_refused_verb_exits_2_and_sends_nothing[mr-merge] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['PUT https://gitlab.example.com/api/v4/projects/1/merge_requests/21/merge']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/1/merge_requests/21/merge answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='PUT', url='https://gitlab.example.com/api/v4/...ab.example.com/api/v4/projects/1/merge_requests/21/merge answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/merge_requests/21/merge answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 PUT https://gitlab.example.com/api/v4/projects/1/merge_requests/21/merge answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+________ test_every_refused_verb_exits_2_and_sends_nothing[enqueue-pr] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; stderr ''; requests []; steward [('enqueue-pr', ['21'], 'gitlab')]; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['21'], 'gitlab'),), messages=()).exit_code
+________ test_every_refused_verb_exits_2_and_sends_nothing[dequeue-pr] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; stderr ''; requests []; steward [('dequeue-pr', ['21', '--reason', 'withdrawn'], 'gitlab')]; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='', stderr='', requests=(), steward_calls=(('dequeue-pr', ['21', '--reason', 'withdrawn'], 'gitlab'),), messages=()).exit_code
+____ test_every_refused_verb_exits_2_and_sends_nothing[call-write-record] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:681: in test_every_refused_verb_exits_2_and_sends_nothing
+    assert_refused(run=run, texts=(verb_words(argv=argv), NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...ab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_____________________ test_every_subcommand_is_classified _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_wrapper_no_commit.py:691: in test_every_subcommand_is_classified
+    assert missing == [], f"{fx.WRAPPER_FILE} does not define design C3's {missing}"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\scripts\gitlab_wrapper.py does not define design C3's ['_no_commit_kind', 'REFUSED', 'OPENS_PULL']
+E   assert ['_no_commit_... 'OPENS_PULL'] == []
+E     
+E     Left contains 3 more items, first extra item: [0m[33m'[39;49;00m[33m_no_commit_kind[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_a_write_record_call_is_refused_and_a_read_record_call_is_sent ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:724: in test_a_write_record_call_is_refused_and_a_read_record_call_is_sent
+    assert_refused(run=run, texts=(CALL, NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='POST', url='https://gitlab.example.com/api/v4...ab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:532 POST https://gitlab.example.com/api/v4/projects/1/issues/7/add_spent_time answered 403: 403 Forbidden
+[1m[31mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:534 {"message": "403 Forbidden"}
+_____________ test_the_merge_request_update_record_is_not_refused _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:744: in test_the_merge_request_update_record_is_not_refused
+    assert_refused(run=run, texts=(CALL, NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file",\n  "description": "Refs #7\\n\\nThe change and its tests."\n}\n'; stderr ''; requests ['PUT https://gitlab.example.com/api/v4/projects/1/merge_requests/21']; steward []; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file",\n  "description": "Refs #7\\n\...b'{"description": "Refs #7\\n\\nThe change and its tests.", "state_event": "close"}'),), steward_calls=(), messages=()).exit_code
+_______________________ test_enqueue_starts_no_steward ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:768: in test_enqueue_starts_no_steward
+    assert_refused(run=run, texts=(ENQUEUE[0], NO_COMMIT_WORD, harness.shown_record))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_gitlab_wrapper_no_commit.py:602: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 0; stdout ''; stderr ''; requests []; steward [('enqueue-pr', ['21'], 'gitlab')]; logged []
+E   assert 0 == 2
+E    +  where 0 = Run(exit_code=0, stdout='', stderr='', requests=(), steward_calls=(('enqueue-pr', ['21'], 'gitlab'),), messages=()).exit_code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-assign]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[comment-issue]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[update-issue]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[create-issue]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[reopen-issue]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[start-issue]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[checklist-tick]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[release-issue]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[checklist-untick]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[label-add]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[checklist-tick-file]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[label-remove]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[checklist-untick-file]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[assign]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[label-create]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-start]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[approve-pr]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-release]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[merge-pr]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-label-add]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[enqueue-pr]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[dequeue-pr]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-label-remove]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[call-a-write-record]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_subcommand_is_classified
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_write_record_call_is_refused_and_a_read_record_call_is_sent[rest-write-refused]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_a_write_record_call_is_refused_and_a_read_record_call_is_sent[graphql-mutation-refused]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_enqueue_starts_no_steward[enqueue-pr]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_enqueue_starts_no_steward[dequeue-pr]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-not-utf-8]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-not-json]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-not-an-object]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[comment-issue-another-mode]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-utf-8]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-json]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-an-object]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-another-mode]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[create-pr-not-utf-8]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[create-pr-not-json]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[create-pr-not-an-object]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[create-pr-another-mode]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_open_pull_is_sent_only_when_not_required[required]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_open_pull_is_sent_only_when_not_required[unasked]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_open_pull_is_sent_only_when_not_required[another-value]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_required_and_unasked_refuse_naming_the_answer[required]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_required_and_unasked_refuse_naming_the_answer[unasked]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[issue-comment-not-json]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[issue-comment-not-utf-8]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[issue-comment-another-mode]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-json]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-create]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-not-utf-8]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[enqueue-pr-another-mode]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-comment]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[mr-create-not-json]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-start]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[mr-create-not-utf-8]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_an_unreadable_record_refuses_a_write_naming_it[mr-create-another-mode]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-release]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-label-add]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-label-remove]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_open_pull_is_sent_only_when_not_required
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-assign]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_required_and_unasked_refuse_naming_the_answer[required]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_required_and_unasked_refuse_naming_the_answer[unasked]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-close]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[issue-reopen]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[label-create]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[mr-approve]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[mr-merge]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[enqueue-pr]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[dequeue-pr]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_refused_verb_exits_2_and_sends_nothing[call-write-record]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_subcommand_is_classified
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_a_write_record_call_is_refused_and_a_read_record_call_is_sent
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_the_merge_request_update_record_is_not_refused
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_enqueue_starts_no_steward
+================= 77 failed, 810 passed in 198.23s (0:03:18) ==================
+exit=1

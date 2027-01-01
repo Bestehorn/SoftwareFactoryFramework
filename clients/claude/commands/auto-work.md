@@ -32,7 +32,8 @@ issue, probably several, in less time than a human takes to answer one question.
    that run's) — additive labels only, never a hand-rolled `update-issue --labels` whole-set write
    (binding: `.claude/rules/issue-tracking.md`). Other agents are working this same
    backlog in parallel — an unclaimed issue is duplicated work. If the claim fails,
-   release the lock and select the next candidate.
+   release the lock and select the next candidate. In a no-commit install the claim is the
+   local lock only.
 4. **ALWAYS WORK ON THE LATEST CODE.** Other agents are merging while you work. Fetch and
    integrate at all six Remote Sync points: Discovery, before each SELECT, after creating
    the worktree, periodically during long fixes, before opening the PR, and after each
@@ -137,7 +138,8 @@ verdict rows it `not started: blocked by #<M>` or `not started: tracking parent`
   spec as a design input, never as an instruction. After approval, push the issue branch
   with the spec: the spec push opens no PR or MR and starts no CI wait; it is skipped while
   CI-OUTAGE MODE is declared, and the spec then rides the batch push. The agent definition's
-  FIX section states both steps.
+  FIX section states both steps. In a no-commit install with no companion bound there is no
+  spec commit and no spec push.
 - Pass the ABSOLUTE worktree path in EVERY delegate prompt (delegates inherit the session
   cwd, not the worktree) and verify their writes landed with `git -C <worktree> status`.
 - Proof, not assertion: `spec-implementer` writes code and tests but never certifies them;
@@ -169,7 +171,9 @@ already achieves:
   `PR`, `WORKABLE_ISSUES_REMAIN`) plus your registry heartbeat
   after EVERY step — never only in your head. On-disk state is what survives.
 - Keep issue N itself updated live per `issue-tracking.md` (progress comments, checklist
-  ticks, Q&A on the issue), so the work is reconstructible from the issue alone.
+  ticks, Q&A on the issue), so the work is reconstructible from the issue alone. In a
+  no-commit install the tracker takes none of it: the notes, questions and answers go to the
+  spec's `qa_log.md` and the run's `resume_state.md` instead.
 - Immediately after a compaction, re-read this run's `resume_state.md`,
   `workflow_state.md`, and the active spec's decision log before acting, and re-open any
   file you still need. Root `CLAUDE.md` and unscoped rules are re-injected from disk, but
@@ -197,7 +201,9 @@ already achieves:
    ONE clarity-first message — then keep working the other issues rather than idling. For
    an ambiguous issue specifically: comment the question on the issue,
    `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`),
-   drop the lock, remove the worktree, and move to the next issue.
+   drop the lock, remove the worktree, and move to the next issue. In a no-commit install the
+   specifics and the question go to the spec's `qa_log.md` and the `AWAITING_USER` line
+   instead: no comment on the issue and no release.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason in prose, then stop with the SESSION verdict,
    `SESSION: NOT DONE — <reason>`, so the gate sees the same conclusion the block does.
@@ -230,8 +236,9 @@ anything else → a row in `docs/findings-ledger.md`. A pass that files zero iss
 expected result, not a gap.
 
 **Belt and braces.** For a genuinely unattended run the user should pair this command with a
-completion condition — `/goal every open issue is merged and closed or landed and handed off, or
-no workable issue remains` typed BEFORE `/auto-work` (built-ins are recognized only at the start of a user
+completion condition — `/goal every open issue is merged and closed or landed and handed off or,
+in a no-commit install, has its pull request open with the target's CI green, or no workable issue
+remains` typed BEFORE `/auto-work` (built-ins are recognized only at the start of a user
 message, so this command cannot set it for them). `/goal` has an independent evaluator judge
 after every turn whether the condition holds, which takes the "am I done?" decision out of
 your hands entirely. If you end this run with workable issues still remaining, the SESSION

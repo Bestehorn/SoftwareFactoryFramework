@@ -20,6 +20,9 @@ Unset = `direct` + `session`. Run `python scripts/framework_settings.py get deli
 lists every key.
 "PR" means a GitLab merge request on GitLab, and `#n` its `!iid` (the steward's machine lines keep the literal `PR #<n>` form on both hosts).
 
+A no-commit install has no row. The session opens the pull request, waits for every CI run of its head, and ends at
+`pull request open — target CI green`; the maintainers merge, and neither setting is read.
+
 ## 2. What the worker does before the push (everything the PR must carry)
 
 - The evidence (`evidence/REPORT.md`, the wave captures), the ledger rows (`memory_compile.py ledger add`), the
@@ -163,8 +166,8 @@ SESSION: CAN CLOSE — 1/1 issues delivered · tasks 9/10 (1 post-deploy) · 0 f
 | #1445 | landed — deploy check pending | 9/10 | #1532 landed | watcher |
 ```
 
-`CAN CLOSE` iff every row is `closed`, `landed — deploy check pending` or `filed`, nothing waits for the
-operator, and the close-out is done; `NEEDS YOU — <the one decision or action>` iff a substantive
+`CAN CLOSE` iff every row is `closed`, `landed — deploy check pending` or `filed` (in a no-commit install also
+`pull request open — target CI green`), nothing waits for the operator, and the close-out is done; `NEEDS YOU — <the one decision or action>` iff a substantive
 `AWAITING_USER` is recorded; `NOT DONE — <what is left and who has it>` otherwise. Nothing after the table.
 The `session-verdict` Stop gate refuses a released run's turn-end without it; in the Claude desktop app the
 `wrap_up` recap repeats the SESSION line verbatim and the closing message IS the block.

@@ -9,7 +9,9 @@ The goal: **the issue is the durable, shared record of the work.** At any moment
 other agent or human must be able to pick it up and continue — progress, decisions,
 questions, answers, and remaining work are kept ON THE ISSUE, updated continuously.
 Trackers differ (GitHub, GitLab): use what the wrapper/host supports, skip a missing
-optional field cleanly and note it — never treat one as a blocker.
+optional field cleanly and note it — never treat one as a blocker; in a no-commit install
+the target's tracker takes no write: the claim is the local lock, and the notes, questions
+and answers go to the spec's `qa_log.md` and the run's `resume_state.md`.
 
 ## Checklists
 

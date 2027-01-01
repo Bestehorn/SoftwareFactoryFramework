@@ -1,0 +1,271 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py test/test_install_mode_agreement.py test/test_framework_root_agreement.py src/hooks/tests/test_hook_state_lib.py src/hooks/tests/test_dispatcher.py test/test_git_hooks.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [676 items]
+
+.......................FF..F.FFFFFFFFFFFF............................... [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 31%]
+........................................................................ [ 42%]
+........................................................................ [ 53%]
+........................................................................ [ 63%]
+........................................................................ [ 74%]
+........................................................................ [ 85%]
+........................................................................ [ 95%]
+..........FFF...............                                             [100%]
+================================== FAILURES ===================================
+__________________ test_set_records_the_disclosure[required] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_install_mode.py:791: in test_set_records_the_disclosure
+    assert recorded == Outcome(code=EXIT_OK, out=recorded_output(mode=MODE_NO_COMMIT, disclosure=answer))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...e required\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure required
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure
+________________ test_set_records_the_disclosure[not-required] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_install_mode.py:791: in test_set_records_the_disclosure
+    assert recorded == Outcome(code=EXIT_OK, out=recorded_output(mode=MODE_NO_COMMIT, disclosure=answer))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...t-required\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure not-required
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure
+_ test_committed_with_disclosure_is_refused_and_writes_nothing[required-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_install_mode.py:836: in test_committed_with_disclosure_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure required
+_ test_committed_with_disclosure_is_refused_and_writes_nothing[required-a-no-commit-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_install_mode.py:836: in test_committed_with_disclosure_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure required
+_ test_committed_with_disclosure_is_refused_and_writes_nothing[not-required-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_install_mode.py:836: in test_committed_with_disclosure_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure not-required
+_ test_committed_with_disclosure_is_refused_and_writes_nothing[not-required-a-no-commit-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\payload\test\test_install_mode.py:836: in test_committed_with_disclosure_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --disclosure not-required
+________ test_get_disclosure_prints_each_answer_and_unasked[required] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:848: in test_get_disclosure_prints_each_answer_and_unasked
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_26' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+______ test_get_disclosure_prints_each_answer_and_unasked[not-required] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:848: in test_get_disclosure_prints_each_answer_and_unasked
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_27' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+________ test_get_disclosure_prints_each_answer_and_unasked[no-member] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:848: in test_get_disclosure_prints_each_answer_and_unasked
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_28' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+________ test_get_disclosure_prints_each_answer_and_unasked[no-record] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:848: in test_get_disclosure_prints_each_answer_and_unasked
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_29' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+____ test_a_bad_disclosure_member_exits_1_naming_the_record[another-value] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:871: in test_a_bad_disclosure_member_exits_1_naming_the_record
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_30' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+__ test_a_bad_disclosure_member_exits_1_naming_the_record[the-unasked-state] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:871: in test_a_bad_disclosure_member_exits_1_naming_the_record
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_31' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+______ test_a_bad_disclosure_member_exits_1_naming_the_record[a-number] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:871: in test_a_bad_disclosure_member_exits_1_naming_the_record
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_32' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+_______ test_a_bad_disclosure_member_exits_1_naming_the_record[a-null] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:871: in test_a_bad_disclosure_member_exits_1_naming_the_record
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_33' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+______ test_a_bad_disclosure_member_exits_1_naming_the_record[not-json] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:871: in test_a_bad_disclosure_member_exits_1_naming_the_record
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:624: in load_disclosure_reader
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+E   AssertionError: install_mode.py defines no read_disclosure (issue #172 design C2)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_under_test_34' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-172\\src\\payload\\scripts\\install_mode.py'>, 'read_disclosure')
+________________ test_the_hook_reader_agrees_with_install_mode ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_agreement.py:593: in test_the_hook_reader_agrees_with_install_mode
+    @given(case=RECORD_CASES)
+                   ^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_install_mode_agreement.py:619: in test_the_hook_reader_agrees_with_install_mode
+    found = agreement_readers()
+            ^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_agreement.py:342: in agreement_readers
+    require(module=lib, names=(NAME_RECORDED_INSTALL_MODE,), what="hooklib (design C1)")
+test\test_install_mode_agreement.py:328: in require
+    assert not missing, f"{what} defines no {missing}"
+E   AssertionError: hooklib (design C1) defines no ['recorded_install_mode']
+E   assert not ['recorded_install_mode']
+E   (note: 20 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_hook_reader_agrees_with_install_mode(
+E       agreement_layout=Layout(main=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-361/popen-gw1/agreement0/main'),
+E        linked=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-361/popen-gw1/agreement0/linked'),
+E        plain=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-361/popen-gw1/agreement0/plain')),
+E       case=RecordCase(kind='bytes', data=b'', recipe=''),
+E   )
+______________________ test_the_reader_copies_are_equal _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_agreement.py:638: in test_the_reader_copies_are_equal
+    require(module=lib, names=[copy for copy, _ in COPIED_CONSTANTS], what="hooklib (design C1)")
+test\test_install_mode_agreement.py:328: in require
+    assert not missing, f"{what} defines no {missing}"
+E   AssertionError: hooklib (design C1) defines no ['INSTALL_MODE_RECORD_FILENAME', 'INSTALL_MODE_FIELD', 'INSTALL_MODES', 'INSTALL_MODE_NO_COMMIT']
+E   assert not ['INSTALL_MODE_RECORD_FILENAME', 'INSTALL_MODE_FIELD', 'INSTALL_MODES', 'INSTALL_MODE_NO_COMMIT']
+______________________ test_the_reader_starts_no_process ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_agreement.py:673: in test_the_reader_starts_no_process
+    reader = hook_reader()
+             ^^^^^^^^^^^^^
+test\test_install_mode_agreement.py:334: in hook_reader
+    require(module=lib, names=(NAME_RECORDED_INSTALL_MODE,), what="hooklib (design C1)")
+test\test_install_mode_agreement.py:328: in require
+    assert not missing, f"{what} defines no {missing}"
+E   AssertionError: hooklib (design C1) defines no ['recorded_install_mode']
+E   assert not ['recorded_install_mode']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_disclosure[required]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_disclosure[not-required]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_disclosure_is_refused_and_writes_nothing[required-no-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_disclosure_is_refused_and_writes_nothing[required-a-no-commit-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_disclosure_is_refused_and_writes_nothing[not-required-no-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_disclosure_is_refused_and_writes_nothing[not-required-a-no-commit-record]
+FAILED src/payload/test/test_install_mode.py::test_get_disclosure_prints_each_answer_and_unasked[required]
+FAILED src/payload/test/test_install_mode.py::test_get_disclosure_prints_each_answer_and_unasked[not-required]
+FAILED src/payload/test/test_install_mode.py::test_get_disclosure_prints_each_answer_and_unasked[no-member]
+FAILED src/payload/test/test_install_mode.py::test_get_disclosure_prints_each_answer_and_unasked[no-record]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_disclosure_member_exits_1_naming_the_record[another-value]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_disclosure_member_exits_1_naming_the_record[the-unasked-state]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_disclosure_member_exits_1_naming_the_record[a-number]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_disclosure_member_exits_1_naming_the_record[a-null]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_disclosure_member_exits_1_naming_the_record[not-json]
+FAILED test/test_install_mode_agreement.py::test_the_hook_reader_agrees_with_install_mode
+FAILED test/test_install_mode_agreement.py::test_the_reader_copies_are_equal
+FAILED test/test_install_mode_agreement.py::test_the_reader_starts_no_process
+================= 18 failed, 658 passed in 407.88s (0:06:47) ==================
+exit=1

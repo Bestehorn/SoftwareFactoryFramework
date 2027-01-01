@@ -245,7 +245,9 @@ D2. **ISSUE_MECHANISM.** Detect the wrapper script first (`scripts/*github*wrapp
     and stop with the SESSION verdict, `SESSION: NOT DONE — no git wrapper script; …`.
 D3. **Conventions.** Record the "in progress" convention (default: an issue is in
     progress if it has any assignee OR a label matching `in-progress`/`in progress`/
-    `wip`/`doing`; the setup prompt may override this). Record the DELIVERY MODE from
+    `wip`/`doing`; the setup prompt may override this). Record the INSTALL MODE, read once with
+    `python scripts/install_mode.py get`; where it prints `no-commit`, "The no-commit install" below replaces the
+    parts of the phases it names. Outside a no-commit install, record the DELIVERY MODE from
     `python scripts/framework_settings.py get delivery.merge` and `get delivery.verification` (defaults
     `direct`, `session`; `.claude/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
     self-approve+merge if branch protection allows, else poll for approval). Arm the run watchdog
@@ -260,6 +262,30 @@ D5. **Initial fetch.** `git fetch origin --prune --no-auto-gc` so your local
     `origin/<main>` tracking ref reflects the remote. You reason and branch off
     `origin/<main>`; you never fast-forward the local `main` branch. Then enter the loop
     at LOAD_ISSUES.
+
+# The no-commit install
+
+Where D3's `install_mode.py get` printed `no-commit`, this section maps the **No-commit install** block of
+`/work-issue` (`.claude/commands/work-issue.md`) onto the phases, and replaces the parts of them it names. In a
+committed install none of it applies, and every phase reads as written.
+
+- Remote Sync 1c runs no `framework_update_issue.py file`; 3b.e's conflict note goes to `qa_log.md`; discipline C
+  writes a ledger row.
+- SELECT takes no `framework-update` issue. Its steps 1 and 3 skip an issue whose `.locks/issue-<N>.lock` exists,
+  whatever its owner's state, and its step 4 is the local lock only.
+- CLASSIFY and FIX step 1 write their questions to `qa_log.md`. An unbound FIX runs no SPEC PUSH, and its ledger rows
+  and lessons stay uncommitted in the main checkout's hidden files.
+- PROOF_GATE's whole-suite verdict is the pre-push hook's local run (#179).
+- DOCUMENT adds no note and no tick. PR step 2 stages code and tests. PR step 3 runs only after the work-issue
+  block's `install_mode.py get --disclosure` check, with its rows and `AWAITING_USER` lines; the run runs no
+  `install_mode.py set`. PR step 4 uses the no-commit body.
+- PR step 5 is not run, and neither delivery setting is read. PR step 6's wait is the CI wait of the head as the
+  work-issue block states it (`ci runs --sha`; GitLab `mr checks`, a listing taken after a push leaving out every
+  pipeline that a listing taken before that push held; the second listing; the `blocked` rows), and it ends at the end
+  state, not at QUEUE, HAND_OFF or MERGE_CLEANUP. A single-issue run then records `Phase: DONE` and
+  `Status: COMPLETED`; a loop marks X `pull request open` in `issue_queue.md` and continues at refresh → LOAD_ISSUES.
+- QUEUE, HAND_OFF, MERGE_CLEANUP and RESOLVE are not run. Each no-commit issue's close-out keeps its worktree, branch,
+  remote branch where one exists and lock, and pushes nothing.
 
 # The Outer Loop (issue lifecycle)
 
@@ -1045,7 +1071,8 @@ That is a SPECIMEN with real-shaped values: copy its skeleton verbatim and swap 
 
 - **The head — arithmetic, not judgement; one of exactly three.** `SESSION: CAN CLOSE — <d>/<n> issues
   delivered · tasks <t>/<T> (<p> post-deploy) · <k> filed` when every row is `closed`, `landed — deploy check
-  pending` or `filed`, nothing waits for the operator, and the close-out is done. `SESSION: NEEDS YOU — <the
+  pending`, `filed` or, in a no-commit install, `pull request open — target CI green`, nothing waits for the
+  operator, and the close-out is done. `SESSION: NEEDS YOU — <the
   one decision or action>` exactly when a substantive `AWAITING_USER` is recorded (two questions: both, short,
   in that one line). `SESSION: NOT DONE — <what is left and who has it>` otherwise — a FAILED run included
   (`NOT DONE — no git wrapper script; the run cannot start`). At most 160 characters after the dash.
@@ -1053,16 +1080,17 @@ That is a SPECIMEN with real-shaped values: copy its skeleton verbatim and swap 
   ascending — never an issue it merely listed or passed over in SELECT.
 - **Now** — exactly one of: `closed` (landed and closed, checklist complete); `landed — deploy check pending`
   (its PR landed on the trunk, only `(post-deploy)` items open — `check-handoff` passed — the verdict watcher
-  closes it); `returned: <why>` (the queue gave it back and it is not fixed yet); `blocked: <why>` (escalated,
+  closes it); `pull request open — target CI green` (no-commit install: the pull request is open on the target,
+  every CI run of its head passed, the maintainers merge); `returned: <why>` (the queue gave it back and it is not fixed yet); `blocked: <why>` (escalated,
   `AWAITING_USER` recorded and posted on the issue, or released as too ambiguous); `filed` (discipline C, via
   `issue-intake-agent`); `not started: <why>` (a NAMED issue found closed, held by a sibling run or absent, or
   not claimed because it is `blocked by #<M>`, an open blocked-by dependency, or a `tracking parent` with an
   open sub-issue). A queued PR that has not landed is never `closed` and never `landed`:
   `blocked: PR #<n> not landed after 3 h`.
 - **Tasks.** `<ticked>/<total>` from a FRESH re-read of the issue body; `0/0` without a checklist; `—` on
-  `filed` and `not started`. A `closed` row with ticked < total is a wrong close (RESOLVE), not a smaller one.
+  `filed`, `not started` and `pull request open — target CI green`. A `closed` row with ticked < total is a wrong close (RESOLVE), not a smaller one.
 - **PR.** `#<n> landed` (GitLab: `!<iid> landed`), `#<n> queued`, `#<n> open`, or `—`.
-- **Next** — who acts next: `—` (nobody), `watcher`, `you`, `backlog`, or the owning issue (`#566`).
+- **Next** — who acts next: `—` (nobody), `watcher`, `you`, `backlog`, `maintainers`, or the owning issue (`#566`).
 - **No trailer lines** (no Cleanup / State / Backlog lines): what the close-out found is `/close-session`'s
   table, and the run state is on disk.
 - **In the Claude desktop app** the `wrap_up` recap repeats the SESSION line verbatim, and the closing message

@@ -77,7 +77,8 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    continues whatever it exits. It runs once and is never re-issued: its 11 is a held
    release, not a wait's timeout. When it exits 10, run
    `python scripts/framework_update_issue.py file` once from the project root; it files or finds
-   the release's update issue, and the step continues whatever that exits too.
+   the release's update issue, and the step continues whatever that exits too. In a no-commit
+   install the step runs no `framework_update_issue.py file`.
 3. APPEND a block reconciling every field that disagreed, and append a `DL-NNN` entry naming
    what diverged and which side you took.
 4. If no state file exists at all, work out the current task from the git branch, the working
@@ -94,7 +95,8 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    loop); returned as `needs-rework` / `queue-failed` → the issue is yours again: re-claim, fix, re-enqueue,
    wait; merged but not cleaned →
    resume at MERGE_CLEANUP; issue closed → RESOLVE then the next iteration; between issues →
-   LOAD_ISSUES.
+   LOAD_ISSUES. In a no-commit install this step re-claims and re-enqueues nothing, and a
+   green pull request goes to the end state, not to QUEUE.
 
 **Re-apply the session title once** (Claude desktop app; `.claude/docs/session-title.md` is the rule): from the
 reconciled state — the subject from `SESSION_ISSUES` (or `MODE`, or `CURRENT_SPEC`), the activity from `Phase` in
@@ -125,7 +127,9 @@ never redo a step the evidence shows is done. If an issue is in flight, drive it
 definition of done — merged and closed, or, under the steward or watcher mode (`delivery.merge` is
 `steward`, or `delivery.verification` is `watcher`), LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed,
 tests green with captured evidence, the PR landed, `check-handoff` passed, worktree and local branch torn
-down, the hand-off note posted), then the SESSION verdict. Honor the agent definition's mandates
+down, the hand-off note posted), then the SESSION verdict. In a no-commit install the definition
+of done is the end state `pull request open — target CI green` instead: the pull request open on
+the target, every CI run of its head passed, the maintainers merge. Honor the agent definition's mandates
 throughout: complete command output (`no-output-shortening.md`), evidence for every claim and
 never assertion (`no-guessing.md`; the implementer never certifies its own work), no
 workarounds, wrapper-only remote operations, delegate EVERY conflict to `code-merge-reviewer`,

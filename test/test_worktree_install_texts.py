@@ -26,7 +26,7 @@ mode right after a flow's ``git worktree add``. One parametrized test per proper
   "worktree, with its carried install". ``test_a_teardown_keeps_todays_commands`` (a pin: green before and after this
   change's texts): each teardown passage still holds today's removal, and none names ``worktree-install``.
 - T4, P-7.2 (AC-7.2): ``test_rule_8_no_longer_lists_the_worktree_install``: the one sentence of setup's Rule 8 that
-  says "lacks capabilities" names ``#183`` and ``#172`` and not ``#178``.
+  says "lacks capabilities" names ``#183`` and not ``#178`` (issue #172's design C6 removed ``#172`` from it).
   ``test_a_setup_worktree_paragraph_names_the_step``: one sentence of Part 13's paragraph "Per issue the orchestrator
   works in a git worktree" and one of Part 13.1b's item 3 each name the ``no-commit mode`` and the step's command.
 - T5, P-8.2 (UB-4): ``test_the_claim_gate_sees_the_worktree_add_and_not_the_step``: in each creation passage,
@@ -222,7 +222,8 @@ PLAIN_REMOVE = "git worktree remove"
 
 # T4, P-7.2: Rule 8's sentence and the step named in the setup prompt's worktree paragraphs.
 LACKS_CAPABILITIES = "lacks capabilities"
-STILL_NOT_AVAILABLE = ("#183", "#172")
+# #172's design C6 ends the list at the update of this install, the work session having shipped.
+STILL_NOT_AVAILABLE = ("#183",)
 WORKTREE_INSTALL_ISSUE = "#178"
 # D8 writes `issue-<n>`; item 3's own text writes `issue-<X>`: either placeholder names the step.
 STEP_COMMAND_ANY_ISSUE = "python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<"

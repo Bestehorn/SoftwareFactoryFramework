@@ -1,13 +1,18 @@
 """Tests for scripts/install_mode.py, the mode script of the no-commit install (issue #177, design D2 to D4): the unit
-clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2; and
-``hidden_paths``, the paths of the hidden install (issue #180, its design D2 and § Test plan, AC-2.3).
+clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2;
+``hidden_paths``, the paths of the hidden install (issue #180, its design D2 and § Test plan, AC-2.3); and the
+``disclosure`` member of the mode record (issue #172, its design C2 and § Correctness Properties, AC-6.1 to AC-6.3).
 
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, after asserting that
 the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test ends (``Clone`` is
 a dataclass, and ``dataclasses`` reads a class's module from there), as ``test_framework_update_issue.load_by_path``
 does, and reads each name only after an ``assert hasattr`` naming it. The AC-2.2 property loads it the same way inside
 its ``@given`` body, through ``pytest.MonkeyPatch.context()``. A missing script fails each row on that assertion, never
-at collection.
+at collection. The #172 rows that call ``read_disclosure`` assert it after ``main``, ``Clone`` and ``ModeRecordError``
+(``load_disclosure_reader``); the #172 row that calls ``record_mode`` with a disclosure that is no answer, which
+``set``'s ``--disclosure`` choices never pass on, asserts ``Clone``, ``ModeRecordError`` and ``record_mode``; the other
+#172 rows run ``set`` and ``get`` through ``main`` alone, so an option the parser does not take ends in argparse's usage
+exit, 2, which their exit-status assertion reads.
 
 Seams: ``main(argv=...)`` runs one command in-process from the working directory, the project root (design D1); its
 standard output is captured with ``contextlib.redirect_stdout``, since ``_emit`` writes to ``sys.stdout`` as
@@ -106,6 +111,16 @@ NAME_CLONE = "Clone"
 NAME_HIDDEN_PATHS = "hidden_paths"
 #: The names the #180 rows read: `Clone.at` to find the clone, `hidden_paths` to read it.
 HIDDEN_PATHS_NAMES = (NAME_CLONE, NAME_HIDDEN_PATHS)
+NAME_MODE_RECORD_ERROR = "ModeRecordError"
+NAME_READ_DISCLOSURE = "read_disclosure"
+NAME_RECORD_MODE = "record_mode"
+#: The names the #172 row that calls `record_mode` reads: `Clone.at` to find the clone, the error it raises, and the
+#: writer itself (issue #172 design C2).
+RECORD_MODE_NAMES = (NAME_CLONE, NAME_MODE_RECORD_ERROR, NAME_RECORD_MODE)
+#: The names the #172 rows read besides `read_disclosure`: `main`, `Clone.at` to find the clone, and the error
+#: `read_disclosure` raises (issue #172 design C2).
+DISCLOSURE_NAMES = (NAME_MAIN, NAME_CLONE, NAME_MODE_RECORD_ERROR)
+MISSING_READ_DISCLOSURE = f"{SCRIPT.name} defines no {NAME_READ_DISCLOSURE} (issue #172 design C2)"
 
 # --- The command line (design D3) -----------------------------------------------------------------------------------
 CMD_GET = "get"
@@ -116,6 +131,7 @@ CMD_INSTRUCTIONS = "instructions"
 OPTION_MODE = "--mode"
 OPTION_LINE = "--line"
 OPTION_FROM = "--from"
+OPTION_DISCLOSURE = "--disclosure"
 MODE_COMMITTED = "committed"
 MODE_NO_COMMIT = "no-commit"
 STATE_NOT_INSTALLED = "not-installed"
@@ -125,6 +141,8 @@ MODE_CHANGE_IDS = ("committed-to-no-commit", "no-commit-to-committed")
 WORD_RECORDED = "recorded"
 WORD_EXCLUDED = "excluded"
 WORD_WROTE = "wrote"
+#: Design C2: `set` given `--disclosure` prints `recorded disclosure <answer>` after `recorded <mode>`.
+WORD_RECORDED_DISCLOSURE = f"{WORD_RECORDED} disclosure"
 WRITING_COMMANDS = (CMD_MARKER, CMD_INSTRUCTIONS)
 
 # --- The files (design D2 to D4) ------------------------------------------------------------------------------------
@@ -152,6 +170,16 @@ STAGING_DIR_NAME = "staging"
 SOURCE_FILENAME = "root-instructions.md"
 HOOKS_DIR_NAME = "no-hooks"
 PROPERTY_BASE_NAME = "exclude-property"
+
+# --- The disclosure member of the mode record (issue #172, design C2) -------------------------------------------------
+FIELD_DISCLOSURE = "disclosure"
+DISCLOSURE_REQUIRED = "required"
+DISCLOSURE_NOT_REQUIRED = "not-required"
+DISCLOSURES = (DISCLOSURE_REQUIRED, DISCLOSURE_NOT_REQUIRED)
+#: What `get --disclosure` prints where the record or its `disclosure` member is absent (requirements Glossary).
+STATE_UNASKED = "unasked"
+OTHER_DISCLOSURE = "optional"
+NUMBER_DISCLOSURE = 1
 
 # --- Fixed contents -------------------------------------------------------------------------------------------------
 SEEDED_EXCLUDE = b"# the clone's own lines\n/kept-by-the-operator\n"
@@ -323,6 +351,19 @@ def record_bytes(*, mode: str) -> bytes:
     return json_bytes(document={FIELD_MODE: mode})
 
 
+def disclosure_record_bytes(*, mode: str, disclosure: object) -> bytes:
+    """Design C2's record holding `mode`, then `disclosure`: one JSON object, indent 2, LF."""
+    return json_bytes(document={FIELD_MODE: mode, FIELD_DISCLOSURE: disclosure})
+
+
+def recorded_output(*, mode: str, disclosure: Optional[str] = None) -> str:
+    """Design C2: `set` prints `recorded <mode>`, then `recorded disclosure <answer>` where `--disclosure` was given."""
+    lines = [f"{WORD_RECORDED} {mode}"]
+    if disclosure is not None:
+        lines.append(f"{WORD_RECORDED_DISCLOSURE} {disclosure}")
+    return NO_OUTPUT.join(one_line(text=line) for line in lines)
+
+
 def whole_lines(*, data: bytes) -> List[bytes]:
     """The whole lines of an exclude file as design D3 reads them: split at each line feed, a last line with no line
     feed included, one carriage return at a line's end dropped."""
@@ -372,6 +413,42 @@ INSTRUCTIONS_CASES: Tuple[Tuple[bool, str, str, int], ...] = (
     (True, SOURCE_TEXT_WITH_IMPORT, f"{SOURCE_TEXT_WITH_IMPORT}{LINE_FEED}", 1),
 )
 INSTRUCTIONS_CASE_IDS = ("agents-md-imported-first", "no-agents-md-no-import", "import-already-in-file")
+#: AC-6.2: the record before a refused `set`: none, or one holding `no-commit` and the answer `not-required`.
+PRIOR_RECORDS: Tuple[Optional[bytes], ...] = (
+    None,
+    disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=DISCLOSURE_NOT_REQUIRED),
+)
+PRIOR_RECORD_IDS = ("no-record", "a-no-commit-record")
+#: AC-6.3, design C2: a record's bytes (None: no record) and what `get --disclosure` prints for it: the `disclosure`
+#: member, or `unasked` for a record without the member and for no record.
+DISCLOSURE_ANSWERS: Tuple[Tuple[Optional[bytes], str], ...] = (
+    (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=DISCLOSURE_REQUIRED), DISCLOSURE_REQUIRED),
+    (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=DISCLOSURE_NOT_REQUIRED), DISCLOSURE_NOT_REQUIRED),
+    (record_bytes(mode=MODE_NO_COMMIT), STATE_UNASKED),
+    (None, STATE_UNASKED),
+)
+DISCLOSURE_ANSWER_IDS = ("required", "not-required", "no-member", "no-record")
+#: AC-6.3, design C2: records whose `disclosure` member is no answer (another word, the state `unasked` itself, a
+#: number, null: each a member outside `required` and `not-required`), and a record that is not JSON.
+BAD_DISCLOSURE_RECORDS: Tuple[Tuple[bytes, str], ...] = (
+    (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=OTHER_DISCLOSURE), "another-value"),
+    (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=STATE_UNASKED), "the-unasked-state"),
+    (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=NUMBER_DISCLOSURE), "a-number"),
+    (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=None), "a-null"),
+    (NOT_JSON_BYTES, "not-json"),
+)
+#: Design C2 ("A disclosure outside `DISCLOSURES` raises it too"): values `record_mode` is given with `no-commit` that
+#: are no answer: another word, the empty text, an answer in another case, an answer with an underscore for its hyphen,
+#: and the state `unasked`, which `get --disclosure` prints but no record holds.
+NO_ANSWER_DISCLOSURES: Tuple[Tuple[str, str], ...] = (
+    ("maybe", "another-word"),
+    ("", "empty"),
+    ("Required", "another-case"),
+    ("not_required", "an-underscore"),
+    (STATE_UNASKED, "the-unasked-state"),
+)
+#: What every refusal of `record_mode` says, so the operator knows the record was left as it was.
+NOTHING_WRITTEN = "nothing was written"
 
 
 # --- Files ----------------------------------------------------------------------------------------------------------
@@ -558,6 +635,14 @@ def load_script(*, monkeypatch: pytest.MonkeyPatch, names: Sequence[str] = (NAME
     return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
 
 
+def load_disclosure_reader(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The script, with `main`, `Clone` and `ModeRecordError` asserted, then `read_disclosure`, the reader the
+    wrappers call (issue #172 design C2, C3 step 4)."""
+    module = load_script(monkeypatch=monkeypatch, names=DISCLOSURE_NAMES)
+    assert hasattr(module, NAME_READ_DISCLOSURE), MISSING_READ_DISCLOSURE
+    return module
+
+
 @dataclass(frozen=True)
 class Outcome:
     """One in-process run of `main`: its exit code and its standard output."""
@@ -701,6 +786,155 @@ def test_get_outside_git_exits_1(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     answered = run_main(module=module, root=outside, argv=[CMD_GET], monkeypatch=monkeypatch)
 
     assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+
+
+# --- AC-6.1 to AC-6.3 (issue #172, design C2): the disclosure member --------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="answer", argvalues=DISCLOSURES)
+def test_set_records_the_disclosure(answer: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-6.1, design C2: over a record holding `committed`, `set --mode no-commit --disclosure <answer>` prints
+    `recorded no-commit`, then `recorded disclosure <answer>`, and replaces the record with one JSON object holding
+    `mode`, then `disclosure`, indent 2 and LF; `get` then prints the mode, and `get --disclosure` the answer."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    write_bytes(path=record, data=record_bytes(mode=MODE_COMMITTED))
+    argv = [CMD_SET, OPTION_MODE, MODE_NO_COMMIT, OPTION_DISCLOSURE, answer]
+
+    recorded = run_main(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
+    mode = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+    disclosure = run_main(module=module, root=project, argv=[CMD_GET, OPTION_DISCLOSURE], monkeypatch=monkeypatch)
+
+    assert recorded == Outcome(code=EXIT_OK, out=recorded_output(mode=MODE_NO_COMMIT, disclosure=answer))
+    assert read_or_absent(path=record) == disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=answer)
+    assert mode == Outcome(code=EXIT_OK, out=one_line(text=MODE_NO_COMMIT))
+    assert disclosure == Outcome(code=EXIT_OK, out=one_line(text=answer))
+
+
+@pytest.mark.parametrize(argnames="mode", argvalues=MODES)
+def test_set_without_disclosure_writes_the_mode_only(
+    mode: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-6.1, design C2: over a record holding `no-commit` and the answer `required`, seeded as bytes, `set --mode
+    <mode>` with no `--disclosure` prints `recorded <mode>` alone and replaces the record with the object holding
+    `mode` only, as it did before the member existed: no answer is carried over. It passes before the change as
+    well."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    write_bytes(path=record, data=disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=DISCLOSURE_REQUIRED))
+
+    recorded = run_main(module=module, root=project, argv=[CMD_SET, OPTION_MODE, mode], monkeypatch=monkeypatch)
+
+    assert recorded == Outcome(code=EXIT_OK, out=recorded_output(mode=mode))
+    assert read_or_absent(path=record) == record_bytes(mode=mode)
+
+
+@pytest.mark.parametrize(argnames="prior", argvalues=PRIOR_RECORDS, ids=PRIOR_RECORD_IDS)
+@pytest.mark.parametrize(argnames="answer", argvalues=DISCLOSURES)
+def test_committed_with_disclosure_is_refused_and_writes_nothing(
+    answer: str,
+    prior: Optional[bytes],
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-6.2, design C2: `set --mode committed --disclosure <answer>` exits 1, prints nothing and logs an error naming
+    `--disclosure`; the record stays as it was, absent or byte-identical."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    if prior is not None:
+        write_bytes(path=record, data=prior)
+    argv = [CMD_SET, OPTION_MODE, MODE_COMMITTED, OPTION_DISCLOSURE, answer]
+
+    refused = run_main(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
+
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert OPTION_DISCLOSURE in caplog.text, f"the error does not name {OPTION_DISCLOSURE}: {caplog.text!r}"
+    assert read_or_absent(path=record) == prior, f"the refused set changed {record}"
+
+
+@pytest.mark.parametrize(argnames=("data", "answer"), argvalues=DISCLOSURE_ANSWERS, ids=DISCLOSURE_ANSWER_IDS)
+def test_get_disclosure_prints_each_answer_and_unasked(
+    data: Optional[bytes], answer: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-6.3, design C2: `get --disclosure` prints the record's `disclosure` member, `required` or `not-required`, and
+    `unasked` for a record without the member and for no record; `read_disclosure`, which the wrappers call, gives the
+    same answer."""
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+    project = repos.repository()
+    if data is not None:
+        write_bytes(path=record_path(common=repos.common(project=project)), data=data)
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET, OPTION_DISCLOSURE], monkeypatch=monkeypatch)
+    read = module.read_disclosure(clone=module.Clone.at(root=project))
+
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=answer))
+    assert read == answer, f"read_disclosure gave {read!r}, expected {answer!r}"
+
+
+@pytest.mark.parametrize(
+    argnames="data",
+    argvalues=[data for data, _ in BAD_DISCLOSURE_RECORDS],
+    ids=[label for _, label in BAD_DISCLOSURE_RECORDS],
+)
+def test_a_bad_disclosure_member_exits_1_naming_the_record(
+    data: bytes, repos: Repositories, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-6.3, design C2: a record whose `disclosure` member holds another value, or that is not JSON, makes `get
+    --disclosure` exit 1, print nothing and log an error naming `framework-install-mode.json`; `read_disclosure`
+    raises `ModeRecordError` naming it."""
+    module = load_disclosure_reader(monkeypatch=monkeypatch)
+    project = repos.repository()
+    write_bytes(path=record_path(common=repos.common(project=project)), data=data)
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET, OPTION_DISCLOSURE], monkeypatch=monkeypatch)
+    with pytest.raises(expected_exception=module.ModeRecordError) as caught:
+        module.read_disclosure(clone=module.Clone.at(root=project))
+
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert RECORD_FILENAME in caplog.text, f"the error does not name {RECORD_FILENAME}: {caplog.text!r}"
+    assert RECORD_FILENAME in caught.value.message, (
+        f"the error does not name {RECORD_FILENAME}: {caught.value.message!r}"
+    )
+
+
+@pytest.mark.parametrize(argnames="prior", argvalues=PRIOR_RECORDS, ids=PRIOR_RECORD_IDS)
+@pytest.mark.parametrize(
+    argnames="value",
+    argvalues=[value for value, _ in NO_ANSWER_DISCLOSURES],
+    ids=[label for _, label in NO_ANSWER_DISCLOSURES],
+)
+def test_record_mode_refuses_a_disclosure_that_is_no_answer(
+    value: str, prior: Optional[bytes], repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-6.1, design C2 ("A disclosure outside `DISCLOSURES` raises it too"): `record_mode(mode="no-commit",
+    disclosure=<value>)` for a value that is neither `required` nor `not-required` raises `ModeRecordError`, whose
+    message names `--disclosure`, the value as `repr` writes it (so the empty value is named too) and says nothing was
+    written; the record stays as it was, absent or byte-identical. `set`'s `--disclosure` choices keep such a value
+    from the command line, so the row calls `record_mode` itself, and catches the error with `try` so that a call that
+    raises nothing fails on an assertion naming what it wrote."""
+    module = load_script(monkeypatch=monkeypatch, names=RECORD_MODE_NAMES)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    if prior is not None:
+        write_bytes(path=record, data=prior)
+    clone = module.Clone.at(root=project)
+
+    refused: Optional[str] = None
+    try:
+        module.record_mode(clone=clone, mode=MODE_NO_COMMIT, disclosure=value)
+    except module.ModeRecordError as error:
+        refused = error.message
+    after = read_or_absent(path=record)
+
+    assert refused is not None, f"record_mode accepted the disclosure {value!r}: the record holds {after!r}"
+    assert OPTION_DISCLOSURE in refused, f"the error does not name {OPTION_DISCLOSURE}: {refused!r}"
+    assert repr(value) in refused, f"the error does not name the value {value!r}: {refused!r}"
+    assert NOTHING_WRITTEN in refused, f"the error does not say {NOTHING_WRITTEN!r}: {refused!r}"
+    assert after == prior, f"the refused record_mode changed {record}: {prior!r} became {after!r}"
 
 
 # --- AC-2.2: the exclude file ---------------------------------------------------------------------------------------

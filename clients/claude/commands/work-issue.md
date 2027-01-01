@@ -84,6 +84,59 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      `gc.autoDetach false`), and `ISSUE_MECHANISM` (the wrapper script — its absence is
      fatal: stop with `SESSION: NOT DONE — no git wrapper script; …`). Record the in-progress
      convention and the merge authority.
+   - **The install mode.** `python scripts/install_mode.py get`; where it prints `no-commit`, the
+     **No-commit install** block replaces the parts of Steps 1 to 8 it names.
+
+**No-commit install** (Step 0's `install_mode.py get` printed `no-commit`; in a committed install none of it applies
+and every step reads as written)
+   - Step 1: reads only; an issue labelled `framework-update` is not taken (#183).
+   - Step 2: the local lock only; no tracker claim, no parent link. Where `.locks/issue-<X>.lock` exists, whatever its
+     owner's state, the session stops with X as `not started: locked (<lock path>): /continue-work resumes an
+     unfinished run; after its pull request is merged or closed the operator removes the lock`.
+   - Step 3: the claim gate allows the worktree; the spec directory is as Step 3 decides it, with no companion bound
+     `<worktree>/.claude/specs/<slug>`.
+   - Steps 4 to 7: every note and question that `issue-tracking.md` and these steps put on issue X goes to the spec's
+     `qa_log.md` and to `resume_state.md` instead, and the five-line message is still sent. A note in
+     `resume_state.md` holds no `Name: value` line but `AWAITING_USER`.
+   - Unbound (`companion show` exits 10): no spec commit and no spec push at Step 5, and every commit carries code and
+     tests only. The ledger rows and lessons `memory_compile.py` writes stay uncommitted in the hidden files of the
+     main checkout. Bound: the bound bullets of Steps 5 and 6, as written.
+   - A defect for `issue-intake-agent` becomes a findings-ledger row. DOCUMENT writes the writeup to
+     `evidence/REPORT.md` and ticks nothing.
+   - Step 7: its first bullet is not run, and a sibling branch's open pull request does not hold the push. Before the
+     push, `python scripts/install_mode.py get --disclosure`:
+     - `not-required`: the push, then `create-pr` / `mr create`. The body names issue X with `Refs #X`, describes the
+       change and its tests, and names no path the clone's exclude file hides.
+     - `required`: no push and no pull request; the row `blocked: the target requires a disclosure`, with
+       `AWAITING_USER: the target requires a disclosure: push <branch> from <worktree> and open its pull request
+       by hand`.
+     - `unasked`: no push and no pull request; the row `blocked: no disclosure answer recorded`, with an
+       `AWAITING_USER` line naming the branch, the worktree and the command the operator runs,
+       `install_mode.py set --mode no-commit --disclosure <required|not-required>`.
+     - The session runs no `install_mode.py set`. Any other exit stops the step, its standard error quoted.
+   - Then the CI of the head, `git -C <worktree> rev-parse HEAD`. The first listing comes after the pull request is
+     open: GitHub `ci runs --sha <full SHA>`, each run awaited with `wait-run <id> --timeout-seconds 540`; GitLab
+     `mr checks <iid>`, the newest pipeline of each `ref` awaited with `pipeline wait <id> --timeout-seconds 540`, a
+     listing taken after a push leaving out every pipeline that a listing taken before that push held. Each wait is
+     re-issued while it exits 11. The runs are listed again after the last wait, and a run a new listing adds is
+     awaited the same way.
+     - A run whose wait exits 10 and that has a failed job (GitLab: the failed jobs of pipeline `<id>` read with
+       `ci grep <pattern> <id> --failed-only`, not with `pipeline log`, which reads the project's newest pipeline) is
+       fixed, once a listing taken after the last wait adds no run, as Step 7 fixes a red run, pushed once, and the
+       new head's runs are listed the same way.
+     - Any other run that does not conclude with success: the row `blocked: CI run <id> did not pass`, with an
+       `AWAITING_USER` line naming the pull request.
+     - Only a second empty listing gives the row `blocked: no CI run on the head`, with an `AWAITING_USER` line naming
+       the pull request.
+   - Step 8: none of its three modes. No approval, merge, enqueue, `record-landing` or `check-handoff`, and neither
+     delivery setting is read. Every run of the last listing green: the end-state row, then `Phase: DONE` and
+     `Status: COMPLETED`.
+   - The close-out of a no-commit issue, a disclosure stop included, keeps the worktree, the local branch, the remote
+     branch where one exists and the local lock, pushes nothing, and runs `CronDelete` for the watchdog.
+   - The verdict row: `pull request open — target CI green`, Tasks `—`, PR `#<n> open` (GitLab `!<iid> open`), Next
+     `maintainers`.
+   - The escalation path writes the question to `qa_log.md` and `AWAITING_USER`; it comments on nothing and releases
+     no claim.
 
 **Step 1: Read issue X fresh from the remote**
    - `git fetch origin --prune --no-auto-gc`. Do NOT check out or fast-forward the shared
