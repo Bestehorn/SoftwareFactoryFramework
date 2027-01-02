@@ -1,0 +1,26 @@
+# the merge of origin/main cd3819a (PR 234): the tests of the three files both sides change and of the map's readers
+## command 1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_kiro_no_commit_texts.py test/test_install_mode_texts.py test/test_forge_suite_layout.py test/test_instruction_corpus_budget.py test/test_forge_gitlab_layout.py test/test_install_mode_agreement.py test/test_no_commit_work_texts.py test/test_git_hooks.py test/test_git_hooks_texts.py src/payload/test/test_instruction_corpus_budget.py src/payload/test/test_memory_compile_root.py src/hooks/tests/test_hook_interpreter.py src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [910 items]
+
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 94%]
+..............................................                           [100%]
+======================= 910 passed in 382.69s (0:06:22) =======================
+exit=0
