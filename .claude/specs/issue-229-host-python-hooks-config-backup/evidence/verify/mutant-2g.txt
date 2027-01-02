@@ -1,0 +1,67 @@
+# mutant 2g: setup_hooks.probe drops the STORE_ALIAS_MARK check, so the Store alias is started (AC-1.2)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k probe_classifies or select_command_takes
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+.......F.F                                                               [100%]
+================================== FAILURES ===================================
+__________ test_probe_classifies_each_case_of_the_table[store-alias] __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4134: in test_probe_classifies_each_case_of_the_table
+    assert (result.name, result.working, result.did) == (name, kind in WORKING_KINDS, fakes.did(name=name)), result
+E   AssertionError: Probe(name='python', path='D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39682\\popen-gw0\\test_pr...bestem\\pytest-39682\\popen-gw0\\test_probe_classifies_each_cas1\\fake-commands\\WindowsApps\\python runs Python 3.10')
+E   assert ('python', Tr... Python 3.10') == ('python', Fa... Store alias')
+E     
+E     At index 1 diff: [0m[94mTrue[39;49;00m[90m[39;49;00m != [0m[94mFalse[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_select_command_takes_the_first_working_candidate ____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4207: in test_select_command_takes_the_first_working_candidate
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: {'python': 'not-found', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'not-found', 'python3': 'store-alias'}: started ['python3'], not []
+E     {'python': 'store-alias', 'python3': 'not-found'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'not-found'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'not-found'}: started ['python'], not []
+E     {'python': 'store-alias', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'store-alias'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'store-alias'}: started ['python'], not []
+E     {'python': 'store-alias', 'python3': 'cannot-start'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'cannot-start'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'cannot-start'}: started ['python'], not ['python3']
+E     {'python': 'store-alias', 'python3': 'times-out'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'times-out'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'times-out'}: started ['python'], not ['python3']
+E     {'python': 'store-alias', 'python3': 'working'}: gave 'python' or raised None, not 'python3'
+E     {'python': 'store-alias', 'python3': 'working'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'working'}: started ['python'], not ['python3']
+E     {'python': 'store-alias', 'python3': 'older-than-3.9'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'older-than-3.9'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'older-than-3.9'}: started ['python'], not ['python3']
+E     {'python': 'store-alias', 'python3': 'exits-non-zero'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'exits-non-zero'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'exits-non-zero'}: started ['python'], not ['python3']
+E     {'python': 'store-alias', 'python3': 'prints-no-version'}: gave None, not NoHookCommandError
+E     {'python': 'store-alias', 'python3': 'prints-no-version'}: looked up ['python'], not ['python', 'python3']
+E     {'python': 'store-alias', 'python3': 'prints-no-version'}: started ['python'], not ['python3']
+E     {'python': 'cannot-start', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'cannot-start', 'python3': 'store-alias'}: started ['python', 'python3'], not ['python']
+E     {'python': 'times-out', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'times-out', 'python3': 'store-alias'}: started ['python', 'python3'], not ['python']
+E     {'python': 'older-than-3.9', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'older-than-3.9', 'python3': 'store-alias'}: started ['python', 'python3'], not ['python']
+E     {'python': 'exits-non-zero', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'exits-non-zero', 'python3': 'store-alias'}: started ['python', 'python3'], not ['python']
+E     {'python': 'prints-no-version', 'python3': 'store-alias'}: gave None, not NoHookCommandError
+E     {'python': 'prints-no-version', 'python3': 'store-alias'}: started ['python', 'python3'], not ['python']
+E   assert not ["{'python': 'not-found', 'python3': 'store-alias'}: gave None, not NoHookCommandError", "{'python': 'not-found', 'pyt...ted ['python'], not []", "{'python': 'store-alias', 'python3': 'store-alias'}: gave None, not NoHookCommandError", ...]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_probe_classifies_each_case_of_the_table[store-alias]
+FAILED src/payload/test/test_setup_hooks.py::test_select_command_takes_the_first_working_candidate
+========================= 2 failed, 8 passed in 9.63s =========================
+exit=1

@@ -1,0 +1,42 @@
+# verify cycle 2, step 1: the whole-suite verdict, read through scripts/github_wrapper.py (get-run, get-jobs, get-logs 53238750254)
+# worktree HEAD: 250cbabf93f785868564dfc008debda9b0c37fdb (git rev-parse HEAD); git ls-remote origin refs/heads/issue-229-host-python-hooks-config-backup: same
+
+get-run 53238750254:
+  name ci, event pull_request, head_branch issue-229-host-python-hooks-config-backup, run_number 383, PR 234
+  head_sha 250cbabf93f785868564dfc008debda9b0c37fdb, status completed, conclusion success, run_attempt 1
+
+get-jobs 53238750254:
+164868819848   completed    success      e2e
+164868820041   completed    success      verify (security)
+164868820043   completed    success      forge
+164868820054   completed    success      forge-gitlab
+164868820060   completed    success      installer-e2e (windows-latest)
+164868820080   completed    success      installer-e2e (ubuntu-latest)
+164868820212   completed    success      verify (lint)
+164868820318   completed    success      verify (types)
+164868820354   completed    success      verify (tests)
+164872166269   completed    success      report
+
+get-logs 53238750254 (quoted lines):
+verify (tests) command:          run_tests: ... -m pytest -ra --tb=short --continue-on-collection-errors -n auto --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml
+verify (tests):                  ====================== 12225 passed in 421.76s (0:07:01) =======================
+                                 Required test coverage of 80% reached. Total coverage: 96.12%
+                                 hook-suite: 1273 passed in 21.74s; CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (tests) term-missing:     src/payload/scripts/setup_hooks.py  862  68  92%   583-586, 602, 619, 639, 674-675, 692-694, 707-708, 752-758, 764-765, 793-795, 804-805, 809-814, 848-849, 857, 880, 894-895, 905-907, 1310, 1328-1329, 1338, 1341-1342, 1357-1360, 1402, 1445, 1452, 1467, 1469, 1478, 1503, 1538, 1601-1602, 1609-1610, 1687, 1693-1694
+                                 src/hooks/gate_git_hooks.py  74  1  99%   90
+                                 src/payload/test/test_setup_hooks.py  2732  23  99%   (the new rows' helper lines among them: 3709, 3767, 4982)
+installer-e2e (windows-latest):  test\e2e_installer\e2e_hook_command.py ..  /  ======================= 62 passed in 136.01s (0:02:16) ========================
+installer-e2e (ubuntu-latest):   test/e2e_installer/e2e_hook_command.py ..  /  ============================= 62 passed in 39.84s ==============================
+e2e:                             ============================== 3 passed in 27.39s ==============================
+forge:                           ======================== 59 passed in 562.22s (0:09:22) ========================
+forge-gitlab:                    ======================== 52 passed in 345.99s (0:05:45) ========================
+Every pytest run uses -ra and no "short test summary info" block appears in any job's log: no SKIPPED, XFAIL, XPASS or
+error line. Every CHECK SUMMARY reads "0 failed, 0 skipped".
+
+Blame of every missing setup_hooks.py line at HEAD (git blame -s): commits 11c08f638c, 9809f488d8 and 1a32d6ac71, each an
+ancestor of origin/main (git merge-base --is-ancestor), except line 1478, which plain blame gives to branch commit
+6cac64896f; git blame -w -M -C -C gives it to 9809f488d8, and origin/main's command_lines holds the same statement.
+No branch commit (git rev-list origin/main..HEAD) owns a missing line. gate_git_hooks.py line 90 is outside every hunk of
+git diff -U0 origin/main...HEAD; hooklib.py's added lines are a comment and docstring lines.
+
+Verdict: GREEN on the pushed head.

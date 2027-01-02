@@ -1,0 +1,501 @@
+# mutant 1a: setup_hooks._copy_aside makes the copy but writes no bytes into it (AC-4.1 copy skipped)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k copies_the_config_file_first or damaging_write_is_restored
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [48 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                         [100%]
+================================== FAILURES ===================================
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; git config --local core.hooksPath .githooks failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto0\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto0\project\.git\config.framework-backup-m9390zyz
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local core.hooksPath .githooks failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto0\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto0\project\.git\config.framework-backup-m9390zyz
+_ test_each_write_copies_the_config_file_first[command-line-committed-install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3333: in test_each_write_copies_the_config_file_first
+    assert runner.copied == [True] * len(case.keys), (
+E   AssertionError: a write found no copy holding the config's bytes: [False, False]
+E   assert [False, False] == [True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto1\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto1\project\.git\config.framework-backup-1svytt06
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto1\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto1\project\.git\config.framework-backup-1svytt06
+_ test_each_write_copies_the_config_file_first[command-line-no-commit-install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3333: in test_each_write_copies_the_config_file_first
+    assert runner.copied == [True] * len(case.keys), (
+E   AssertionError: a write found no copy holding the config's bytes: [False, False, False]
+E   assert [False, False, False] == [True, True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; git config --local core.hooksPath .githooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto2\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto2\project\.git\config.framework-backup-bo5kcvut
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local core.hooksPath .githooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto2\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto2\project\.git\config.framework-backup-bo5kcvut
+___ test_each_write_copies_the_config_file_first[enable-committed-install] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3333: in test_each_write_copies_the_config_file_first
+    assert runner.copied == [True] * len(case.keys), (
+E   AssertionError: a write found no copy holding the config's bytes: [False, False]
+E   assert [False, False] == [True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto3\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto3\project\.git\config.framework-backup-x1k2lsy9
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto3\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto3\project\.git\config.framework-backup-x1k2lsy9
+___ test_each_write_copies_the_config_file_first[enable-no-commit-install] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3333: in test_each_write_copies_the_config_file_first
+    assert runner.copied == [True] * len(case.keys), (
+E   AssertionError: a write found no copy holding the config's bytes: [False, False, False]
+E   assert [False, False, False] == [True, True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_each_write_copies_the_config_file_first[session-start-committed-install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3333: in test_each_write_copies_the_config_file_first
+    assert runner.copied == [True] * len(case.keys), (
+E   AssertionError: a write found no copy holding the config's bytes: [False, False]
+E   assert [False, False] == [True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_each_write_copies_the_config_file_first[session-start-no-commit-install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3333: in test_each_write_copies_the_config_file_first
+    assert runner.copied == [True] * len(case.keys), (
+E   AssertionError: a write found no copy holding the config's bytes: [False, False]
+E   assert [False, False] == [True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto4\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto4\project\.git\config.framework-backup-iai89bgf
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto4\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto4\project\.git\config.framework-backup-iai89bgf
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto0/project/.git/framework-hooks; git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto0/project/.git/framework-hooks failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto0\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto0\project\.git\config.framework-backup-dqqmfeoo
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto0/project/.git/framework-hooks failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto0\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto0\project\.git\config.framework-backup-dqqmfeoo
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto5\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto5\project\.git\config.framework-backup-o6ocike2
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto5\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto5\project\.git\config.framework-backup-o6ocike2
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto1/project/.git/framework-hooks; git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto1/project/.git/framework-hooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto1\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto1\project\.git\config.framework-backup-qehp5dd5
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto1/project/.git/framework-hooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto1\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto1\project\.git\config.framework-backup-qehp5dd5
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto2/project/.git/framework-hooks; git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto2/project/.git/framework-hooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto2\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto2\project\.git\config.framework-backup-ldj0cczz
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto2/project/.git/framework-hooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto2\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto2\project\.git\config.framework-backup-ldj0cczz
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto6\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto6\project\.git\config.framework-backup-8l7a8cnc
+E   assert b'' == b'[core]\n\tr...t = nothing\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto6\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto6\project\.git\config.framework-backup-8l7a8cnc
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; git config --local core.hooksPath .githooks failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto7\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto7\project\.git\config.framework-backup-wp2n2sbx
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local push.default nothing failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto3\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto3\project\.git\config.framework-backup-jcnj79b_
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local push.default nothing failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto3\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto3\project\.git\config.framework-backup-jcnj79b_
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto8\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto8\project\.git\config.framework-backup-eniknf2l
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local push.default nothing failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto4\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto4\project\.git\config.framework-backup-n439uz3h
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local push.default nothing failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto4\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto4\project\.git\config.framework-backup-n439uz3h
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; git config --local core.hooksPath .githooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto9\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto9\project\.git\config.framework-backup-y5zy0z3p
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local push.default nothing failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto5\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto5\project\.git\config.framework-backup-5d9wt8c2
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local push.default nothing failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto5\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto5\project\.git\config.framework-backup-5d9wt8c2
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto10\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto10\project\.git\config.framework-backup-i479fm4z
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto11\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto11\project\.git\config.framework-backup-rpneqwei
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting push.default, remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto6\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto6\project\.git\config.framework-backup-1lpnh88c
+E   assert b'' == b'[core]\n\tr...t = nothing\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local --replace-all framework.gitHookCommand python failed: the prior setting push.default, remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto6\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto6\project\.git\config.framework-backup-1lpnh88c
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto12\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto12\project\.git\config.framework-backup-0mcjl9x4
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto7\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto7\project\.git\config.framework-backup-t0vx_hio
+E   assert b'' == b'[core]\n\tr...t = nothing\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1643 git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto7\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto7\project\.git\config.framework-backup-t0vx_hio
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto13/project/.git/framework-hooks; git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto13/project/.git/framework-hooks failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto13\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto13\project\.git\config.framework-backup-v0bai18h
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local push.default nothing failed: the prior setting framework.githookcommand, remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto8\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto8\project\.git\config.framework-backup-g2_1ty3y
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto14/project/.git/framework-hooks; git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto14/project/.git/framework-hooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto14\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto14\project\.git\config.framework-backup-xfjudpse
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local push.default nothing failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto9\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto9\project\.git\config.framework-backup-p6bcufet
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto15/project/.git/framework-hooks; git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto15/project/.git/framework-hooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto15\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto15\project\.git\config.framework-backup-wefnsyz9
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local push.default nothing failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto10\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto10\project\.git\config.framework-backup-ry918qz0
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting push.default, remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto16\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto16\project\.git\config.framework-backup-o3vh0pp4
+E   assert b'' == b'[core]\n\tr...t = nothing\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto11\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto11\project\.git\config.framework-backup-hm4tmowr
+E   assert b'' == b'[core]\n\tr...t = nothing\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto17\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto17\project\.git\config.framework-backup-k4lmpiin
+E   assert b'' == b'[core]\n\tr...t = nothing\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; GIT HOOKS NOT ENABLED: git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto12\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto12\project\.git\config.framework-backup-enx8rn4f. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; GIT HOOKS NOT ENABLED: git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto18\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto18\project\.git\config.framework-backup-pchmk7j0. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; GIT HOOKS NOT ENABLED: git config --local core.hooksPath .githooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto13\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto13\project\.git\config.framework-backup-8_csywy0. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS NOT ENABLED: git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto19\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto19\project\.git\config.framework-backup-xsi77tad. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS NOT ENABLED: git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto14\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto14\project\.git\config.framework-backup-w_wc5tko. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS NOT ENABLED: git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto20\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto20\project\.git\config.framework-backup-65gl8eew. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto15/project/.git/framework-hooks; GIT HOOKS NOT ENABLED: git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto15/project/.git/framework-hooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto15\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto15\project\.git\config.framework-backup-b5nh5_os. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto21/project/.git/framework-hooks; GIT HOOKS NOT ENABLED: git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto21/project/.git/framework-hooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto21\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto21\project\.git\config.framework-backup-366271e3. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto16/project/.git/framework-hooks; GIT HOOKS NOT ENABLED: git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto16/project/.git/framework-hooks failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto16\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto16\project\.git\config.framework-backup-303cpgj7. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto22/project/.git/framework-hooks; no value was set
+E     GIT HOOKS NOT ENABLED: git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it, the prior setting core.hookspath holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto22\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto22\project\.git\config.framework-backup-vws6w2z6. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw0/test_a_damaging_write_is_resto17/project/.git/framework-hooks; no value was set
+E     GIT HOOKS NOT ENABLED: git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.fetch, remote.*.url is missing after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto17\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw0\test_a_damaging_write_is_resto17\project\.git\config.framework-backup-x1hdijb3. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local --replace-all framework.gitHookCommand python; GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39666/popen-gw1/test_a_damaging_write_is_resto23/project/.git/framework-hooks; no value was set
+E     GIT HOOKS NOT ENABLED: git config --local --replace-all framework.gitHookCommand python failed: the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto23\project\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39666\popen-gw1\test_a_damaging_write_is_resto23\project\.git\config.framework-backup-tc8vay9k. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_each_write_copies_the_config_file_first[command-line-committed-install]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_each_write_copies_the_config_file_first[command-line-no-commit-install]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_each_write_copies_the_config_file_first[enable-committed-install]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_each_write_copies_the_config_file_first[enable-no-commit-install]
+FAILED src/payload/test/test_setup_hooks.py::test_each_write_copies_the_config_file_first[session-start-committed-install]
+FAILED src/payload/test/test_setup_hooks.py::test_each_write_copies_the_config_file_first[session-start-no-commit-install]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-url-changed]
+======================= 48 failed in 111.50s (0:01:51) ========================
+exit=1

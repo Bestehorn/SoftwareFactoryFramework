@@ -1,4 +1,5 @@
-#!/usr/bin/env python
+#!/bin/sh
+'''':; c=$(git config --local --get framework.gitHookCommand); exec "${c:-python}" "$0" "$@" # '''
 """The git hooks: ``.githooks/pre-commit`` and ``.githooks/pre-push`` of a committed install, and in a no-commit
 install the copies in the framework hook directory ``<git common dir>/framework-hooks/``, are this one program,
 installed from ``templates/githooks/`` under both names (issue #209, design C1; issue #179, design C1). It takes its
@@ -25,6 +26,20 @@ common directory (the main checkout, also from a linked worktree), unless the co
 ``test/test_framework_root_agreement.py`` holds the four readers to the same answers. ``.pre-commit-config.yaml`` comes
 from the work tree when it holds one, because it is tracked and a branch's own copy must govern that branch's commits,
 else from the framework root.
+
+HOW GIT STARTS IT (issue #229, design C1 and § The header). The first two lines are a header that git and Python
+read differently. Git runs the file as the ``#!/bin/sh`` script its first line names. On Windows, Git for Windows
+``parse_interpreter`` keeps only the name ``sh`` and looks it up on ``PATH`` (git-for-windows ``compat/mingw.c``):
+its ``cmd/git.exe`` and ``bin/git.exe`` put the installation's ``usr/bin`` there, and a ``mingw64/bin/git.exe``
+started directly finds ``sh`` only where ``usr/bin`` already is on it. The shell runs the second line: one
+``git config --local --get`` of ``setup_hooks.RECORD_KEY``, the Python command ``scripts/setup_hooks.py`` selected
+and recorded for the clone, then an ``exec`` of that command, ``python`` where nothing is recorded, on this file as
+git named it (``"$0"``) with git's arguments (``"$@"``). Standard input and the working directory pass through
+unchanged; git's standard error is not silenced, so a config file git cannot read is named; no environment variable
+is set. A recorded command that no longer starts fails the hook with ``exec: <command>: not found``, and the next
+session start, or the setup step run again, selects anew. Python reads the first line as a comment and the second as
+one string statement, the module's ``__doc__``, so this description is the statement after it; the shell never reads
+past the second line.
 
 THE NO-COMMIT MODE (issue #179, design C1 to C3). Where the git common directory holds ``framework-install-mode.json``
 with ``"mode": "no-commit"`` (``install_mode.py``), the program takes its no-commit branch before it resolves anything
@@ -775,10 +790,11 @@ def interpreter_name(*, line: str) -> Optional[str]:
 
 def path_lookup(*, name: str, search_path: str) -> Optional[Path]:
     """The program ``name`` as Git for Windows ``path_lookup(name, 1)`` finds it (``compat/mingw.c`` ``path_lookup``,
-    ``lookup_prog``): over the entries of ``search_path``, a ``PATH`` value split on ``os.pathsep``, in order, an
-    entry that is not absolute skipped, the first ``<entry>/<name>.exe`` that is a file, or ``<entry>/<name>`` where
-    the name ends in ``.exe``, compared without case; None where there is none. The working directory is never
-    searched, so ``shutil.which``, which on Windows searches it first, is not used."""
+    ``lookup_prog``; ``setup_hooks.find_command`` under its Windows rules is its copy, held to its answers by
+    ``test_both_path_lookups_agree``): over the entries of ``search_path``, a ``PATH`` value split on ``os.pathsep``,
+    in order, an entry that is not absolute skipped, the first ``<entry>/<name>.exe`` that is a file, or
+    ``<entry>/<name>`` where the name ends in ``.exe``, compared without case; None where there is none. The working
+    directory is never searched, so ``shutil.which``, which on Windows searches it first, is not used."""
     file_name = name if name.lower().endswith(EXECUTABLE_SUFFIX) else f"{name}{EXECUTABLE_SUFFIX}"
     for entry in search_path.split(sep=os.pathsep):
         directory = Path(entry)

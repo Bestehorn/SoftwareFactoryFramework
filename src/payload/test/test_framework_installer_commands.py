@@ -390,8 +390,12 @@ since ``fx.run_bounded`` gives a child no ``GIT_`` variable:
   ``apply`` of a release with this checkout's hooks leaves their bytes in ``.githooks/``, no
   ``scripts/setup-hooks.sh``, and the listing still ending with ``local .githooks``.
 * ``test_plan_and_plan_only_write_no_git_config`` (UB-12): ``plan`` and ``install --plan-only`` leave
-  ``<common>/config`` unchanged with no recorded ``config`` write; a real ``install`` in a twin project shows that the
-  same oracle sees the write it makes.
+  ``<common>/config`` unchanged with no recorded ``config`` write and, issue #229 UB-5, no
+  ``config.framework-backup-*`` copy in the common directory; a real ``install`` in a twin project shows that the same
+  oracle sees the write it makes.
+* ``test_install_fails_where_no_candidate_works`` (issue #229 AC-3.1): with ``setup_hooks.lookup_command`` and
+  ``run_probe`` replaced by fakes under which no candidate of ``HOOK_COMMANDS`` is working, ``install`` exits 1, its
+  reasons naming each candidate and what it did; ``<common>/config`` is unchanged and no copy exists.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
@@ -418,7 +422,21 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from types import MappingProxyType, ModuleType
-from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    FrozenSet,
+    Iterator,
+    List,
+    Mapping,
+    NamedTuple,
+    NoReturn,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+)
 
 import hypothesis
 import pytest
@@ -6771,6 +6789,9 @@ CONFIG_READ_FORMS: FrozenSet[str] = frozenset(
 CONFIG_FILE_NAME = "config"
 #: The lock git takes on `<common>/config` to write it; present, it fails the setup step's write (AC-1.1, AC-1.2).
 CONFIG_LOCK_NAME = "config.lock"
+#: The copies of `<common>/config` the setup step makes before a write (issue #229 design § Data "The copy"); `plan`
+#: and `install --plan-only` make none (issue #229 UB-5).
+CONFIG_COPY_PATTERN = "config.framework-backup-*"
 
 # --- The projects of these rows -------------------------------------------------------------------------------------
 ENABLED = "enabled"
@@ -7103,12 +7124,18 @@ def config_writes(*, record: Any) -> List[List[str]]:
 
 @dataclass(frozen=True)
 class ConfigRun:
-    """One run of UB-12's row: its outcome, whether it changed `<common>/config`, and each `config` write it
-    started."""
+    """One run of UB-12's row: its outcome, whether it changed `<common>/config`, each `config` write it started,
+    and the name of every `CONFIG_COPY_PATTERN` file in the common directory after it."""
 
     outcome: Outcome
     changed: bool
     writes: Tuple[Tuple[str, ...], ...]
+    copies: Tuple[str, ...]
+
+
+def config_copies(*, config: Path) -> Tuple[str, ...]:
+    """The sorted names of the `CONFIG_COPY_PATTERN` files beside `config`, in the git common directory."""
+    return tuple(sorted(path.name for path in config.parent.glob(pattern=CONFIG_COPY_PATTERN)))
 
 
 def config_run(*, engine: Engine, project: Any, arguments: Sequence[str]) -> ConfigRun:
@@ -7118,13 +7145,19 @@ def config_run(*, engine: Engine, project: Any, arguments: Sequence[str]) -> Con
     with fx.recording_processes() as record:
         outcome = engine.run(root=project.root, arguments=arguments)
     writes = tuple(tuple(argv) for argv in config_writes(record=record))
-    return ConfigRun(outcome=outcome, changed=config.read_bytes() != before, writes=writes)
+    return ConfigRun(
+        outcome=outcome,
+        changed=config.read_bytes() != before,
+        writes=writes,
+        copies=config_copies(config=config),
+    )
 
 
 def test_plan_and_plan_only_write_no_git_config(tmp_path: Path) -> None:
     """UB-12, issue #209 design C3 "What stays clean": `install --plan-only` and `plan` leave `<common>/config`
     unchanged and start no `git config` that writes; a real `install` in a twin project, the control, shows that the
-    same oracle sees the write the setup step makes (AC-1.1), so its silence for the other two is no blind spot."""
+    same oracle sees the write the setup step makes (AC-1.1), so its silence for the other two is no blind spot.
+    Issue #229 UB-5: neither leaves a `config.framework-backup-*` copy in the common directory."""
     world = OwnedGitConfig(tmp_path=tmp_path).build()
     framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
     fresh = {
@@ -7148,8 +7181,116 @@ def test_plan_and_plan_only_write_no_git_config(tmp_path: Path) -> None:
     assert statuses == dict.fromkeys(observed, EXIT_SUCCESS), f"runs that did not succeed: {details}"
     quiet = {name: (observed[name].changed, observed[name].writes) for name in QUIET_RUNS}
     assert quiet == dict.fromkeys(QUIET_RUNS, (False, ())), f"git config written (UB-12), (changed, writes): {quiet}"
+    copies = {name: observed[name].copies for name in QUIET_RUNS}
+    assert copies == dict.fromkeys(QUIET_RUNS, ()), (
+        f"{CONFIG_COPY_PATTERN} in the common directory (#229 UB-5): {copies}"
+    )
     control = observed[RUN_TWIN_INSTALL]
     assert control.changed and control.writes, (
         "install in the twin project wrote no git config, so this oracle is not shown to see a write (AC-1.1): "
         f"<common>/config changed {control.changed}, writes {list(control.writes)}"
     )
+
+
+# ====================================================================================================================
+# Issue #229 task 2.2: install fails where no candidate works (design § Testing Strategy AC-3.1, C2, C4)
+# ====================================================================================================================
+
+# --- The selection's seams and candidates (issue #229 design C2) ---------------------------------------------------
+NAME_LOOKUP_COMMAND = "lookup_command"
+NAME_RUN_PROBE = "run_probe"
+NAME_HOOK_COMMANDS = "HOOK_COMMANDS"
+#: The names of `setup_hooks` the row reads: the two seams it replaces, then the candidates they answer for.
+SELECTION_NAMES: Tuple[str, ...] = (NAME_LOOKUP_COMMAND, NAME_RUN_PROBE, NAME_HOOK_COMMANDS)
+#: The keywords each seam takes (design C2: `lookup_command` is bound to `find_command(*, name, search_path, windows)`,
+#: and `run_probe(*, program)`), so the fakes are called as the real seams are.
+SEAM_KEYWORDS: Mapping[str, Tuple[str, ...]] = {
+    NAME_LOOKUP_COMMAND: ("name", "search_path", "windows"),
+    NAME_RUN_PROBE: ("program",),
+}
+NO_CANDIDATE_PROJECT = "no-candidate"
+FAKE_COMMANDS_NAME = "fake-commands"
+#: The only argument of the `OSError` the fake `run_probe` raises: its `strerror` is None, so its reason is this text.
+FAKE_START_REASON = "this fake candidate cannot start"
+#: The `did` of the fakes' two outcomes in design C2's `probe` table, and a candidate's reason (§ Error handling).
+DID_NOT_FOUND = "not found on PATH"
+DID_COULD_NOT_START = "{path} could not start: {reason}"
+CANDIDATE_REASON = "{name}: {did}"
+
+
+class UnworkingCandidates:
+    """Fakes of `setup_hooks.lookup_command` and `setup_hooks.run_probe` under which no candidate is working (issue #229
+    design C2), answering per name with no process started and no Python of this host asked: the candidates at even
+    positions of `HOOK_COMMANDS` are found nowhere, those at odd positions at a path of their own under `directory`,
+    which `run_probe` cannot start, so the reasons hold both of the fakes' `did` texts."""
+
+    def __init__(self, *, candidates: Sequence[str], directory: Path) -> None:
+        self.paths: Dict[str, Optional[str]] = {
+            name: None if position % 2 == 0 else str(directory / name) for position, name in enumerate(candidates)
+        }
+
+    def lookup_command(self, *, name: str, search_path: str, windows: bool) -> Optional[str]:
+        """The fake path of `name`, or None where it is found nowhere."""
+        return self.paths.get(name)
+
+    def run_probe(self, *, program: Any) -> NoReturn:
+        """A start that fails as a program that cannot start fails: an `OSError`."""
+        raise OSError(FAKE_START_REASON)
+
+    def did(self, *, name: str) -> str:
+        """What the `probe` table says candidate `name` did under these fakes."""
+        path = self.paths[name]
+        return DID_NOT_FOUND if path is None else DID_COULD_NOT_START.format(path=path, reason=FAKE_START_REASON)
+
+    def reasons(self) -> List[str]:
+        """`<name>: <did>` for each candidate, in the order of `HOOK_COMMANDS`."""
+        return [CANDIDATE_REASON.format(name=name, did=self.did(name=name)) for name in self.paths]
+
+
+def no_candidate_problems(*, outcome: Outcome, reasons: Sequence[str], before: bytes, config: Path) -> List[str]:
+    """Each way an `install` whose selection finds no working candidate departs from issue #229 AC-3.1: an exit other
+    than 1, a candidate's `<name>: <did>` its reasons do not name, a `<common>/config` other than `before`, and a
+    `config.framework-backup-*` copy beside it, either of which is a write before the selection failed."""
+    problems = [] if outcome.status == EXIT_ERROR else [f"exit {outcome.status}, not {EXIT_ERROR}"]
+    unnamed = [reason for reason in reasons if reason not in outcome.log]
+    if unnamed:
+        problems.append(f"the reasons do not name {unnamed}")
+    if config.read_bytes() != before:
+        problems.append(f"{config} changed: a write ran before the selection failed")
+    copies = config_copies(config=config)
+    if copies:
+        problems.append(f"{list(copies)} beside {config}: a write was prepared before the selection failed")
+    return [*problems, outcome.described()] if problems else []
+
+
+def test_install_fails_where_no_candidate_works(tmp_path: Path) -> None:
+    """Issue #229 AC-3.1, design § Testing Strategy and C4: with the sibling `setup_hooks`'s `lookup_command` and
+    `run_probe` replaced by `UnworkingCandidates`, `install` in process exits 1, its reasons naming each candidate of
+    `HOOK_COMMANDS` and what it did, `<name>: <did>` in the `probe` table's words for the fakes' outcomes;
+    `<common>/config` keeps its bytes and no copy is beside it, because `enable` selects before any write of the config
+    file or the record. `install` runs the setup step inside `naming_written`, so its reasons are the error's message,
+    which joins the candidates' reasons, then one `written:` line per path; each reason is judged within them. `apply`
+    runs the same `enable_tracked_hooks`, whose failure `test_apply_enables_the_tracked_hooks`'s locked case shows
+    failing `apply`."""
+    world = OwnedGitConfig(tmp_path=tmp_path).build()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=NO_CANDIDATE_PROJECT)
+    config = common_config(project=project)
+    before = config.read_bytes()
+    arguments = install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+    with pytest.MonkeyPatch.context() as patch:
+        world.isolate(patch=patch)
+        engine = load_engine(patch=patch)
+        setup = engine.sibling(name=SETUP_HOOKS_MODULE)
+        missing = [name for name in SELECTION_NAMES if not hasattr(setup, name)]
+        assert missing == [], f"setup_hooks defines no {missing}: issue #229 design C2's seams are not written yet"
+        for seam, keywords in SEAM_KEYWORDS.items():
+            require_keywords(function=getattr(setup, seam), names=keywords)
+        candidates = tuple(setup.HOOK_COMMANDS)
+        assert candidates, "setup_hooks.HOOK_COMMANDS is empty: there is no candidate to try (issue #229 design C2)"
+        fakes = UnworkingCandidates(candidates=candidates, directory=tmp_path / FAKE_COMMANDS_NAME)
+        patch.setattr(target=setup, name=NAME_LOOKUP_COMMAND, value=fakes.lookup_command)
+        patch.setattr(target=setup, name=NAME_RUN_PROBE, value=fakes.run_probe)
+        outcome = engine.run(root=project.root, arguments=arguments)
+    failures = no_candidate_problems(outcome=outcome, reasons=fakes.reasons(), before=before, config=config)
+    assert failures == [], f"install where no candidate works (issue #229 AC-3.1): {failures}"

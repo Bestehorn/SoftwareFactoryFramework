@@ -136,7 +136,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   hook directory holds, records the replaced `core.hooksPath` in `framework-hooks-chain.json` and sets the local
   value to that absolute directory; each hook chains the target's own hook of its name first, a commit runs nothing
   else, a push then runs `run_checks.py --group lint --group types --group security` and `run_tests.py` as a local
-  run (stage 1, until #175), and the session-start gate repairs the value and the mirror copies. The no-commit
+  run (stage 1, until #175), and the session-start gate repairs the value and the mirror copies. In either mode
+  (issue #229) the setup step records the first of `python` and `python3` that runs Python 3.9 or later in the local
+  `framework.gitHookCommand`, which both hook files' two-line `#!/bin/sh` header `exec`s (`python` where nothing is
+  recorded), and copies `.git/config` aside before each write, restoring it when a write damages the file; a commit
+  that fails with `exec: <command>: not found` is repaired by the next session start or by running the setup step
+  again, which selects anew. The no-commit
   `pre-push` runs a leak guard (issue #176) before its chained hook: it refuses a push whose new commits add or
   change a path that an anchored entry of `info/exclude` hides and no remote-tracking ref holds, naming each path,
   commit and ref and the `git rm --cached` remedy, and refuses as well on a missing, unreadable or entry-less exclude

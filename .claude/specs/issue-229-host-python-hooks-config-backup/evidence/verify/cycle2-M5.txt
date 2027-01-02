@@ -1,0 +1,40 @@
+# cycle 2 mutant M5: _listed names answer.errors only, never exit status <n> where git printed no error
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index b9f75bb..133e8e2 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -1006,7 +1006,7 @@ def _listed(*, git: GitRunner, step: str, written: str) -> Dict[str, Counter[Opt
+     raises `SetupHooksError` naming the listing, the write and git's error."""
+     answer = _answer(git=git, step=STEP_LIST_LOCAL, arguments=LIST_LOCAL)
+     if answer.returncode != GIT_SUCCESS:
+-        reason = _git_error(answer=answer)
++        reason = answer.errors
+         raise SetupHooksError(message=MESSAGE_LIST_FAILED.format(listing=STEP_LIST_LOCAL, step=step, reason=reason))
+     return prior_settings(output=answer.output, written=written)
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_setup_hooks.py -k test_a_config_that_cannot_be_copied_aside_writes_nothing or test_a_failed_listing_before_a_write_writes_nothing or test_a_runner_that_raises_fails_the_write_with_its_message or test_a_write_that_names_no_key_raises_before_any_copy or test_a_restore_failure_of_each_kind_names_the_copy or test_session_start_reports_a_record_read_that_fails
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 234 items / 215 deselected / 19 selected
+
+src\payload\test\test_setup_hooks.py .....F.............                 [100%]
+
+================================== FAILURES ===================================
+__ test_a_failed_listing_before_a_write_writes_nothing[exit-3-with-no-error] __
+src\payload\test\test_setup_hooks.py:3881: in test_a_failed_listing_before_a_write_writes_nothing
+    assert_raised(raised=raised, kind=module.SetupHooksError, message=expected)
+src\payload\test\test_setup_hooks.py:3774: in assert_raised
+    assert raised.message == message, f"the message {raised.message!r}, not {message!r}"
+E   AssertionError: the message 'git config --local --list -z failed before git config --local core.hooksPath .githooks: ', not 'git config --local --list -z failed before git config --local core.hooksPath .githooks: exit status 3'
+E   assert 'git config -...h .githooks: ' == 'git config -...exit status 3'
+E     
+E     Skipping 77 identical leading characters in diff, use -v to show
+E     - .githooks: exit status 3
+E     + .githooks:
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_listing_before_a_write_writes_nothing[exit-3-with-no-error]
+================ 1 failed, 18 passed, 215 deselected in 21.66s ================
+exit=1

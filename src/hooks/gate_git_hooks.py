@@ -1,35 +1,32 @@
 """git-hooks-path — SessionStart. Points this clone's local ``core.hooksPath`` at the tracked hooks in ``.githooks``,
 or in a no-commit install at the framework hook directory ``<git common dir>/framework-hooks``, when its effective value
-does not resolve there, and says so once when the interpreter the git hooks start on is not usable on this host (issue
-#209, design C4; issue #179, design C5).
+does not resolve there, and records the Python command the git hooks start with where the clone has no record or its
+recorded command no longer works (issue #209, design C4; issue #179, design C5; issue #229, design C4 and C5).
 
-The judgement and the one write belong to the setup step, ``<framework root>/scripts/setup_hooks.py`` (design C2): the
+The judgement and every write belong to the setup step, ``<framework root>/scripts/setup_hooks.py`` (design C2): the
 gate runs its ``--session-start`` form as a child under ``python -I -X utf8``, with a fixed argument list, no shell,
 from the project directory, bounded by SETUP_TIMEOUT_SECONDS. Only the top level of a work tree is judged (UB-11). The
-child's exit 3 (not judged: not the top level) allows silently; 0 and 1 hand on the child's one line, followed by the
-interpreter line when `hooklib.hook_interpreter` finds no usable GIT_HOOK_INTERPRETER (AC-3.5, AC-3.6); anything else
-is the gate's own failure line. The exit is always 0: session start never blocks.
+child's exit 3 (not judged: not the top level) allows silently; 0 and 1 hand on the child's standard output, at most
+its hooks-path line and then its hook-command line (issue #229 AC-3.2, AC-3.3); anything else is the gate's own failure
+line. The gate looks no interpreter up: the setup child selects the command and names it, so one voice speaks about it
+(issue #229 design C5, which supersedes #209's interpreter line). The exit is always 0: session start never blocks
+(issue #229 UB-6).
 """
 
 from __future__ import annotations
 
-import shutil
 import subprocess  # nosec B404  # the framework root's setup step with a fixed argv, no shell
 import sys
 from pathlib import Path
-from typing import Callable, Optional
 
 import hooklib as lib
 
 HOOK = "git-hooks-path"
 EVENT = "session-start"  # the dispatcher runs this gate on this event
 ORDER = 40  # framework gates 10..90: after continuous-work-reinject (30)
-#: The interpreter the git hooks name on their first line (`#!/usr/bin/env python`): AC-3.4's one definition.
-GIT_HOOK_INTERPRETER = "python"
-#: The bound on the setup child, below the session-start registration's timeout (`hooks.REGISTRATION_TIMEOUTS`).
+#: The bound on the setup child, below the session-start registration's timeout (`hooks.REGISTRATION_TIMEOUTS`) and
+#: above all of the child's probes, `setup_hooks.PROBE_TIMEOUT_SECONDS` for each of its HOOK_COMMANDS (UB-6).
 SETUP_TIMEOUT_SECONDS = 15
-#: The lookup handed to `hooklib.hook_interpreter` and never called here: the tests' seam.
-which: Callable[[str], Optional[str]] = shutil.which
 
 # --- The top level (design C4 step 1) -------------------------------------------------------------------------------
 REV_PARSE_TOP_LEVEL = ("rev-parse", "--show-toplevel")
@@ -42,7 +39,7 @@ CHILD_FLAGS = ("-I", "-X", "utf8")
 SESSION_START_OPTION = "--session-start"
 TEXT_ENCODING = "utf-8"
 DECODE_ERRORS = "replace"
-#: The setup step's `--session-start` statuses: judged (silent or its line), its failure line, not judged.
+#: The setup step's `--session-start` statuses: judged (silent or its lines), judged with a failure line, not judged.
 EXIT_JUDGED = 0
 EXIT_FAILED = 1
 EXIT_NOT_JUDGED = 3
@@ -60,10 +57,6 @@ REASON_EXITED = "{program} {option} exited {status}"
 REASON_NOT_STARTED = "{program} {option} could not start ({kind}: {error})"
 REASON_TIMED_OUT = "{program} {option} did not finish within {seconds} seconds"
 REASON_SAID = ": {said}"
-INTERPRETER_LINE = (
-    'GIT HOOKS CANNOT RUN: the git hooks start with "{name}", which resolves to {resolution}; every commit and '
-    "push fails until a Python 3.9 or later answers to that name."
-)
 
 
 def run(ctx: lib.Context) -> lib.Decision:
@@ -98,7 +91,7 @@ def run(ctx: lib.Context) -> lib.Decision:
     if completed.returncode not in JUDGED_STATUSES:
         exited = REASON_EXITED.format(program=script, option=SESSION_START_OPTION, status=completed.returncode)
         return _failure(reason=f"{exited}{_said(data=completed.stderr)}", command=command)
-    return lib.allow(stdout=_with_interpreter_line(text=completed.stdout))
+    return lib.allow(stdout=completed.stdout)
 
 
 def _is_top_level(*, project_dir: Path) -> bool:
@@ -135,24 +128,3 @@ def _said(*, data: object) -> str:
     """The child's standard error folded to one line, as the tail of a reason; "" when it wrote nothing."""
     folded = " ".join(_as_text(data=data).split())
     return REASON_SAID.format(said=folded) if folded else ""
-
-
-def _interpreter_line() -> Optional[str]:
-    """Design C4's line when GIT_HOOK_INTERPRETER is not usable on this PATH (AC-3.5), else None (AC-3.6)."""
-    try:
-        lib.hook_interpreter(which=which, names=(GIT_HOOK_INTERPRETER,))
-    except lib.HookInterpreterNotFoundError as error:
-        resolved = (error.details or {}).get(GIT_HOOK_INTERPRETER)
-        resolution = lib._describe_resolution(path=resolved)  # noqa: SLF001 — library helper
-        return INTERPRETER_LINE.format(name=GIT_HOOK_INTERPRETER, resolution=resolution)
-    return None
-
-
-def _with_interpreter_line(*, text: str) -> str:
-    """The child's output, followed by the interpreter line when there is one (design C4 step 5)."""
-    line = _interpreter_line()
-    if line is None:
-        return text
-    if text and not text.endswith(LINE_END):
-        text = f"{text}{LINE_END}"
-    return f"{text}{line}{LINE_END}"

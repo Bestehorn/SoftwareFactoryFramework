@@ -1,0 +1,30 @@
+# mutant 2f: setup_hooks.find_command searches relative and empty PATH entries (AC-1.2, the working directory)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py test/test_git_hooks.py -k find_command_searches or both_path_lookups_agree
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+____________ test_find_command_searches_absolute_path_entries_only ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4158: in test_find_command_searches_absolute_path_entries_only
+    assert found is not None and Path(found) == expected, f"windows={windows}: {found!r}, not {expected}"
+E   AssertionError: windows=True: 'relative-entry\\hook-command.exe', not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39684\popen-gw0\test_find_command_searches_abs0\windows-rules\first-absolute\hook-command.exe
+E   assert ('relative-entry\\hook-command.exe' is not None and WindowsPath('relative-entry/hook-command.exe') == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39684/popen-gw0/test_find_command_searches_abs0/windows-rules/first-absolute/hook-command.exe'))
+E    +  where WindowsPath('relative-entry/hook-command.exe') = Path('relative-entry\\hook-command.exe')
+________________________ test_both_path_lookups_agree _________________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\test\test_git_hooks.py:2184: in test_both_path_lookups_agree
+    assert not wrong, (
+E   AssertionError: (name, the template's path_lookup, setup_hooks.find_command, the rule's) that differ over 'relative;D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39684\\popen-gw1\\test_both_path_lookups_agree0\\absolute' from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39684\popen-gw1\test_both_path_lookups_agree0\working-directory: [('sh', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39684/popen-gw1/test_both_path_lookups_agree0/absolute/sh.exe'), WindowsPath('relative/sh.exe'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39684/popen-gw1/test_both_path_lookups_agree0/absolute/sh.exe')), ('only-relative', None, WindowsPath('relative/only-relative.exe'), None)]
+E   assert not [('sh', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39684/popen-gw1/test_both_path_lookups..._both_path_lookups_agree0/absolute/sh.exe')), ('only-relative', None, WindowsPath('relative/only-relative.exe'), None)]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_find_command_searches_absolute_path_entries_only
+FAILED test/test_git_hooks.py::test_both_path_lookups_agree - AssertionError:...
+============================= 2 failed in 10.30s ==============================
+exit=1

@@ -2514,6 +2514,7 @@ def python_interpreter(project_dir: Path) -> Optional[str]:
 
 # ---------------------------------------------------------------------------------------------------------
 # The hook interpreter: the name a hook registration starts on THIS host (exec form, looked up on PATH).
+# Copied as `setup_hooks.HOOK_COMMANDS` and `STORE_ALIAS_MARK`, held equal by `test_the_hook_commands_agree`.
 # ---------------------------------------------------------------------------------------------------------
 
 #: The order is the preference; [0] is the interpreter the shared registration names.
@@ -2562,10 +2563,9 @@ def hook_interpreter(
     which: Callable[[str], Optional[str]] = shutil.which, names: Tuple[str, ...] = HOOK_INTERPRETERS
 ) -> HookInterpreter:
     """The first of `names` (default HOOK_INTERPRETERS), tried first to last, that resolves (`<name>.exe` on Windows)
-    to a path that is not the Store alias; a name not given is never looked up. The git-hook gate passes its one
-    interpreter (issue #209, design C4). Looks names up only and never starts a process, so it is cheap at every hook
-    start. Raises HookInterpreterNotFoundError naming each name given and what it resolved to, with `details` keyed
-    by those names."""
+    to a path that is not the Store alias; a name not given is never looked up. Looks names up only and never starts a
+    process, so it is cheap at every hook start. Raises HookInterpreterNotFoundError naming each name given and what it
+    resolved to, with `details` keyed by those names."""
     resolved: Dict[str, Optional[str]] = {}
     for name in names:
         path = which(_interpreter_lookup_name(name=name))

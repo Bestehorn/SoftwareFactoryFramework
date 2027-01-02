@@ -1,0 +1,14 @@
+# restored tree: every row a mutant turned red, green re-confirmation
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py src/payload/test/test_framework_installer_commands.py src/hooks/tests/test_gate_git_hooks.py test/test_git_hooks.py test/test_git_hooks_texts.py -k copies_the_config_file_first or damaging_write_is_restored or guarded_write_keeps or select_command_takes or each_form_records or replaces_an_earlier_record or session_start_records_the_first or selecting_and_recording or hands_on_both_lines or is_silent_where_the_recorded_command_works or is_silent_where_the_value_resolves or repairs_and_names or no_working_candidate_fails_before_any_write or install_fails_where_no_candidate or probe_classifies or find_command_searches or both_path_lookups_agree or hooks_start_with_the_recorded_command or first_two_lines_are_the_header or starts_with_the_header
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [108 items]
+
+........................................................................ [ 66%]
+....................................                                     [100%]
+======================= 108 passed in 332.72s (0:05:32) =======================
+exit=0
