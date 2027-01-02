@@ -6,11 +6,20 @@ defaults, choices and required flags as it defines them, without ``--token-stdin
 ``allow_abbrev``. Each subparser carries its handler as ``handler``, which the entry script calls as
 ``handler(transport=..., owner=..., repo=..., args=...)`` (D6). A handler sends the fork handler's requests on the
 records of ``github_api/families/pulls.py``, ``checks.py``, ``repos.py`` and ``git.py`` through ``github_api.registry``
-and writes the fork handler's standard output. The REST endpoints, one request each and none of them paged:
+and writes the fork handler's standard output. The REST endpoints, one request each and none of them paged, but for
+``create-pr``'s recovery:
 
 - ``create-pr``: ``POST /repos/{owner}/{repo}/pulls`` (``pulls/create``) with ``title`` (``--title``, else the head
   branch), ``head``, ``base`` (``--base``, default ``main``) and ``body`` (``--body`` or ``--body-file``, left out when
-  empty); the created pull request echoed as indented JSON.
+  empty); the created pull request echoed as indented JSON. Issue #236: the transport raises a POST's 5xx on its first
+  answer (a ``GitHubAPIError`` whose ``status_code`` is 500 to 599), so such an answer is logged as a warning and, after
+  a pause of ``CREATE_RECOVERY_PAUSE_SECONDS`` through the module's ``time``, read back before any other request with
+  ``GET /repos/{owner}/{repo}/pulls`` (``pulls/list``, every page) with ``head`` ``list_prs.head_filter`` of the owner
+  and the head (a head that already holds ``:`` sent as given), ``base``, ``state`` ``open`` and ``per_page``
+  ``GITHUB_MAX_PER_PAGE``. Exactly one listed is echoed as a created one; more than one raises ``GitHubAPIError``
+  naming the count; none resends the same POST while fewer than ``CREATE_ATTEMPTS`` were sent, and a resend answered
+  422 is read back once more, which lists exactly one or raises. Once ``CREATE_ATTEMPTS`` POSTs were answered a 5xx and
+  each read-back listed none, ``GitHubAPIError`` carries the last answer's failure text and that count.
 - ``get-pr``: ``GET /repos/{owner}/{repo}/pulls/{pull_number}`` (``pulls/get``), echoed as indented JSON.
 - ``get-pr-checks``: ``pulls/get`` for the head commit, then ``GET /repos/{owner}/{repo}/commits/{ref}/check-runs``
   with ``per_page`` ``GITHUB_MAX_PER_PAGE`` (``checks/list-for-ref``, its first page only) and
@@ -27,7 +36,9 @@ and writes the fork handler's standard output. The REST endpoints, one request e
 - ``delete-remote-branch``: ``DELETE /repos/{owner}/{repo}/git/refs/heads/{branch}`` (``git/delete-ref``, whose
   ``ref`` is multi-segment, so a branch name keeps its ``/``); one ``Deleted remote branch: <branch>`` line.
 
-Every error answer raises ``GitHubAPIError`` (exit 1), the own-PR approval's 422 included.
+Every error answer raises ``GitHubAPIError`` (exit 1), the own-PR approval's 422 included, but for the two answers
+``create-pr`` reads back (issue #236): a 5xx to its POST, and a 422 to a resend. A first ``create-pr`` answer of any
+other error raises at once, with no read-back and no pause.
 
 The file options (issue #187, design.md D2): ``--title-file`` beside ``create-pr``'s ``--title``, ``--body-file``
 beside ``approve-pr``'s ``--body`` and ``--commit-message-file`` beside ``merge-pr``'s ``--commit-message``, each
@@ -40,7 +51,10 @@ destination, so every handler reads the attribute it read before. ``approve-pr``
 from __future__ import annotations
 
 import argparse
-from typing import Any, Callable, Dict, Mapping, Optional
+import logging
+import time
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from github_api import registry
 from github_api.commands._common import (
@@ -56,14 +70,20 @@ from github_api.commands._common import (
     print_line,
     resolve_body,
 )
+from github_api.commands.list_prs import HEAD_SEPARATOR, head_filter
+from github_api.errors import GitHubAPIError
 from github_api.text_file import add_text_pair
 from github_api.transport import Transport
+
+logger = logging.getLogger(name=__name__)
 
 #: What a subparser's ``handler`` is: called with ``transport``, ``owner``, ``repo`` and ``args``; returns ``None`` or
 #: an exit code (D6).
 Handler = Callable[..., Optional[int]]
 
 OP_PULLS_CREATE = "pulls/create"
+#: ``create-pr``'s read-back after a server error (issue #236).
+OP_PULLS_LIST = "pulls/list"
 OP_PULLS_GET = "pulls/get"
 OP_PULLS_CREATE_REVIEW = "pulls/create-review"
 OP_PULLS_MERGE = "pulls/merge"
@@ -78,6 +98,23 @@ PATH_REF = "ref"
 
 QUERY_PER_PAGE = "per_page"
 GITHUB_MAX_PER_PAGE = 100  # GitHub REST caps per_page at 100 (the fork's constant)
+# The query names of ``create-pr``'s read-back (``pulls/list``, issue #236).
+QUERY_HEAD = "head"
+QUERY_BASE = "base"
+QUERY_STATE = "state"
+STATE_OPEN = "open"
+
+# Issue #236: the recovery of a ``create-pr`` whose POST got a server error.
+#: The most ``pulls/create`` POSTs one ``create-pr`` sends while each is answered a 5xx and read back as none.
+CREATE_ATTEMPTS = 3
+#: The pause before every read-back; GitHub gives no figure for how soon a server error passes, so it is the forge
+#: suite's own bound (``test/forge/ephemeral.py`` ``SERVER_ERROR_PAUSE_SECONDS``).
+CREATE_RECOVERY_PAUSE_SECONDS = 5.0
+#: AC-1's "5xx answer": a ``GitHubAPIError`` of ``pulls/create`` whose ``status_code`` is 500 to 599.
+SERVER_ERROR_STATUSES = range(500, 600)
+#: The status GitHub refuses a ``pulls/create`` with while a pull request of its head into its base is open: a
+#: resend's answer when the POST answered a 5xx did open it after all.
+STATUS_UNPROCESSABLE = 422
 
 # The fork's field names that only the pull-request commands read or write.
 FIELD_HEAD = "head"
@@ -144,9 +181,125 @@ def _ref_params(*, owner: str, repo: str, ref: str) -> Dict[str, Any]:
     return {PATH_OWNER: owner, PATH_REPO: repo, PATH_REF: ref}
 
 
+@dataclass(frozen=True)
+class _PullRequestCreation:
+    """One ``create-pr``'s pull request (issue #236): the ``pulls/create`` payload it POSTs to ``owner``/``repo``, and
+    the ``pulls/list`` read-back that finds the pull request a POST answered a server error may have opened."""
+
+    transport: Transport
+    owner: str
+    repo: str
+    payload: Mapping[str, Any]
+
+    @property
+    def base(self) -> str:
+        """The payload's base branch."""
+        return str(self.payload[FIELD_BASE])
+
+    @property
+    def read_back_head(self) -> str:
+        """``pulls/list``'s ``head`` for the payload's head: as given when it already holds ``HEAD_SEPARATOR`` (GitHub's
+        ``user:ref-name``), else ``list_prs.head_filter`` of ``owner`` and it."""
+        head = str(self.payload[FIELD_HEAD])
+        if HEAD_SEPARATOR in head:
+            return head
+        return head_filter(owner=self.owner, branch=head)
+
+    def post(self) -> Any:
+        """Send the ``pulls/create`` POST once and return the created pull request."""
+        return registry.call(
+            transport=self.transport,
+            operation_id=OP_PULLS_CREATE,
+            path_params=_repository_params(owner=self.owner, repo=self.repo),
+            body=self.payload,
+        )
+
+    def read_back(self) -> List[Any]:
+        """After a pause of ``CREATE_RECOVERY_PAUSE_SECONDS`` through the module's ``time``, every page's open pull
+        requests of ``read_back_head`` into ``base``, in page order; a failed request raises ``GitHubAPIError``."""
+        time.sleep(CREATE_RECOVERY_PAUSE_SECONDS)  # positional: time.sleep takes its seconds positional-only
+        return list(
+            registry.pages(
+                transport=self.transport,
+                operation_id=OP_PULLS_LIST,
+                path_params=_repository_params(owner=self.owner, repo=self.repo),
+                query={
+                    QUERY_HEAD: self.read_back_head,
+                    QUERY_BASE: self.base,
+                    QUERY_STATE: STATE_OPEN,
+                    QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
+                },
+            )
+        )
+
+    def the_one(self, *, listed: Sequence[Any]) -> Any:
+        """The one pull request of ``listed``, a read-back's; any other count raises ``GitHubAPIError`` naming it."""
+        if len(listed) != 1:
+            raise GitHubAPIError(
+                message=(
+                    f"create-pr: after a server error, the read-back lists {len(listed)} open pull requests of "
+                    f"{self.read_back_head} into {self.base}, not exactly one"
+                )
+            )
+        return listed[0]
+
+
+def _is_server_error(*, error: GitHubAPIError) -> bool:
+    """Whether ``error`` is a 5xx answer: its ``status_code`` is one of ``SERVER_ERROR_STATUSES``."""
+    return error.status_code is not None and error.status_code in SERVER_ERROR_STATUSES
+
+
+def _server_errors_spent(*, error: GitHubAPIError, creation: _PullRequestCreation) -> GitHubAPIError:
+    """AC-4's error once ``CREATE_ATTEMPTS`` POSTs were answered a 5xx and each read-back listed none: the last
+    answer's failure text, status and details, and that count."""
+    return GitHubAPIError(
+        message=(
+            f"{error}; {CREATE_ATTEMPTS} POSTs of create-pr were answered a server error, each read back with no open "
+            f"pull request of {creation.read_back_head} into {creation.base}"
+        ),
+        status_code=error.status_code,
+        details=error.details,
+    )
+
+
+def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+    """Issue #236: POST ``creation`` and return the pull request it opened.
+
+    A POST answered a 5xx is logged as a warning and followed by ``creation.read_back`` before any other request
+    (AC-1): exactly one listed is returned; more than one raises ``GitHubAPIError`` naming the count (AC-2); none,
+    while fewer than ``CREATE_ATTEMPTS`` POSTs were sent, resends the same POST (AC-3). A resend answered 422 gets one
+    more read-back, which lists exactly one or raises (AC-3). The ``CREATE_ATTEMPTS``-th 5xx whose read-back lists none
+    raises ``_server_errors_spent`` (AC-4). A first answer of any other error raises as it came, with no read-back and
+    no pause (UB-2)."""
+    sent = 1
+    while True:
+        try:
+            return creation.post()
+        except GitHubAPIError as error:
+            if sent > 1 and error.status_code == STATUS_UNPROCESSABLE:
+                logger.warning("create-pr: the resend was refused (%s); reading the pull request back once more", error)
+                return creation.the_one(listed=creation.read_back())
+            if not _is_server_error(error=error):
+                raise
+            logger.warning(
+                "create-pr: %s (POST %d of at most %d); reading the pull request back", error, sent, CREATE_ATTEMPTS
+            )
+            listed = creation.read_back()
+            if listed:
+                return creation.the_one(listed=listed)
+            if sent >= CREATE_ATTEMPTS:
+                raise _server_errors_spent(error=error, creation=creation) from error
+        sent += 1
+
+
 def cmd_create_pr(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
     """Open a pull request of ``--head`` into ``--base``, titled ``--title`` or else the head branch, with the body when
-    it is not empty; print the created pull request."""
+    it is not empty; print the created pull request.
+
+    Issue #236: a POST answered a 5xx is read back, after a pause, as the open pull requests of the head into the base:
+    the one listed is printed as a created one, none resends the same POST, at most ``CREATE_ATTEMPTS`` in all, and a
+    resend answered 422 is read back once more (``_create_recovering``). A first answer of any other error raises at
+    once, with no read-back and no pause."""
     payload: Dict[str, Any] = {
         FIELD_TITLE: args.title or args.head,
         FIELD_HEAD: args.head,
@@ -155,13 +308,8 @@ def cmd_create_pr(*, transport: Transport, owner: str, repo: str, args: argparse
     resolved_body = resolve_body(args=args)
     if resolved_body:
         payload[FIELD_BODY] = resolved_body
-    data = registry.call(
-        transport=transport,
-        operation_id=OP_PULLS_CREATE,
-        path_params=_repository_params(owner=owner, repo=repo),
-        body=payload,
-    )
-    print_json(value=data)
+    creation = _PullRequestCreation(transport=transport, owner=owner, repo=repo, payload=payload)
+    print_json(value=_create_recovering(creation=creation))
 
 
 def cmd_get_pr(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:

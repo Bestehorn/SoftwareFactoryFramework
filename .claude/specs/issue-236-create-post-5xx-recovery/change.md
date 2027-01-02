@@ -100,12 +100,12 @@ No network. The `create-pr` rows run the product entry script against the fake G
 
 Wave 1 (red: T-1, T-2; then green: T-3, T-4; one commit).
 
-- [ ] T-1 TEST: the `create-pr` rows. Files: `src/payload/test/test_github_api_create_pr_recovery.py`. Validates:
+- [x] T-1 TEST: the `create-pr` rows. Files: `src/payload/test/test_github_api_create_pr_recovery.py`. Validates:
   AC-1 to AC-4, UB-2.
-- [ ] T-2 TEST: the `create_ephemeral` rows. Files: `test/test_forge_support.py`. Validates: AC-5, UB-4.
-- [ ] T-3 IMPL: `cmd_create_pr`'s recovery. Files: `src/payload/scripts/github_api/commands/pulls.py`. Validates: AC-1
+- [x] T-2 TEST: the `create_ephemeral` rows. Files: `test/test_forge_support.py`. Validates: AC-5, UB-4.
+- [x] T-3 IMPL: `cmd_create_pr`'s recovery. Files: `src/payload/scripts/github_api/commands/pulls.py`. Validates: AC-1
   to AC-4, UB-2, UB-3.
-- [ ] T-4 IMPL: `create_ephemeral` through `_create_recovering`. Files: `test/forge/ephemeral.py`. Validates: AC-5,
+- [x] T-4 IMPL: `create_ephemeral` through `_create_recovering`. Files: `test/forge/ephemeral.py`. Validates: AC-5,
   UB-4.
 
 ## Residuals
