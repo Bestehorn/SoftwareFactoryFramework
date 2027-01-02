@@ -1,0 +1,157 @@
+# REVERIFY-02 MUTANT N4 (AC-3 422 re-read 'exactly one or raise' + AC-2 'naming the count', aimed at the F-1 row's count check, which P8 never reached): pulls.py _create_recovering: a resend-422 re-read listing more than one re-raises the resend's 422 as it came (exit 1, no count named)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..40fd909 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -278,7 +278,10 @@ def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+         except GitHubAPIError as error:
+             if sent > 1 and error.status_code == STATUS_UNPROCESSABLE:
+                 logger.warning("create-pr: the resend was refused (%s); reading the pull request back once more", error)
+-                return creation.the_one(listed=creation.read_back())
++                relisted = creation.read_back()
++                if len(relisted) > 1:
++                    raise  # MUTANT N4: two re-read re-raise the resend's 422 as it came, naming no count
++                return creation.the_one(listed=relisted)
+             if not _is_server_error(error=error):
+                 raise
+             logger.warning(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 51 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 33%]
+.......................FFFFF......                                       [100%]
+
+================================== FAILURES ===================================
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-500] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:647: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-500: no line of the raised error names the 2 pull requests listed: ['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {']
+E   assert []
+E    +  where [] = _lines_naming(stderr='ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {', number=2)
+E    +    where 'ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {' = <built-in method join of str object at 0x00007FFB2A9C68A8>(['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {'])
+E    +      where <built-in method join of str object at 0x00007FFB2A9C68A8> = '\n'.join
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:287 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "PullRequest",
+      "code": "custom",
+      "message": "A pull request already exists for o:issue-17-wrapper."
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-502] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:647: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-502: no line of the raised error names the 2 pull requests listed: ['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {']
+E   assert []
+E    +  where [] = _lines_naming(stderr='ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {', number=2)
+E    +    where 'ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {' = <built-in method join of str object at 0x00007FFB2A9C68A8>(['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {'])
+E    +      where <built-in method join of str object at 0x00007FFB2A9C68A8> = '\n'.join
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:287 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "PullRequest",
+      "code": "custom",
+      "message": "A pull request already exists for o:issue-17-wrapper."
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-503] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:647: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-503: no line of the raised error names the 2 pull requests listed: ['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {']
+E   assert []
+E    +  where [] = _lines_naming(stderr='ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {', number=2)
+E    +    where 'ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {' = <built-in method join of str object at 0x00007FFB2A9C68A8>(['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {'])
+E    +      where <built-in method join of str object at 0x00007FFB2A9C68A8> = '\n'.join
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:287 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "PullRequest",
+      "code": "custom",
+      "message": "A pull request already exists for o:issue-17-wrapper."
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-504] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:647: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-504: no line of the raised error names the 2 pull requests listed: ['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {']
+E   assert []
+E    +  where [] = _lines_naming(stderr='ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {', number=2)
+E    +    where 'ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {' = <built-in method join of str object at 0x00007FFB2A9C68A8>(['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {'])
+E    +      where <built-in method join of str object at 0x00007FFB2A9C68A8> = '\n'.join
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:287 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "PullRequest",
+      "code": "custom",
+      "message": "A pull request already exists for o:issue-17-wrapper."
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-599] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:647: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-599: no line of the raised error names the 2 pull requests listed: ['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {']
+E   assert []
+E    +  where [] = _lines_naming(stderr='ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {', number=2)
+E    +    where 'ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422\nERROR: Details: {' = <built-in method join of str object at 0x00007FFB2A9C68A8>(['ERROR: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422', 'ERROR: Details: {'])
+E    +      where <built-in method join of str object at 0x00007FFB2A9C68A8> = '\n'.join
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:287 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "PullRequest",
+      "code": "custom",
+      "message": "A pull request already exists for o:issue-17-wrapper."
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-599]
+======================== 5 failed, 46 passed in 10.84s ========================
+exit=1

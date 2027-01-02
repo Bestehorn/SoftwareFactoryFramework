@@ -1,0 +1,278 @@
+# REVERIFY-02 whole-suite verdict: CI run 53276866405 on f05679963238cbc114b302678030a6bd4e4301ef (worktree HEAD: f05679963238cbc114b302678030a6bd4e4301ef)
+## ci runs --sha
+{
+  "runs": [
+    {
+      "id": 53276866405,
+      "workflow": "ci",
+      "branch": "issue-236-create-post-5xx-recovery",
+      "head_sha": "f05679963238cbc114b302678030a6bd4e4301ef",  # pragma: allowlist secret
+      "event": "pull_request",
+      "status": "success",
+      "created_at": "2027-01-02T09:13:05Z",
+      "url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405"
+    }
+  ],
+  "cut": null
+}
+## get-run
+{
+  "id": 53276866405,
+  "name": "ci",
+  "node_id": "WFR_kwLOQMptMM8AAAAMZ4x3ZQ",
+  "head_branch": "issue-236-create-post-5xx-recovery",
+  "head_sha": "f05679963238cbc114b302678030a6bd4e4301ef",  # pragma: allowlist secret
+  "path": ".github/workflows/ci.yml",
+  "display_title": "Recover create-pr and the forge repository creation from a GitHub server error",
+  "run_number": 392,
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+  "workflow_id": 412142773,
+  "check_suite_id": 144125679170,
+  "check_suite_node_id": "CS_kwDOQMptMM8AAAAhjo9WQg",
+  "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405",
+  "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405",
+  "pull_requests": [
+    {
+      "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls/237",
+      "id": 6192297914,
+      "number": 237,
+      "head": {
+        "ref": "issue-236-create-post-5xx-recovery",
+        "sha": "f05679963238cbc114b302678030a6bd4e4301ef",  # pragma: allowlist secret
+        "repo": {
+          "id": 1087008048,
+          "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+          "name": "SoftwareFactoryFramework"
+        }
+      },
+      "base": {
+        "ref": "main",
+        "sha": "55ade485b5680841fadcde059a9b1c1dab7c01ed",  # pragma: allowlist secret
+        "repo": {
+          "id": 1087008048,
+          "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+          "name": "SoftwareFactoryFramework"
+        }
+      }
+    }
+  ],
+  "created_at": "2027-01-02T09:13:05Z",
+  "updated_at": "2027-01-02T09:25:02Z",
+  "actor": {
+    "login": "Bestehorn",
+    "id": 35574067,
+    "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Bestehorn",
+    "html_url": "https://github.com/Bestehorn",
+    "followers_url": "https://api.github.com/users/Bestehorn/followers",
+    "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+    "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+    "repos_url": "https://api.github.com/users/Bestehorn/repos",
+    "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "run_attempt": 1,
+  "referenced_workflows": [],
+  "run_started_at": "2027-01-02T09:13:05Z",
+  "triggering_actor": {
+    "login": "Bestehorn",
+    "id": 35574067,
+    "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Bestehorn",
+    "html_url": "https://github.com/Bestehorn",
+    "followers_url": "https://api.github.com/users/Bestehorn/followers",
+    "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+    "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+    "repos_url": "https://api.github.com/users/Bestehorn/repos",
+    "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "jobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405/jobs",
+  "logs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405/logs",
+  "check_suite_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/check-suites/144125679170",
+  "artifacts_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405/artifacts",
+  "cancel_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405/cancel",
+  "rerun_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53276866405/rerun",
+  "previous_attempt_url": null,
+  "workflow_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/workflows/412142773",
+  "head_commit": {
+    "id": "f05679963238cbc114b302678030a6bd4e4301ef",  # pragma: allowlist secret
+    "tree_id": "d56c40ba73b4596e436f5d456e16a19aaaac4444",  # pragma: allowlist secret
+    "message": "Test the recovery's re-read of two, its bound error, paging and a qualified head\n\nThe verifier's first pass left six mutants alive. New rows: a resend answered 422 whose re-read lists two raises naming the count; the error at the bound is read from the ERROR lines and must hold the last answer's failure text and the count; the read-back follows a second page; a head already holding the owner separator is read back as given. Refs #236",
+    "timestamp": "2027-01-02T09:12:30Z",
+    "author": {
+      "name": "Markus Bestehorn",
+      "email": "markus.bestehorn@googlemail.com"
+    },
+    "committer": {
+      "name": "Markus Bestehorn",
+      "email": "markus.bestehorn@googlemail.com"
+    }
+  },
+  "repository": {
+    "id": 1087008048,
+    "node_id": "R_kgDOQMptMA",
+    "name": "SoftwareFactoryFramework",
+    "full_name": "Bestehorn/SoftwareFactoryFramework",
+    "private": false,
+    "owner": {
+      "login": "Bestehorn",
+      "id": 35574067,
+      "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Bestehorn",
+      "html_url": "https://github.com/Bestehorn",
+      "followers_url": "https://api.github.com/users/Bestehorn/followers",
+      "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+      "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+      "repos_url": "https://api.github.com/users/Bestehorn/repos",
+      "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework",
+    "description": "This project contains prompts that can be used to automate the setup of coding projects using coding assistants, e.g., by setting up versining mechanisms, directory sturctures and similar ",
+    "fork": false,
+    "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+    "forks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/forks",
+    "keys_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/keys{/key_id}",
+    "collaborators_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/collaborators{/collaborator}",
+    "teams_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/teams",
+    "hooks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/hooks",
+    "issue_events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/events{/number}",
+    "events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/events",
+    "assignees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/assignees{/user}",
+    "branches_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/branches{/branch}",
+    "tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/tags",
+    "blobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/blobs{/sha}",
+    "git_tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/tags{/sha}",
+    "git_refs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/refs{/sha}",
+    "trees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/trees{/sha}",
+    "statuses_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/statuses/{sha}",
+    "languages_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/languages",
+    "stargazers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/stargazers",
+    "contributors_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contributors",
+    "subscribers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscribers",
+    "subscription_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscription",
+    "commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/commits{/sha}",
+    "git_commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/commits{/sha}",
+    "comments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/comments{/number}",
+    "issue_comment_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/comments{/number}",
+    "contents_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contents/{+path}",
+    "compare_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/compare/{base}...{head}",
+    "merges_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/merges",
+    "archive_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/{archive_format}{/ref}",
+    "downloads_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/downloads",
+    "issues_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues{/number}",
+    "pulls_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls{/number}",
+    "milestones_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/milestones{/number}",
+    "notifications_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/notifications{?since,all,participating}",
+    "labels_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/labels{/name}",
+    "releases_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/releases{/id}",
+    "deployments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/deployments"
+  },
+  "head_repository": {
+    "id": 1087008048,
+    "node_id": "R_kgDOQMptMA",
+    "name": "SoftwareFactoryFramework",
+    "full_name": "Bestehorn/SoftwareFactoryFramework",
+    "private": false,
+    "owner": {
+      "login": "Bestehorn",
+      "id": 35574067,
+      "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Bestehorn",
+      "html_url": "https://github.com/Bestehorn",
+      "followers_url": "https://api.github.com/users/Bestehorn/followers",
+      "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+      "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+      "repos_url": "https://api.github.com/users/Bestehorn/repos",
+      "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework",
+    "description": "This project contains prompts that can be used to automate the setup of coding projects using coding assistants, e.g., by setting up versining mechanisms, directory sturctures and similar ",
+    "fork": false,
+    "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+    "forks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/forks",
+    "keys_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/keys{/key_id}",
+    "collaborators_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/collaborators{/collaborator}",
+    "teams_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/teams",
+    "hooks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/hooks",
+    "issue_events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/events{/number}",
+    "events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/events",
+    "assignees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/assignees{/user}",
+    "branches_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/branches{/branch}",
+    "tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/tags",
+    "blobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/blobs{/sha}",
+    "git_tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/tags{/sha}",
+    "git_refs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/refs{/sha}",
+    "trees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/trees{/sha}",
+    "statuses_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/statuses/{sha}",
+    "languages_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/languages",
+    "stargazers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/stargazers",
+    "contributors_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contributors",
+    "subscribers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscribers",
+    "subscription_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscription",
+    "commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/commits{/sha}",
+    "git_commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/commits{/sha}",
+    "comments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/comments{/number}",
+    "issue_comment_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/comments{/number}",
+    "contents_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contents/{+path}",
+    "compare_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/compare/{base}...{head}",
+    "merges_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/merges",
+    "archive_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/{archive_format}{/ref}",
+    "downloads_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/downloads",
+    "issues_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues{/number}",
+    "pulls_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls{/number}",
+    "milestones_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/milestones{/number}",
+    "notifications_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/notifications{?since,all,participating}",
+    "labels_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/labels{/name}",
+    "releases_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/releases{/id}",
+    "deployments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/deployments"
+  }
+}
+## get-jobs
+164990252048   completed    success      installer-e2e (ubuntu-latest)
+164990252226   completed    success      installer-e2e (windows-latest)
+164990252287   completed    success      e2e
+164990252288   completed    success      verify (lint)
+164990252310   completed    success      forge-gitlab
+164990252312   completed    success      forge
+164990252330   completed    success      verify (security)
+164990252374   completed    success      verify (tests)
+164990252380   completed    success      verify (types)
+164994257067   completed    success      report
+exit=0

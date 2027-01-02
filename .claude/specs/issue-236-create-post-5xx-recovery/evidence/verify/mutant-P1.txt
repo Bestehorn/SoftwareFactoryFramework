@@ -1,0 +1,729 @@
+# MUTANT P1 (AC-1): pulls.py _create_recovering: 'listed = creation.read_back()' -> 'listed: List[Any] = []' (no read-back after a 5xx)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..28695d1 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -284,7 +284,7 @@ def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+             logger.warning(
+                 "create-pr: %s (POST %d of at most %d); reading the pull request back", error, sent, CREATE_ATTEMPTS
+             )
+-            listed = creation.read_back()
++            listed: List[Any] = []  # MUTANT P1: no read-back after a 5xx
+             if listed:
+                 return creation.the_one(listed=listed)
+             if sent >= CREATE_ATTEMPTS:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py FFFFFFFFFFFFFFFFF [ 47%]
+FFFFFFFFFFFFFFFFFF.                                                      [100%]
+
+================================== FAILURES ===================================
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-500] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:382: in test_a_server_error_is_read_back_and_the_one_listed_printed
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/one-listed/HTTP-500: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "500"
+}
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-502] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:382: in test_a_server_error_is_read_back_and_the_one_listed_printed
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/one-listed/HTTP-502: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "502"
+}
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-503] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:382: in test_a_server_error_is_read_back_and_the_one_listed_printed
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/one-listed/HTTP-503: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "503"
+}
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-504] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:382: in test_a_server_error_is_read_back_and_the_one_listed_printed
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/one-listed/HTTP-504: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "504"
+}
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-599] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:382: in test_a_server_error_is_read_back_and_the_one_listed_printed
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/one-listed/HTTP-599: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "599"
+}
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-500] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:404: in test_a_read_back_listing_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-500: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "500"
+}
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-502] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:404: in test_a_read_back_listing_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-502: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "502"
+}
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-503] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:404: in test_a_read_back_listing_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-503: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "503"
+}
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-504] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:404: in test_a_read_back_listing_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-504: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "504"
+}
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-599] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:404: in test_a_read_back_listing_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-599: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "599"
+}
+__________________ test_a_failed_read_back_exits_1[HTTP-500] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:429: in test_a_failed_read_back_exits_1
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/read-back-fails/HTTP-500: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "500"
+}
+__________________ test_a_failed_read_back_exits_1[HTTP-502] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:429: in test_a_failed_read_back_exits_1
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/read-back-fails/HTTP-502: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "502"
+}
+__________________ test_a_failed_read_back_exits_1[HTTP-503] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:429: in test_a_failed_read_back_exits_1
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/read-back-fails/HTTP-503: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "503"
+}
+__________________ test_a_failed_read_back_exits_1[HTTP-504] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:429: in test_a_failed_read_back_exits_1
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/read-back-fails/HTTP-504: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "504"
+}
+__________________ test_a_failed_read_back_exits_1[HTTP-599] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:429: in test_a_failed_read_back_exits_1
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-2/read-back-fails/HTTP-599: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "599"
+}
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-500] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:456: in test_an_empty_read_back_resends_the_same_post
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-created/HTTP-500: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...s', query={})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-502] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:456: in test_an_empty_read_back_resends_the_same_post
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-created/HTTP-502: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...s', query={})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-503] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:456: in test_an_empty_read_back_resends_the_same_post
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-created/HTTP-503: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...s', query={})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-504] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:456: in test_an_empty_read_back_resends_the_same_post
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-created/HTTP-504: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...s', query={})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-599] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:456: in test_an_empty_read_back_resends_the_same_post
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-created/HTTP-599: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...s', query={})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-500] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:478: in test_a_resend_answered_422_is_read_back_once_more
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-one-listed/HTTP-500: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-502] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:478: in test_a_resend_answered_422_is_read_back_once_more
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-one-listed/HTTP-502: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-503] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:478: in test_a_resend_answered_422_is_read_back_once_more
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-one-listed/HTTP-503: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-504] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:478: in test_a_resend_answered_422_is_read_back_once_more
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-one-listed/HTTP-504: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-599] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:478: in test_a_resend_answered_422_is_read_back_once_more
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-one-listed/HTTP-599: exit code 1, the golden is 0; stdout ''
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-500] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:500: in test_a_resend_answered_422_and_read_back_empty_raises
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-none-listed/HTTP-500: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...e': ['100']})] == [Sent(method=...e': ['100']})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Paused(seconds=5.0)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-502] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:500: in test_a_resend_answered_422_and_read_back_empty_raises
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-none-listed/HTTP-502: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...e': ['100']})] == [Sent(method=...e': ['100']})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Paused(seconds=5.0)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-503] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:500: in test_a_resend_answered_422_and_read_back_empty_raises
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-none-listed/HTTP-503: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...e': ['100']})] == [Sent(method=...e': ['100']})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Paused(seconds=5.0)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-504] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:500: in test_a_resend_answered_422_and_read_back_empty_raises
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-none-listed/HTTP-504: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...e': ['100']})] == [Sent(method=...e': ['100']})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Paused(seconds=5.0)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-599] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:500: in test_a_resend_answered_422_and_read_back_empty_raises
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-none-listed/HTTP-599: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...e': ['100']})] == [Sent(method=...e': ['100']})]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 2 more items, first extra item: Paused(seconds=5.0)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists 0 open pull requests of o:issue-17-wrapper into main, not exactly one
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-500] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:530: in test_every_post_a_server_error_raises_at_the_bound
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-500: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...'100']}), ...]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 6 more items, first extra item: Sent(method='POST', path='/repos/o/r/pulls', query={})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "500"
+}
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-502] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:530: in test_every_post_a_server_error_raises_at_the_bound
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-502: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...'100']}), ...]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 6 more items, first extra item: Sent(method='POST', path='/repos/o/r/pulls', query={})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "502"
+}
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-503] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:530: in test_every_post_a_server_error_raises_at_the_bound
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-503: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...'100']}), ...]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 6 more items, first extra item: Sent(method='POST', path='/repos/o/r/pulls', query={})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "503"
+}
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-504] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:530: in test_every_post_a_server_error_raises_at_the_bound
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-504: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...'100']}), ...]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 6 more items, first extra item: Sent(method='POST', path='/repos/o/r/pulls', query={})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "504"
+}
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-599] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:530: in test_every_post_a_server_error_raises_at_the_bound
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:346: in _run
+    assert timeline == list(row.timeline), (
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-599: the requests and pauses were [Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Sent(method='POST', path='/repos/o/r/pulls', query={})], not [Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']}), Sent(method='POST', path='/repos/o/r/pulls', query={}), Paused(seconds=5.0), Sent(method='GET', path='/repos/o/r/pulls', query={'head': ['o:issue-17-wrapper'], 'base': ['main'], 'state': ['open'], 'per_page': ['100']})]
+E   assert [Sent(method=...s', query={})] == [Sent(method=...'100']}), ...]
+E     
+E     At index 1 diff: Sent(method='POST', path='/repos/o/r/pulls', query={}) != Paused(seconds=5.0)
+E     Right contains 6 more items, first extra item: Sent(method='POST', path='/repos/o/r/pulls', query={})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599; 3 POSTs of create-pr were answered a server error, each read back with no open pull request of o:issue-17-wrapper into main
+ERROR    github_wrapper:github_wrapper.py:1181 Details: {
+  "message": "Server Error",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "599"
+}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-599]
+======================== 35 failed, 1 passed in 20.08s ========================
+exit=1

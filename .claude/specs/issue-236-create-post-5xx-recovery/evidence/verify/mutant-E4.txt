@@ -1,0 +1,50 @@
+# MUTANT E4 (AC-5 read-back kept to its name): ephemeral.py create_ephemeral: keep=_every_record
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index 4a78e6d..abfe99b 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -1021,7 +1021,7 @@ def create_ephemeral(*, wrapper: WrapperRunner, name: str) -> CreatedRepository:
+         wrapper=wrapper,
+         creation=_creation_arguments(name=name),
+         read_back=_listing_arguments(),
+-        keep=functools.partial(_named, name=name),
++        keep=_every_record,  # MUTANT E4: every listed repository kept
+         subject=f"this run's repository {target}",
+         duplicate_answer=VALIDATION_ANSWER,
+     )
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_forge_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 76 items
+
+test\test_forge_support.py ............................................. [ 59%]
+.........................FF....                                          [100%]
+
+================================== FAILURES ===================================
+_ test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered _
+test\test_forge_support.py:3089: in test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500 raised {raised!r}"
+E   AssertionError: create_ephemeral whose creation was answered HTTP 500 raised ForgeCommandError("`call repos/list-for-org --path org=bestehorn-sff-test` listed 2 records of this run's repository bestehorn-sff-test/sff-test-20270102085531-34a4a05b249d421dbb29c46606b867b1 after a server error, not exactly one")
+E   assert ForgeCommandError("`call repos/list-for-org --path org=bestehorn-sff-test` listed 2 records of this run's repository bestehorn-sff-test/sff-test-20270102085531-34a4a05b249d421dbb29c46606b867b1 after a server error, not exactly one") is None
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085531-34a4a05b249d421dbb29c46606b867b1 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+____ test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent _____
+test\test_forge_support.py:3121: in test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent
+    _assert_sent(
+test\test_forge_support.py:2547: in _assert_sent
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+E   AssertionError: the call sent [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085532-26a132e222c94d76a0673d8d8f91366f', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)], not [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085532-26a132e222c94d76a0673d8d8f91366f', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1), _Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085532-26a132e222c94d76a0673d8d8f91366f', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=1)]
+E   assert [_Sent(argume...ses_before=1)] == [_Sent(argume...ses_before=1)]
+E     
+E     Right contains one more item: _Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085532-26a132e222c94d76a0673d8d8f91366f', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=1)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085532-26a132e222c94d76a0673d8d8f91366f was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered
+FAILED test/test_forge_support.py::test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent
+======================== 2 failed, 74 passed in 31.42s ========================
+exit=1

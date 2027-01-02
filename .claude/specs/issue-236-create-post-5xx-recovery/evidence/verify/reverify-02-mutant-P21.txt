@@ -1,0 +1,86 @@
+# REVERIFY-02 MUTANT P21 (read-back head: 'a head that already holds : is sent as given'): pulls.py read_back_head: the HEAD_SEPARATOR branch removed (always head_filter) (cycle 1 mutant-P21.txt, re-applied at f056799)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..e95be40 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -201,9 +201,7 @@ class _PullRequestCreation:
+         """``pulls/list``'s ``head`` for the payload's head: as given when it already holds ``HEAD_SEPARATOR`` (GitHub's
+         ``user:ref-name``), else ``list_prs.head_filter`` of ``owner`` and it."""
+         head = str(self.payload[FIELD_HEAD])
+-        if HEAD_SEPARATOR in head:
+-            return head
+-        return head_filter(owner=self.owner, branch=head)
++        return head_filter(owner=self.owner, branch=head)  # MUTANT P21: a head holding ':' is prefixed again
+ 
+     def post(self) -> Any:
+         """Send the ``pulls/create`` POST once and return the created pull request."""
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 51 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 33%]
+...FFFFF..........................                                       [100%]
+
+================================== FAILURES ===================================
+______ test_a_head_holding_the_separator_is_read_back_as_given[HTTP-500] ______
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Asomeone%3Aissue-17-wrapper&base=main&state=open&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:282 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+______ test_a_head_holding_the_separator_is_read_back_as_given[HTTP-502] ______
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Asomeone%3Aissue-17-wrapper&base=main&state=open&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:282 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+______ test_a_head_holding_the_separator_is_read_back_as_given[HTTP-503] ______
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Asomeone%3Aissue-17-wrapper&base=main&state=open&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:282 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+______ test_a_head_holding_the_separator_is_read_back_as_given[HTTP-504] ______
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Asomeone%3Aissue-17-wrapper&base=main&state=open&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:282 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+______ test_a_head_holding_the_separator_is_read_back_as_given[HTTP-599] ______
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Asomeone%3Aissue-17-wrapper&base=main&state=open&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:282 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_head_holding_the_separator_is_read_back_as_given[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_head_holding_the_separator_is_read_back_as_given[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_head_holding_the_separator_is_read_back_as_given[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_head_holding_the_separator_is_read_back_as_given[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_head_holding_the_separator_is_read_back_as_given[HTTP-599]
+======================== 5 failed, 46 passed in 18.69s ========================
+exit=1

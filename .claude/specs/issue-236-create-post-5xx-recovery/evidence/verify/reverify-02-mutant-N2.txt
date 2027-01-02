@@ -1,0 +1,50 @@
+# REVERIFY-02 MUTANT N2 (read-back 'pulls/list, every page', aimed at the page-2 row): pulls.py read_back: every page requested through transport.page_responses, but each page's records replace the previous page's, so only the LAST page's records are returned (a pull request on page 1 is lost)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..2de0580 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -218,19 +218,18 @@ class _PullRequestCreation:
+         """After a pause of ``CREATE_RECOVERY_PAUSE_SECONDS`` through the module's ``time``, every page's open pull
+         requests of ``read_back_head`` into ``base``, in page order; a failed request raises ``GitHubAPIError``."""
+         time.sleep(CREATE_RECOVERY_PAUSE_SECONDS)  # positional: time.sleep takes its seconds positional-only
+-        return list(
+-            registry.pages(
+-                transport=self.transport,
+-                operation_id=OP_PULLS_LIST,
+-                path_params=_repository_params(owner=self.owner, repo=self.repo),
+-                query={
+-                    QUERY_HEAD: self.read_back_head,
+-                    QUERY_BASE: self.base,
+-                    QUERY_STATE: STATE_OPEN,
+-                    QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
+-                },
+-            )
+-        )
++        last_page: List[Any] = []
++        for response in self.transport.page_responses(  # MUTANT N2: every page read, only the last page's records kept
++            path=f"/repos/{self.owner}/{self.repo}/pulls",
++            query={
++                QUERY_HEAD: self.read_back_head,
++                QUERY_BASE: self.base,
++                QUERY_STATE: STATE_OPEN,
++                QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
++            },
++        ):
++            last_page = list(response.json())
++        return last_page
+ 
+     def the_one(self, *, listed: Sequence[Any]) -> Any:
+         """The one pull request of ``listed``, a read-back's; any other count raises ``GitHubAPIError`` naming it."""
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 51 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 33%]
+..................................                                       [100%]
+
+============================= 51 passed in 12.43s =============================
+exit=0

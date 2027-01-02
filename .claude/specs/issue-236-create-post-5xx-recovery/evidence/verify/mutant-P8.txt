@@ -1,0 +1,28 @@
+# MUTANT P8 (AC-3 'a resend answered 422 ... SHALL list exactly one ... or raise'): pulls.py _create_recovering: the 422 re-read prints the first record when it lists more than one
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..cb0e55d 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -278,7 +278,8 @@ def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+         except GitHubAPIError as error:
+             if sent > 1 and error.status_code == STATUS_UNPROCESSABLE:
+                 logger.warning("create-pr: the resend was refused (%s); reading the pull request back once more", error)
+-                return creation.the_one(listed=creation.read_back())
++                relisted = creation.read_back()  # MUTANT P8: the 422 re-read prints the first of many
++                return relisted[0] if relisted else creation.the_one(listed=relisted)
+             if not _is_server_error(error=error):
+                 raise
+             logger.warning(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 47%]
+...................                                                      [100%]
+
+============================= 36 passed in 9.26s ==============================
+exit=0

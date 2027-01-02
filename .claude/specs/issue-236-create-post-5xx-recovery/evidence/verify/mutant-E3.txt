@@ -1,0 +1,73 @@
+# MUTANT E3 (AC-5 recover through _create_recovering): ephemeral.py create_ephemeral: the pre-#236 raw creation (one invocation, a failure raises)
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index 4a78e6d..2d1c90b 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -1017,14 +1017,10 @@ def create_ephemeral(*, wrapper: WrapperRunner, name: str) -> CreatedRepository:
+     record under ``DETAIL_CREATED``, so the teardown still deletes the repository.
+     """
+     target = TEST_ORGANIZATION + FULL_NAME_SEPARATOR + name
+-    answer = _create_recovering(
+-        wrapper=wrapper,
+-        creation=_creation_arguments(name=name),
+-        read_back=_listing_arguments(),
+-        keep=functools.partial(_named, name=name),
+-        subject=f"this run's repository {target}",
+-        duplicate_answer=VALIDATION_ANSWER,
+-    )
++    invocation = wrapper.run(arguments=_creation_arguments(name=name))  # MUTANT E3: the raw creation, no recovery
++    if invocation.returncode != WRAPPER_EXIT_OK:
++        raise _failure(action=f"Creating this run's repository {target}", invocation=invocation)
++    answer = invocation.json()
+     created = _created_record(answer=answer, requested=name)
+     logger.info("Created this run's repository %s", created.owner + FULL_NAME_SEPARATOR + created.name)
+     private = answer.get(FIELD_PRIVATE)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_forge_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 76 items
+
+test\test_forge_support.py ............................................. [ 59%]
+.........................FFFFF.                                          [100%]
+
+================================== FAILURES ===================================
+_ test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered _
+test\test_forge_support.py:3089: in test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500 raised {raised!r}"
+E   AssertionError: create_ephemeral whose creation was answered HTTP 500 raised ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085438-6f817689727143578f4081b640247ff6 failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500')
+E   assert ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085438-6f817689727143578f4081b6...duct wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500') is None
+____ test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent _____
+test\test_forge_support.py:3120: in test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500 raised {raised!r}"
+E   AssertionError: create_ephemeral whose creation was answered HTTP 500 raised ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-4454269a260347ad9543e164b01cb2c9 failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500')
+E   assert ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-4454269a260347ad9543e164...duct wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500') is None
+____ test_a_repository_creation_resend_answered_422_is_read_back_once_more ____
+test\test_forge_support.py:3152: in test_a_repository_creation_resend_answered_422_is_read_back_once_more
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500, then 422, raised {raised!r}"
+E   AssertionError: create_ephemeral whose creation was answered HTTP 500, then 422, raised ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-d75f6ee806b54be2b7252274c7e0bd5c failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500')
+E   assert ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-d75f6ee806b54be2b7252274...duct wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500') is None
+_ test_a_listed_repository_not_private_is_refused_keeping_its_record[private-false] _
+test\test_forge_support.py:3191: in test_a_listed_repository_not_private_is_refused_keeping_its_record
+    assert isinstance(raised, forge.ForgeSetupError), (
+E   AssertionError: create_ephemeral whose read-back listed its repository with private False raised ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-3aa112f0a3ef4bea8c75e3b54f8dc2e4 failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500'), not ForgeSetupError
+E   assert False
+E    +  where False = isinstance(ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-3aa112f0a3ef4bea8c75e3b5...duct wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500'), <class 'forge_ephemeral.ForgeSetupError'>)
+E    +    where <class 'forge_ephemeral.ForgeSetupError'> = <module 'forge_ephemeral' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-236\\test\\forge\\ephemeral.py'>.ForgeSetupError
+_ test_a_listed_repository_not_private_is_refused_keeping_its_record[private-null] _
+test\test_forge_support.py:3191: in test_a_listed_repository_not_private_is_refused_keeping_its_record
+    assert isinstance(raised, forge.ForgeSetupError), (
+E   AssertionError: create_ephemeral whose read-back listed its repository with private None raised ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-eeae4b65227243b2891d68066bc62c17 failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500'), not ForgeSetupError
+E   assert False
+E    +  where False = isinstance(ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085439-eeae4b65227243b2891d6806...duct wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500'), <class 'forge_ephemeral.ForgeSetupError'>)
+E    +    where <class 'forge_ephemeral.ForgeSetupError'> = <module 'forge_ephemeral' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-236\\test\\forge\\ephemeral.py'>.ForgeSetupError
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered
+FAILED test/test_forge_support.py::test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent
+FAILED test/test_forge_support.py::test_a_repository_creation_resend_answered_422_is_read_back_once_more
+FAILED test/test_forge_support.py::test_a_listed_repository_not_private_is_refused_keeping_its_record[private-false]
+FAILED test/test_forge_support.py::test_a_listed_repository_not_private_is_refused_keeping_its_record[private-null]
+======================== 5 failed, 71 passed in 34.71s ========================
+exit=1

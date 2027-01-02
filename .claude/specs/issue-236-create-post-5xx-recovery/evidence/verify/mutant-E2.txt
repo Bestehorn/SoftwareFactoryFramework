@@ -1,0 +1,37 @@
+# MUTANT E2 (AC-5 a resend answered 422 read back once more): ephemeral.py create_ephemeral: duplicate_answer=VALIDATION_ANSWER removed
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index 4a78e6d..3d504bd 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -1023,7 +1023,7 @@ def create_ephemeral(*, wrapper: WrapperRunner, name: str) -> CreatedRepository:
+         read_back=_listing_arguments(),
+         keep=functools.partial(_named, name=name),
+         subject=f"this run's repository {target}",
+-        duplicate_answer=VALIDATION_ANSWER,
++        # MUTANT E2: no duplicate_answer
+     )
+     created = _created_record(answer=answer, requested=name)
+     logger.info("Created this run's repository %s", created.owner + FULL_NAME_SEPARATOR + created.name)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_forge_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 76 items
+
+test\test_forge_support.py ............................................. [ 59%]
+...........................F...                                          [100%]
+
+================================== FAILURES ===================================
+____ test_a_repository_creation_resend_answered_422_is_read_back_once_more ____
+test\test_forge_support.py:3152: in test_a_repository_creation_resend_answered_422_is_read_back_once_more
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500, then 422, raised {raised!r}"
+E   AssertionError: create_ephemeral whose creation was answered HTTP 500, then 422, raised ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085341-4a88e2abb0d449d19f9d406b8938fdf7 failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 422\nERROR: Details: {\n  "message": "Validation Failed",\n  "errors": [\n    {\n      "resource": "Repository",\n      "code": "custom",\n      "message": "name already exists on this account"\n    }\n  ],\n  "status": "422"\n}')
+E   assert ForgeCommandError('Creating this run\'s repository bestehorn-sff-test/sff-test-20270102085341-4a88e2abb0d449d19f9d406b...,\n      "code": "custom",\n      "message": "name already exists on this account"\n    }\n  ],\n  "status": "422"\n}') is None
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085341-4a88e2abb0d449d19f9d406b8938fdf7 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_repository_creation_resend_answered_422_is_read_back_once_more
+======================== 1 failed, 75 passed in 37.06s ========================
+exit=1

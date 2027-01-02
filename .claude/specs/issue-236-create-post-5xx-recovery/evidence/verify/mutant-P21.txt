@@ -1,0 +1,29 @@
+# MUTANT P21 (read-back head: 'a head that already holds : is sent as given'): pulls.py read_back_head: the HEAD_SEPARATOR branch removed (always head_filter)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..e95be40 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -201,9 +201,7 @@ class _PullRequestCreation:
+         """``pulls/list``'s ``head`` for the payload's head: as given when it already holds ``HEAD_SEPARATOR`` (GitHub's
+         ``user:ref-name``), else ``list_prs.head_filter`` of ``owner`` and it."""
+         head = str(self.payload[FIELD_HEAD])
+-        if HEAD_SEPARATOR in head:
+-            return head
+-        return head_filter(owner=self.owner, branch=head)
++        return head_filter(owner=self.owner, branch=head)  # MUTANT P21: a head holding ':' is prefixed again
+ 
+     def post(self) -> Any:
+         """Send the ``pulls/create`` POST once and return the created pull request."""
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 47%]
+...................                                                      [100%]
+
+============================= 36 passed in 9.12s ==============================
+exit=0

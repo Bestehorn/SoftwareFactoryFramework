@@ -1,0 +1,19 @@
+# REVERIFY-02 restored tree: HEAD f05679963238cbc114b302678030a6bd4e4301ef
+## git diff --stat ca203e1 f056799 -- src/payload/scripts (empty = implementation unchanged since cycle 1)
+## git status --porcelain --untracked-files=no (empty = restored)
+## recovery module + create_ephemeral rows
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py test/test_forge_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 127 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 13%]
+..................................                                       [ 40%]
+test\test_forge_support.py ............................................. [ 75%]
+...............................                                          [100%]
+
+============================ 127 passed in 53.23s =============================
+exit=0

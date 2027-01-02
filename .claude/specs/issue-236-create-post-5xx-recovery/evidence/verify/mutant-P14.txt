@@ -1,0 +1,79 @@
+# MUTANT P14 (AC-2 'raise GitHubAPIError naming the count'): pulls.py the_one: '{len(listed)}' -> 'several' (the error names no count)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..10b66e2 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -237,7 +237,7 @@ class _PullRequestCreation:
+         if len(listed) != 1:
+             raise GitHubAPIError(
+                 message=(
+-                    f"create-pr: after a server error, the read-back lists {len(listed)} open pull requests of "
++                    f"create-pr: after a server error, the read-back lists several open pull requests of "  # MUTANT P14
+                     f"{self.read_back_head} into {self.base}, not exactly one"
+                 )
+             )
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py .....FFFFF....... [ 47%]
+...................                                                      [100%]
+
+================================== FAILURES ===================================
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-500] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:405: in test_a_read_back_listing_two_raises_naming_the_count
+    assert _lines_naming(stderr=stderr, number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-500: no line of standard error names the 2 pull requests listed: 'WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back\nERROR: create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n'
+E   assert []
+E    +  where [] = _lines_naming(stderr='WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); ...fter a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n', number=2)
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-502] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:405: in test_a_read_back_listing_two_raises_naming_the_count
+    assert _lines_naming(stderr=stderr, number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-502: no line of standard error names the 2 pull requests listed: 'WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back\nERROR: create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n'
+E   assert []
+E    +  where [] = _lines_naming(stderr='WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); ...fter a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n', number=2)
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-503] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:405: in test_a_read_back_listing_two_raises_naming_the_count
+    assert _lines_naming(stderr=stderr, number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-503: no line of standard error names the 2 pull requests listed: 'WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back\nERROR: create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n'
+E   assert []
+E    +  where [] = _lines_naming(stderr='WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); ...fter a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n', number=2)
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-504] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:405: in test_a_read_back_listing_two_raises_naming_the_count
+    assert _lines_naming(stderr=stderr, number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-504: no line of standard error names the 2 pull requests listed: 'WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back\nERROR: create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n'
+E   assert []
+E    +  where [] = _lines_naming(stderr='WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); ...fter a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n', number=2)
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-599] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:405: in test_a_read_back_listing_two_raises_naming_the_count
+    assert _lines_naming(stderr=stderr, number=TWO_LISTED), (
+E   AssertionError: create-pr/server-error-recovery/AC-2/two-listed/HTTP-599: no line of standard error names the 2 pull requests listed: 'WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back\nERROR: create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n'
+E   assert []
+E    +  where [] = _lines_naming(stderr='WARNING: create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); ...fter a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one\n', number=2)
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr: after a server error, the read-back lists several open pull requests of o:issue-17-wrapper into main, not exactly one
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-599]
+======================== 5 failed, 31 passed in 8.80s =========================
+exit=1

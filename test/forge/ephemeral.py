@@ -15,7 +15,8 @@ product-wrapper processes at once, through ``_invoke_together``, for the claim r
 pushes one branch of the clone with one new file for the pull-request tests, ``forge_subcommands.py`` and
 ``forge_issue_search.py`` (issue #84 D10). ``create_pull_request`` and ``create_issue`` are the suite's one way to open
 a pull request or an issue: a creation GitHub answers a 5xx is read back before it is resent, within
-``SERVER_ERROR_ATTEMPTS``, and the teardown resends its deletion the same way (issue #215). ``claims_repository`` and
+``SERVER_ERROR_ATTEMPTS``, and the teardown resends its deletion the same way (issue #215); ``create_ephemeral`` sends
+the creation of a run's repository through the same recovery (issue #236 AC-5). ``claims_repository`` and
 ``companion_repository`` are the context managers around a run's second repositories, the claims place of the team
 claim race (issue #191 design C8) and the companion of the companion session (issue #186 design C8): named by
 ``claims_name`` and ``companion_name``, each created as the run's repository is and deleted through the one guard and
@@ -152,7 +153,8 @@ NOT_FOUND_ANSWER = re.compile(r"\bHTTP 404\b")
 
 # Issue #215: a GitHub 5xx to a fixture's creation or to the teardown's deletion. The transport raises on the first
 # answer to a POST or a DELETE (#161 AC-3, AC-4), so the suite reads a creation back before it resends it, and resends
-# a deletion, each read-back and each resent deletion after a pause.
+# a deletion, each read-back and each resent deletion after a pause. Issue #236 AC-5: the creation of a run's
+# repository, or of its claims place or its companion, recovers the same way (``create_ephemeral``).
 #: The most invocations of one creation or deletion a call sends while each is answered a 5xx.
 SERVER_ERROR_ATTEMPTS = 3
 #: The pause before every read-back and every resent deletion; GitHub gives no figure for how soon a server error
@@ -161,8 +163,9 @@ SERVER_ERROR_PAUSE_SECONDS = 5.0
 #: A 5xx of the product wrapper's ``ERROR:`` line (``transport._failed``: ``... failed: HTTP <status>``), any status of
 #: the class.
 SERVER_ERROR_ANSWER = re.compile(r"\bHTTP 5[0-9]{2}\b")
-#: The status GitHub refuses a ``create-pr`` with while a pull request of its head is open: a resend's answer when the
-#: first creation, answered a 5xx, did open it after all.
+#: The status GitHub refuses a ``create-pr`` with while a pull request of its head is open, and a repository creation
+#: with while the organization holds its name: a resend's answer when the first creation, answered a 5xx, did create
+#: its record after all.
 VALIDATION_ANSWER = re.compile(r"\bHTTP 422\b")
 #: The commands the two creation helpers send and read back with (``pulls.py``, ``list_prs.py``, ``issues.py``,
 #: ``_issue_list.py``), and the field ``create_issue`` keeps its caller's records by.
@@ -704,6 +707,12 @@ def _deletion_arguments(*, owner: str, name: str) -> List[str]:
     return [CALL_SUBCOMMAND, REPOSITORY_DELETE, *_repository_path_arguments(owner=owner, name=name)]
 
 
+def _listing_arguments() -> List[str]:
+    """D9 step 4's ``call repos/list-for-org --path org=bestehorn-sff-test``, which the sweep lists the test
+    organization's repositories with and ``create_ephemeral`` reads a creation back with (issue #236 AC-5)."""
+    return [CALL_SUBCOMMAND, REPOSITORY_LISTING, *_path_argument(parameter=ORG_PARAMETER, value=TEST_ORGANIZATION)]
+
+
 def _failure(*, action: str, invocation: Invocation) -> ForgeCommandError:
     """The error of a wrapper invocation that exited with a failure: ``action``, the exit code and its standard
     error."""
@@ -820,13 +829,7 @@ def sweep_leftovers(*, wrapper: WrapperRunner, now: datetime) -> None:
     """D9 step 4: lists the test organization's repositories with ``call repos/list-for-org --path
     org=bestehorn-sff-test`` (``call`` reads every page), a failure raising ``ForgeCommandError``, then deletes each
     leftover at ``now`` with ``delete_leftover``."""
-    invocation = wrapper.run(
-        arguments=[
-            CALL_SUBCOMMAND,
-            REPOSITORY_LISTING,
-            *_path_argument(parameter=ORG_PARAMETER, value=TEST_ORGANIZATION),
-        ]
-    )
+    invocation = wrapper.run(arguments=_listing_arguments())
     if invocation.returncode != WRAPPER_EXIT_OK:
         raise _failure(action=f"Listing the repositories of {TEST_ORGANIZATION}", invocation=invocation)
     for record in select_leftovers(records=_listed_records(invocation=invocation), now=now):
@@ -1004,15 +1007,24 @@ def _created_record(*, answer: Any, requested: str) -> CreatedRepository:
 def create_ephemeral(*, wrapper: WrapperRunner, name: str) -> CreatedRepository:
     """D9 step 5: creates the test organization's repository ``name``, private, with an initial commit.
 
-    A non-zero exit raises ``ForgeCommandError``: nothing was created. The answer's ``owner.login``, ``name`` and
-    ``default_branch`` make the record; an answer whose ``private`` is not true raises ``ForgeSetupError`` whose
-    ``details`` keep the record under ``DETAIL_CREATED``, so the teardown still deletes the repository.
+    Issue #236 AC-5: the creation goes through ``_create_recovering``. A creation answered a 5xx is read back with
+    ``call repos/list-for-org --path org=bestehorn-sff-test``, kept to the repositories whose ``name`` is ``name``
+    (``_named``): the one listed is the answer; none listed resends the creation; a resend answered ``HTTP 422`` (the
+    organization holds the name) is read back once more, so no recovery creates a second repository. A first creation
+    answered anything else raises ``ForgeCommandError`` on that answer (UB-4): nothing was created. The answered
+    record's ``owner.login``, ``name`` and ``default_branch``, whether the creation printed it or the read-back listed
+    it, make the record; a record whose ``private`` is not true raises ``ForgeSetupError`` whose ``details`` keep the
+    record under ``DETAIL_CREATED``, so the teardown still deletes the repository.
     """
     target = TEST_ORGANIZATION + FULL_NAME_SEPARATOR + name
-    invocation = wrapper.run(arguments=_creation_arguments(name=name))
-    if invocation.returncode != WRAPPER_EXIT_OK:
-        raise _failure(action=f"Creating this run's repository {target}", invocation=invocation)
-    answer = invocation.json()
+    answer = _create_recovering(
+        wrapper=wrapper,
+        creation=_creation_arguments(name=name),
+        read_back=_listing_arguments(),
+        keep=functools.partial(_named, name=name),
+        subject=f"this run's repository {target}",
+        duplicate_answer=VALIDATION_ANSWER,
+    )
     created = _created_record(answer=answer, requested=name)
     logger.info("Created this run's repository %s", created.owner + FULL_NAME_SEPARATOR + created.name)
     private = answer.get(FIELD_PRIVATE)
@@ -1118,7 +1130,9 @@ def provision(
 
     1. Before the ``try``, the run id and the repository's name; nothing is sent. 2. The test token,
     ``read_test_token`` of ``find_test_credential(checkout=checkout)``, a local of this function only. 3.
-    ``prepare_clone``. 4. ``sweep_leftovers`` at the UTC now, kept as ``swept_at``. 5. ``create_ephemeral``. 6.
+    ``prepare_clone``. 4. ``sweep_leftovers`` at the UTC now, kept as ``swept_at``. 5. ``create_ephemeral``, whose
+    creation answered a 5xx is read back before it is resent, so exactly one repository of the name is created (issue
+    #236 AC-5). 6.
     ``fetch_seed``, then the yield of the ``EphemeralRepository``. 7. In the ``finally``, whether a step or the body
     returned or raised: ``delete_ephemeral`` of step 5's record (``None`` when the creation never succeeded, so
     nothing is deleted), then, in its own ``finally``, ``remove_tree`` of ``workspace``; a failure of either is raised.
@@ -1172,7 +1186,8 @@ def _run_repository(*, repository: EphemeralRepository, name: str) -> Iterator[C
     and deleted through ``repository``'s wrapper, the fixture's runner; the session fixture is unchanged (issue #191
     DL-011).
 
-    Inside the ``try``: ``create_ephemeral`` of ``name``, private, with an initial commit; a refused creation's kept
+    Inside the ``try``: ``create_ephemeral`` of ``name``, private, with an initial commit, a creation answered a 5xx
+    read back before it is resent, so exactly one repository is created (issue #236 AC-5); a refused creation's kept
     record (``_kept_record``) taken as the record; then the yield of the record. In the ``finally``, whether the
     creation or the body returned or raised: ``_delete_owned`` of the record, its own name ``name``, so nothing but
     this run's repository ``name`` is deleted; ``None``, a creation that never succeeded, deletes nothing, as
@@ -1314,7 +1329,8 @@ def push_branch(*, git: GitRunner, default_branch: str, branch: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The creation of a pull request or an issue under a GitHub 5xx (issue #215)
+# The creation of a pull request, an issue or a repository under a GitHub 5xx (issue #215; the repository, issue #236
+# AC-5, through ``create_ephemeral``)
 # ---------------------------------------------------------------------------------------------------------------------
 
 
@@ -1327,6 +1343,13 @@ def _every_record(*, record: Mapping[str, Any]) -> bool:
 def _titled(*, record: Mapping[str, Any], title: str) -> bool:
     """``create_issue``'s read-back filter, bound to its caller's ``title``: whether ``record``'s ``title`` is it."""
     return record.get(FIELD_TITLE) == title
+
+
+def _named(*, record: Mapping[str, Any], name: str) -> bool:
+    """Issue #236 AC-5: ``create_ephemeral``'s read-back filter, bound to its repository's ``name``: whether
+    ``record``'s ``name`` is it, whole, so a listed claims place or companion, whose name starts with its run's, is
+    not kept."""
+    return record.get(FIELD_NAME) == name
 
 
 def _read_back(
@@ -1369,18 +1392,19 @@ def _create_recovering(
     subject: str,
     duplicate_answer: Optional[re.Pattern[str]] = None,
 ) -> Any:
-    """Issue #215, the one recovery loop of ``create_pull_request`` and ``create_issue``: sends ``creation``, which
-    creates ``subject``, and answers the JSON record a successful one prints.
+    """Issue #215, the one recovery loop of ``create_pull_request``, ``create_issue`` and, since issue #236 AC-5,
+    ``create_ephemeral``: sends ``creation``, which creates ``subject``, and answers the JSON record a successful one
+    prints.
 
     A creation answered a 5xx (``SERVER_ERROR_ANSWER``) is followed by ``_read_back`` of ``read_back``, kept by
     ``keep``, before anything else (AC-1): exactly one listed is answered and no creation follows; more than one, or a
     failed read-back, raises ``ForgeCommandError`` (AC-2); none, while fewer than ``SERVER_ERROR_ATTEMPTS`` creations
     were sent, resends ``creation`` unchanged, with no pause of its own (AC-3). A resend answered ``duplicate_answer``,
-    the refusal of a record the earlier creation did create (``VALIDATION_ANSWER`` for a pull request, ``None`` where
-    there is none), gets one more ``_read_back``, which lists exactly one or raises ``ForgeCommandError`` (AC-3). Once
-    ``SERVER_ERROR_ATTEMPTS`` creations were answered a 5xx and each read-back listed none, ``ForgeCommandError`` names
-    the last ``ERROR:`` line and that count (AC-6). A first creation answered anything else raises ``ForgeCommandError``
-    on that answer, with no read-back and no pause (UB-3).
+    the refusal of a record the earlier creation did create (``VALIDATION_ANSWER`` for a pull request or a repository,
+    ``None`` where there is none), gets one more ``_read_back``, which lists exactly one or raises ``ForgeCommandError``
+    (AC-3). Once ``SERVER_ERROR_ATTEMPTS`` creations were answered a 5xx and each read-back listed none,
+    ``ForgeCommandError`` names the last ``ERROR:`` line and that count (AC-6). A first creation answered anything else
+    raises ``ForgeCommandError`` on that answer, with no read-back and no pause (UB-3).
     """
     action = f"Creating {subject}"
     last = ""

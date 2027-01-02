@@ -1,0 +1,47 @@
+# REVERIFY-03 MUTANT N6 ('every page' beyond the second): pulls.py read_back: pages requested through transport.page_responses and accumulated, but at most TWO pages are read (a third page's records are never read)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..9454b2d 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -218,11 +218,10 @@ class _PullRequestCreation:
+         """After a pause of ``CREATE_RECOVERY_PAUSE_SECONDS`` through the module's ``time``, every page's open pull
+         requests of ``read_back_head`` into ``base``, in page order; a failed request raises ``GitHubAPIError``."""
+         time.sleep(CREATE_RECOVERY_PAUSE_SECONDS)  # positional: time.sleep takes its seconds positional-only
+-        return list(
+-            registry.pages(
+-                transport=self.transport,
+-                operation_id=OP_PULLS_LIST,
+-                path_params=_repository_params(owner=self.owner, repo=self.repo),
++        listed: List[Any] = []
++        for read, response in enumerate(  # MUTANT N6: every page's records kept, but at most two pages read
++            self.transport.page_responses(
++                path=f"/repos/{self.owner}/{self.repo}/pulls",
+                 query={
+                     QUERY_HEAD: self.read_back_head,
+                     QUERY_BASE: self.base,
+@@ -230,7 +229,11 @@ class _PullRequestCreation:
+                     QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
+                 },
+             )
+-        )
++        ):
++            listed.extend(response.json())
++            if read == 1:
++                break
++        return listed
+ 
+     def the_one(self, *, listed: Sequence[Any]) -> Any:
+         """The one pull request of ``listed``, a read-back's; any other count raises ``GitHubAPIError`` naming it."""
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 61 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 27%]
+............................................                             [100%]
+
+============================= 61 passed in 14.77s =============================
+exit=0

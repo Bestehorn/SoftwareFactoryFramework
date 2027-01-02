@@ -25,6 +25,12 @@ product wrapper's ``_run_command`` writes from ``transport._failed``'s message, 
 ``time`` of ``ephemeral.py``: the read-back before anything else, the one it lists answered, the resend, the bound and
 its error, a 404 counted as deleted, and a 4xx raised on its first answer.
 
+For issue #236 (AC-5, UB-4), ``create_ephemeral`` meets the same scripted 5xx, keyed by ``call``'s operation id
+(``_OperationServerErrorScript``), since its creation ``call repos/create-in-org`` and its read-back ``call
+repos/list-for-org`` share the command: the read-back before anything else, the repository of its name answered beside
+its claims place, the resend, a resend's 422 read back once more, a listed repository that is not private refused with
+its record kept, and a first 422 raised with no read-back.
+
 ``ephemeral.py`` is loaded by path from inside each test body through ``_ephemeral``, never at import and never in a
 fixture, and nothing at this module's level names one of its symbols: this file collects whatever ``ephemeral.py``
 holds, and a test whose symbol does not exist yet fails in its own body (``_require``). The test doubles are built from
@@ -2470,25 +2476,29 @@ SERVER_ERROR_CASES = tuple(pytest.param(status, id=f"HTTP-{status}") for status 
 
 
 class _ServerErrorScript:
-    """The forge a helper or the teardown meets under a GitHub 5xx. Each invocation is answered by its command (its
-    first argument): the n-th invocation of a command gets the n-th of ``answers[<command>]``, the last one repeating
-    once they are spent, so a call that sends more than the row expects is seen in ``timeline``, where each invocation
-    is noted with the pauses ``pauses`` had noted before it. A command without answers, or more than ``SENT_CAP``
-    invocations, fails the test."""
+    """The forge a helper or the teardown meets under a GitHub 5xx. Each invocation is answered by its ``key``, here
+    its command (its first argument): the n-th invocation of a key gets the n-th of ``answers[<key>]``, the last one
+    repeating once they are spent, so a call that sends more than the row expects is seen in ``timeline``, where each
+    invocation is noted with the pauses ``pauses`` had noted before it. A key without answers, or more than
+    ``SENT_CAP`` invocations, fails the test."""
 
     def __init__(self, *, answers: Mapping[str, Sequence[_Answer]], pauses: _NotedPauses) -> None:
-        self.answers = {command: list(scripted) for command, scripted in answers.items()}
+        self.answers = {key: list(scripted) for key, scripted in answers.items()}
         self.pauses = pauses
         self.timeline: List[_Sent] = []
+
+    def key(self, *, arguments: Sequence[str]) -> str:
+        """What ``answers`` is looked up by for an invocation of ``arguments``: its command, the first argument."""
+        return arguments[0] if arguments else ""
 
     def answer(self, *, arguments: List[str]) -> _Answer:
         """The script of the call's ``RecordingWrapperRunner``."""
         self.timeline.append(_sent(arguments=arguments, pauses_before=len(self.pauses.pauses)))
         assert len(self.timeline) <= SENT_CAP, f"the call sent more than {SENT_CAP} invocations: {self.timeline}"
-        command = arguments[0] if arguments else ""
-        scripted = self.answers.get(command)
+        key = self.key(arguments=arguments)
+        scripted = self.answers.get(key)
         assert scripted, f"the call sent an invocation the test scripted no answer for: {arguments}"
-        sent = sum(1 for entry in self.timeline if entry.arguments[:1] == (command,))
+        sent = sum(1 for entry in self.timeline if self.key(arguments=entry.arguments) == key)
         return scripted[min(sent, len(scripted)) - 1]
 
 
@@ -2503,13 +2513,18 @@ class _ServerErrorForge:
 
 
 def _server_error_forge(
-    *, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, answers: Mapping[str, Sequence[_Answer]]
+    *,
+    forge: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    answers: Mapping[str, Sequence[_Answer]],
+    script_type: Callable[..., _ServerErrorScript] = _ServerErrorScript,
 ) -> _ServerErrorForge:
-    """``answers`` scripted (``_ServerErrorScript``) behind a ``RecordingWrapperRunner`` of ``forge``, with
-    ``_NotedPauses`` put in place of its ``time`` through ``monkeypatch``."""
+    """``answers`` scripted (``script_type``, ``_ServerErrorScript`` unless a row keys its answers otherwise) behind a
+    ``RecordingWrapperRunner`` of ``forge``, with ``_NotedPauses`` put in place of its ``time`` through
+    ``monkeypatch``."""
     pauses = _NotedPauses()
     monkeypatch.setattr(target=forge, name=TIME_ATTRIBUTE, value=pauses)
-    script = _ServerErrorScript(answers=answers, pauses=pauses)
+    script = script_type(answers=answers, pauses=pauses)
     return _ServerErrorForge(wrapper=_recording_runner(forge=forge, script=script.answer), script=script, pauses=pauses)
 
 
@@ -2960,3 +2975,253 @@ def test_a_deletion_answered_403_raises_after_one_invocation(monkeypatch: pytest
     )
     _assert_sent(forged=forged, expected=[_sent(arguments=deletion, pauses_before=0)])
     assert forged.pauses.pauses == [], f"the teardown refused with 403 paused {forged.pauses.pauses}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# A GitHub 5xx to the creation of a run's repository (issue #236)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: Issue #236 AC-5: what ``create_ephemeral``'s recovery needs of ``ephemeral.py``.
+EPHEMERAL_CREATION_SYMBOLS = (
+    *RUNNER_SYMBOLS,
+    *SERVER_ERROR_SYMBOLS,
+    "ForgeSuiteError",
+    "ForgeSetupError",
+    "CreatedRepository",
+    "DETAIL_CREATED",
+    "create_ephemeral",
+)
+#: The API path the creation requests (docs.github.com "Create an organization repository"), and GitHub's refusal of
+#: a name the organization already holds: a resend's answer when the first creation, answered a 5xx, did create it.
+ORGANIZATION_REPOSITORIES_PATH = f"/orgs/{TEST_ORGANIZATION}/repos"
+REPOSITORY_RESOURCE = "Repository"
+NAME_TAKEN_MESSAGE = "name already exists on this account"
+#: What the name of a run's claims place adds to its repository's (issue #191 design C8): the listed neighbour whose
+#: name starts with the run's own, so a read-back kept by anything but the whole name is seen.
+CLAIMS_SUFFIX = "-claims"
+LISTED_CREATED_AT = "2027-01-02T01:00:00Z"
+CREATION_SERVER_ERROR = _refused(method=METHOD_POST, path=ORGANIZATION_REPOSITORIES_PATH, status=SERVER_ERROR_STATUS)
+CREATION_NAME_TAKEN = _refused(
+    method=METHOD_POST,
+    path=ORGANIZATION_REPOSITORIES_PATH,
+    status=VALIDATION_STATUS,
+    details=_validation_error(resource=REPOSITORY_RESOURCE, message=NAME_TAKEN_MESSAGE),
+)
+
+
+class _OperationServerErrorScript(_ServerErrorScript):
+    """A ``_ServerErrorScript`` that keys a ``call`` invocation by its operation id, its second argument: issue #236's
+    creation ``call repos/create-in-org`` and its read-back ``call repos/list-for-org`` share the command, and each
+    gets answers of its own. Any other invocation is keyed by its command, as ``_ServerErrorScript`` keys it."""
+
+    def key(self, *, arguments: Sequence[str]) -> str:
+        if len(arguments) > 1 and arguments[0] == CALL_SUBCOMMAND:
+            return arguments[1]
+        return super().key(arguments=arguments)
+
+
+def _repository_listed(*, name: str, private: Any = True) -> Dict[str, Any]:
+    """The test organization's repository ``name`` as ``call repos/list-for-org`` lists it (``minimal-repository``):
+    the fields of ``_created_item``, ``private`` as given, and a ``created_at``."""
+    return {**_created_item(name=name, private=private), FIELD_CREATED_AT: LISTED_CREATED_AT}
+
+
+def _creation_answers(
+    *, creations: Sequence[_Answer], listings: Sequence[Sequence[Mapping[str, Any]]]
+) -> Dict[str, List[_Answer]]:
+    """The script of ``create_ephemeral``, keyed by ``call``'s operation id: its creations answered with
+    ``creations``, its read-backs printing ``listings`` in turn, as ``call`` prints a list."""
+    return {
+        CREATE_OPERATION: list(creations),
+        LIST_OPERATION: [_printed(value=list(listing)) for listing in listings],
+    }
+
+
+def _creation_forge(
+    *, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, answers: Mapping[str, Sequence[_Answer]]
+) -> _ServerErrorForge:
+    """``_server_error_forge`` of ``answers``, keyed by ``call``'s operation id (``_OperationServerErrorScript``)."""
+    return _server_error_forge(
+        forge=forge, monkeypatch=monkeypatch, answers=answers, script_type=_OperationServerErrorScript
+    )
+
+
+def _create(*, forge: ModuleType, wrapper: Any, name: str) -> Tuple[Any, Optional[BaseException]]:
+    """``create_ephemeral`` of ``name`` through ``wrapper``: the record it answered and ``None``, or ``None`` and the
+    ``ForgeSuiteError`` it raised, so that a row fails on its own assertion whichever it does."""
+    try:
+        return forge.create_ephemeral(wrapper=wrapper, name=name), None
+    except forge.ForgeSuiteError as raised:
+        return None, raised
+
+
+def _this_runs_name() -> str:
+    """The name of this run's repository, ``sff-test-<run id>``."""
+    return EPHEMERAL_PREFIX + _run_id()
+
+
+def _record_of(*, forge: ModuleType, name: str) -> Any:
+    """The ``CreatedRepository`` of the test organization's repository ``name``, as ``_created_item`` answers it."""
+    return forge.CreatedRepository(owner=TEST_ORGANIZATION, name=name, default_branch=SEED_BRANCH)
+
+
+def test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Issue #236 AC-5: ``create_ephemeral``'s creation answered HTTP 500 is followed, after one pause of
+    ``SERVER_ERROR_PAUSE_SECONDS``, by ``call repos/list-for-org --path org=bestehorn-sff-test`` before anything else;
+    the listing holds its repository after its claims place, whose name starts with its own, and the record of its
+    repository is answered, with no further creation."""
+    forge = _ephemeral()
+    _require(module=forge, names=EPHEMERAL_CREATION_SYMBOLS)
+    name = _this_runs_name()
+    forged = _creation_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_creation_answers(
+            creations=[CREATION_SERVER_ERROR],
+            listings=[[_repository_listed(name=name + CLAIMS_SUFFIX), _repository_listed(name=name)]],
+        ),
+    )
+
+    record, raised = _create(forge=forge, wrapper=forged.wrapper, name=name)
+
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500 raised {raised!r}"
+    _assert_sent(
+        forged=forged,
+        expected=[
+            _sent(arguments=_creation(name=name), pauses_before=0),
+            _sent(arguments=LISTING_ARGUMENTS, pauses_before=1),
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+    expected = _record_of(forge=forge, name=name)
+    assert record == expected, f"create_ephemeral answered {record!r}, not the listed {expected!r}"
+
+
+def test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #236 AC-5: ``create_ephemeral``'s creation answered HTTP 500, whose read-back lists only its claims place,
+    is resent as it was first sent, with the one pause before the read-back, and the record of what the successful
+    resend printed is answered."""
+    forge = _ephemeral()
+    _require(module=forge, names=EPHEMERAL_CREATION_SYMBOLS)
+    name = _this_runs_name()
+    forged = _creation_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_creation_answers(
+            creations=[CREATION_SERVER_ERROR, _printed(value=_created_item(name=name))],
+            listings=[[_repository_listed(name=name + CLAIMS_SUFFIX)]],
+        ),
+    )
+
+    record, raised = _create(forge=forge, wrapper=forged.wrapper, name=name)
+
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500 raised {raised!r}"
+    _assert_sent(
+        forged=forged,
+        expected=[
+            _sent(arguments=_creation(name=name), pauses_before=0),
+            _sent(arguments=LISTING_ARGUMENTS, pauses_before=1),
+            _sent(arguments=_creation(name=name), pauses_before=1),
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+    expected = _record_of(forge=forge, name=name)
+    assert record == expected, f"create_ephemeral answered {record!r}, not the resend's {expected!r}"
+
+
+def test_a_repository_creation_resend_answered_422_is_read_back_once_more(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #236 AC-5: ``create_ephemeral``'s creation answered HTTP 500, read back as none, whose resend GitHub
+    refuses with 422 (the organization holds the name: the first creation did create it), gets one more read-back
+    after a second pause; it lists the repository alone, whose record is answered, and no third creation is sent."""
+    forge = _ephemeral()
+    _require(module=forge, names=EPHEMERAL_CREATION_SYMBOLS)
+    name = _this_runs_name()
+    forged = _creation_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_creation_answers(
+            creations=[CREATION_SERVER_ERROR, CREATION_NAME_TAKEN],
+            listings=[[], [_repository_listed(name=name)]],
+        ),
+    )
+
+    record, raised = _create(forge=forge, wrapper=forged.wrapper, name=name)
+
+    assert raised is None, f"create_ephemeral whose creation was answered HTTP 500, then 422, raised {raised!r}"
+    _assert_sent(
+        forged=forged,
+        expected=[
+            _sent(arguments=_creation(name=name), pauses_before=0),
+            _sent(arguments=LISTING_ARGUMENTS, pauses_before=1),
+            _sent(arguments=_creation(name=name), pauses_before=1),
+            _sent(arguments=LISTING_ARGUMENTS, pauses_before=2),
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=2)
+    expected = _record_of(forge=forge, name=name)
+    assert record == expected, f"create_ephemeral answered {record!r}, not the listed {expected!r}"
+
+
+@pytest.mark.parametrize(
+    argnames="private", argvalues=(pytest.param(False, id="private-false"), pytest.param(None, id="private-null"))
+)
+def test_a_listed_repository_not_private_is_refused_keeping_its_record(
+    monkeypatch: pytest.MonkeyPatch, private: Any
+) -> None:
+    """Issue #236 AC-5, UB-4: after a creation answered HTTP 500, a read-back listing the repository with ``private``
+    false or null makes ``create_ephemeral`` raise ``ForgeSetupError`` whose ``details`` keep its record under
+    ``DETAIL_CREATED``, so the teardown still deletes it; nothing is sent after the read-back (a resend is scripted to
+    succeed)."""
+    forge = _ephemeral()
+    _require(module=forge, names=EPHEMERAL_CREATION_SYMBOLS)
+    name = _this_runs_name()
+    forged = _creation_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_creation_answers(
+            creations=[CREATION_SERVER_ERROR, _printed(value=_created_item(name=name))],
+            listings=[[_repository_listed(name=name, private=private)]],
+        ),
+    )
+
+    _, raised = _create(forge=forge, wrapper=forged.wrapper, name=name)
+
+    assert isinstance(raised, forge.ForgeSetupError), (
+        f"create_ephemeral whose read-back listed its repository with private {private!r} raised {raised!r}, not "
+        "ForgeSetupError"
+    )
+    kept = (raised.details or {}).get(forge.DETAIL_CREATED)
+    expected = _record_of(forge=forge, name=name)
+    assert kept == expected, f"the refusal's details keep {kept!r} under DETAIL_CREATED, not {expected!r}"
+    _assert_sent(
+        forged=forged,
+        expected=[
+            _sent(arguments=_creation(name=name), pauses_before=0),
+            _sent(arguments=LISTING_ARGUMENTS, pauses_before=1),
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+
+
+def test_a_repository_creation_answered_422_raises_on_its_first_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #236 UB-4: ``create_ephemeral``'s first creation answered 422, a 4xx that is no rate limit, raises
+    ``ForgeCommandError`` after that one invocation, with no read-back (scripted to list the repository, so one would
+    be answered) and no pause."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*RUNNER_SYMBOLS, "ForgeSuiteError", "ForgeCommandError", "create_ephemeral"))
+    name = _this_runs_name()
+    forged = _creation_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_creation_answers(creations=[CREATION_NAME_TAKEN], listings=[[_repository_listed(name=name)]]),
+    )
+
+    _, raised = _create(forge=forge, wrapper=forged.wrapper, name=name)
+
+    assert isinstance(raised, forge.ForgeCommandError), (
+        f"create_ephemeral whose first creation was answered 422 raised {raised!r}, not ForgeCommandError"
+    )
+    _assert_sent(forged=forged, expected=[_sent(arguments=_creation(name=name), pauses_before=0)])
+    assert forged.pauses.pauses == [], f"create_ephemeral refused with 422 paused {forged.pauses.pauses}"
