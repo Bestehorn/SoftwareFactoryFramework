@@ -1,0 +1,592 @@
+# mutants W2-M11 / W2-G8: _is_tracker answers True for every subcommand (pull-request verbs routed to the companion), github_wrapper.py and gitlab_wrapper.py
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..967ea5e 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -924,10 +924,7 @@ def _is_tracker(*, args: argparse.Namespace) -> bool:
+     """Issue #186 design C3: whether the parsed subcommand is a tracker verb, its parser's handler one of
+     `TRACKER_HANDLERS` or `cmd_call` of a tracker record (`_is_tracker_record`); every other subcommand, the unparsed
+     delivery verbs included, is a pull-request verb. It reads no record and starts no process."""
+-    handler = getattr(args, ATTRIBUTE_HANDLER, None)
+-    if handler is cmd_call:
+-        return _is_tracker_record(operation_id=str(getattr(args, ARG_OPERATION_ID, "")))
+-    return handler in TRACKER_HANDLERS
++    return True
+ 
+ 
+ def _target_route(*, args: argparse.Namespace, owner: str, repo: str, token: str) -> Route:
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..86bdc28 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -923,7 +923,7 @@ def _tracker_record(*, args: argparse.Namespace) -> Optional[RestOperation]:
+ def _is_tracker(*, args: argparse.Namespace) -> bool:
+     """Design C4, C3's test: whether the parsed subcommand is a tracker verb, a handler `_tracker_handlers` holds or
+     `call` of a tracker record (`_tracker_record`). Every other subcommand is a pull-request verb."""
+-    return getattr(args, HANDLER, None) in _tracker_handlers() or _tracker_record(args=args) is not None
++    return True
+ 
+ 
+ def _target_route(*, argv: Sequence[str], args: argparse.Namespace, project_id: Any) -> Route:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py src/payload/test/test_gitlab_wrapper_companion.py -k pull_request_verbs_address_the_target or refused_pull_request_verbs_stay_refused
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 630 items / 574 deselected / 56 selected
+
+src\payload\test\test_github_wrapper_companion.py FFFFFFFFFFFFFFFFFFFFFF [ 39%]
+FFFFFFF                                                                  [ 51%]
+src\payload\test\test_gitlab_wrapper_companion.py FFFFFFFFFF....FFFFFF.. [ 91%]
+FFFFF                                                                    [100%]
+
+================================== FAILURES ===================================
+____________ test_pull_request_verbs_address_the_target[create-pr] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/pulls']; steward []; log []; the control: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert [('GET', 'htt...oses #17."}')] == [('POST', 'ht...oses #17."}')]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('POST', 'https://api.github.com/repos/o/r/pulls', b'{"title": "Rewrite the wrapper", "head": "issue-17-wrapper", "base": "main", "body": "Closes #17."}')
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+_______ test_pull_request_verbs_address_the_target[create-pr-body-file] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "number": 78,\n  "title": "issue-17-wrapper",\n  "state": "open",\n  "body": "## Summary\\n\\nRewrites the wrapper on `github_api/`.\\n\\n- [x] transport\\n\\nCloses #17.\\n",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "develop"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/78"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/pulls']; steward []; log []; the control: exit 0; stdout '{\n  "number": 78,\n  "title": "issue-17-wrapper",\n  "state": "open",\n  "body": "## Summary\\n\\nRewrites the wrapper on `github_api/`.\\n\\n- [x] transport\\n\\nCloses #17.\\n",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "develop"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/78"\n}\n'; requests ['POST https://api.github.com/repos/o/r/pulls']; steward []; log []
+E   assert [('GET', 'htt...s #17.\\n"}')] == [('POST', 'ht...s #17.\\n"}')]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('POST', 'https://api.github.com/repos/o/r/pulls', b'{"title": "issue-17-wrapper", "head": "issue-17-wrapper", "base": "develop", "body": "## Summary\\n\\nRewrites the wrapper on `github_api/`.\\n\\n- [x] transport\\n\\nCloses #17.\\n"}')
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+_____________ test_pull_request_verbs_address_the_target[get-pr] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/pulls/77']; steward []; log []; the control: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/o/r/pulls/77']; steward []; log []
+E   assert [('GET', 'htt...ls/77', None)] == [('GET', 'htt...ls/77', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/pulls/77', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+__________ test_pull_request_verbs_address_the_target[get-pr-checks] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "head": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",\n  "mergeable": true,\n  "mergeable_state": "blocked",\n  "combined_status": "pending",\n  "check_runs": [\n    {\n      "name": "verify (lint)",\n      "status": "completed",\n      "conclusion": "success"\n    },\n    {\n      "name": "verify (tests)",\n      "status": "in_progress",\n      "conclusion": null\n    }\n  ],\n  "statuses": [\n    {\n      "context": "ci/legacy",\n      "state": "pending",\n      "description": "Waiting for status"\n    }\n  ]\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/pulls/77', 'GET https://api.github.com/repos/helper/notes/commits/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/check-runs?per_page=100', 'GET https://api.github.com/repos/helper/notes/commits/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/status']; steward []; log []; the control: exit 0; stdout '{\n  "head": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",\n  "mergeable": true,\n  "mergeable_state": "blocked",\n  "combined_status": "pending",\n  "check_runs": [\n    {\n      "name": "verify (lint)",\n      "status": "completed",\n      "conclusion": "success"\n    },\n    {\n      "name": "verify (tests)",\n      "status": "in_progress",\n      "conclusion": null\n    }\n  ],\n  "statuses": [\n    {\n      "context": "ci/legacy",\n      "state": "pending",\n      "description": "Waiting for status"\n    }\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/pulls/77', 'GET https://api.github.com/repos/o/r/commits/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/check-runs?per_page=100', 'GET https://api.github.com/repos/o/r/commits/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/status']; steward []; log []
+E   assert [('GET', 'htt...tatus', None)] == [('GET', 'htt...tatus', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/pulls/77', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/helper/notes/commits/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/check-runs?per_page=100', None)
+E     Use -v to get more diff
+______ test_pull_request_verbs_address_the_target[delete-remote-branch] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout 'Deleted remote branch: issue-17-wrapper\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'DELETE https://api.github.com/repos/helper/notes/git/refs/heads/issue-17-wrapper']; steward []; log []; the control: exit 0; stdout 'Deleted remote branch: issue-17-wrapper\n'; requests ['DELETE https://api.github.com/repos/o/r/git/refs/heads/issue-17-wrapper']; steward []; log []
+E   assert [('GET', 'htt...apper', None)] == [('DELETE', '...apper', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('DELETE', 'https://api.github.com/repos/o/r/git/refs/heads/issue-17-wrapper', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+_________ test_pull_request_verbs_address_the_target[list-workflows] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '161335       active     CI\n161336       disabled_manually Release\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/workflows']; steward []; log []; the control: exit 0; stdout '161335       active     CI\n161336       disabled_manually Release\n'; requests ['GET https://api.github.com/repos/o/r/actions/workflows']; steward []; log []
+E   assert [('GET', 'htt...flows', None)] == [('GET', 'htt...flows', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/workflows', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+____________ test_pull_request_verbs_address_the_target[list-runs] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '4242         in_progress  None         CI\n4241         completed    success      CI\n4240         completed    failure      CI\n4239         completed    cancelled    CI\n4238         in_progress  None         CI\n4237         completed    success      CI\n4236         completed    failure      CI\n4235         completed    cancelled    CI\n4234         in_progress  None         CI\n4233         completed    success      CI\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/runs?per_page=10']; steward []; log []; the control: exit 0; stdout '4242         in_progress  None         CI\n4241         completed    success      CI\n4240         completed    failure      CI\n4239         completed    cancelled    CI\n4238         in_progress  None         CI\n4237         completed    success      CI\n4236         completed    failure      CI\n4235         completed    cancelled    CI\n4234         in_progress  None         CI\n4233         completed    success      CI\n'; requests ['GET https://api.github.com/repos/o/r/actions/runs?per_page=10']; steward []; log []
+E   assert [('GET', 'htt...ge=10', None)] == [('GET', 'htt...ge=10', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/runs?per_page=10', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+_____________ test_pull_request_verbs_address_the_target[get-run] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "id": 4242,\n  "name": "CI",\n  "head_sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",\n  "status": "completed",\n  "conclusion": "success",\n  "html_url": "https://github.com/o/r/actions/runs/4242"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/runs/4242']; steward []; log []; the control: exit 0; stdout '{\n  "id": 4242,\n  "name": "CI",\n  "head_sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",\n  "status": "completed",\n  "conclusion": "success",\n  "html_url": "https://github.com/o/r/actions/runs/4242"\n}\n'; requests ['GET https://api.github.com/repos/o/r/actions/runs/4242']; steward []; log []
+E   assert [('GET', 'htt.../4242', None)] == [('GET', 'htt.../4242', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/runs/4242', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+____________ test_pull_request_verbs_address_the_target[wait-run] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{"run_id": 4242, "status": "completed", "conclusion": "success", "html_url": "https://github.com/o/r/actions/runs/4242"}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/runs/4242']; steward []; log []; the control: exit 0; stdout '{"run_id": 4242, "status": "completed", "conclusion": "success", "html_url": "https://github.com/o/r/actions/runs/4242"}\n'; requests ['GET https://api.github.com/repos/o/r/actions/runs/4242']; steward []; log []
+E   assert [('GET', 'htt.../4242', None)] == [('GET', 'htt.../4242', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/runs/4242', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+____________ test_pull_request_verbs_address_the_target[get-logs] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout "==== 0_verify (lint).txt ====\\n\\ufeff2026-11-10T10:00:01.0000000Z ruff check\\n2026-11-10T10:00:02.0000000Z \u2713 All checks passed!\\n==== verify (tests)/1_Set up job.txt ====\\n2026-11-10T10:00:03.0000000Z Current runner version: '2.330.0'\\n==== verify (tests)/4_Run failed tests.txt ====\\n2026-11-10T10:01:00.0000000Z 1 failed, 46 passed\\n"; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/runs/4242/logs', 'GET https://productionresultssa1.blob.core.windows.net/actions-results/4242/logs.zip?sv=2025-01-05&sp=r']; steward []; log []; the control: exit 0; stdout "==== 0_verify (lint).txt ====\\n\\ufeff2026-11-10T10:00:01.0000000Z ruff check\\n2026-11-10T10:00:02.0000000Z \u2713 All checks passed!\\n==== verify (tests)/1_Set up job.txt ====\\n2026-11-10T10:00:03.0000000Z Current runner version: '2.330.0'\\n==== verify (tests)/4_Run failed tests.txt ====\\n2026-11-10T10:01:00.0000000Z 1 failed, 46 passed\\n"; requests ['GET https://api.github.com/repos/o/r/actions/runs/4242/logs', 'GET https://productionresultssa1.blob.core.windows.net/actions-results/4242/logs.zip?sv=2025-01-05&sp=r']; steward []; log []
+E   assert [('GET', 'htt...&sp=r', None)] == [('GET', 'htt...&sp=r', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/runs/4242/logs', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/helper/notes/actions/runs/4242/logs', None)
+E     Use -v to get more diff
+____________ test_pull_request_verbs_address_the_target[get-jobs] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '92568369585    completed    success      verify (lint)\n92568369586    in_progress  None         verify (tests)\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/runs/4242/jobs?per_page=100&filter=latest']; steward []; log []; the control: exit 0; stdout '92568369585    completed    success      verify (lint)\n92568369586    in_progress  None         verify (tests)\n'; requests ['GET https://api.github.com/repos/o/r/actions/runs/4242/jobs?per_page=100&filter=latest']; steward []; log []
+E   assert [('GET', 'htt...atest', None)] == [('GET', 'htt...atest', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/runs/4242/jobs?per_page=100&filter=latest', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+______________ test_pull_request_verbs_address_the_target[rerun] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout 'Rerun requested for run 4242/rerun\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/actions/runs/4242/rerun']; steward []; log []; the control: exit 0; stdout 'Rerun requested for run 4242/rerun\n'; requests ['POST https://api.github.com/repos/o/r/actions/runs/4242/rerun']; steward []; log []
+E   assert [('GET', 'htt...rerun', None)] == [('POST', 'ht...rerun', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('POST', 'https://api.github.com/repos/o/r/actions/runs/4242/rerun', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+_____________ test_pull_request_verbs_address_the_target[cancel] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout 'Cancel requested for run 4242\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/actions/runs/4242/cancel']; steward []; log []; the control: exit 0; stdout 'Cancel requested for run 4242\n'; requests ['POST https://api.github.com/repos/o/r/actions/runs/4242/cancel']; steward []; log []
+E   assert [('GET', 'htt...ancel', None)] == [('POST', 'ht...ancel', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('POST', 'https://api.github.com/repos/o/r/actions/runs/4242/cancel', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+____________ test_pull_request_verbs_address_the_target[list-prs] _____________
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes/pulls?head=helper%3Aissue-17-wrapper&state=open&per_page=100
+_____________ test_pull_request_verbs_address_the_target[ci-runs] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "runs": [],\n  "cut": null\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/actions/runs?per_page=11']; steward []; log []; the control: exit 0; stdout '{\n  "runs": [],\n  "cut": null\n}\n'; requests ['GET https://api.github.com/repos/o/r/actions/runs?per_page=11']; steward []; log []
+E   assert [('GET', 'htt...ge=11', None)] == [('GET', 'htt...ge=11', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/actions/runs?per_page=11', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+_________ test_pull_request_verbs_address_the_target[call-pulls-get] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/pulls/77']; steward []; log []; the control: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/o/r/pulls/77']; steward []; log []
+E   assert [('GET', 'htt...ls/77', None)] == [('GET', 'htt...ls/77', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/o/r/pulls/77', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+__ test_pull_request_verbs_address_the_target[call-pulls-get-naming-another] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/helper/notes/pulls/77']; steward []; log []; the control: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes/pulls/77']; steward []; log []
+E   assert [('GET', 'htt...ls/77', None)] == [('GET', 'htt...ls/77', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/helper/notes', None) != ('GET', 'https://api.github.com/repos/helper/notes/pulls/77', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r', None)
+E     Use -v to get more diff
+__________ test_pull_request_verbs_address_the_target[queue-status] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout ''; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r']; steward [('queue-status', [], 'github')]; log []; the control: exit 0; stdout ''; requests []; steward [('queue-status', [], 'github')]; log []
+E   assert [('GET', 'htt...s/o/r', None)] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/helper/notes', None)
+E     Use -v to get more diff
+___________ test_pull_request_verbs_address_the_target[wait-landed] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout ''; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r']; steward [('wait-landed', ['77', '--timeout-seconds', '540'], 'github')]; log []; the control: exit 0; stdout ''; requests []; steward [('wait-landed', ['77', '--timeout-seconds', '540'], 'github')]; log []
+E   assert [('GET', 'htt...s/o/r', None)] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/helper/notes', None)
+E     Use -v to get more diff
+__________ test_pull_request_verbs_address_the_target[check-handoff] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout ''; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r']; steward [('check-handoff', ['5'], 'github')]; log []; the control: exit 0; stdout ''; requests []; steward [('check-handoff', ['5'], 'github')]; log []
+E   assert [('GET', 'htt...s/o/r', None)] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/helper/notes', None)
+E     Use -v to get more diff
+__________ test_pull_request_verbs_address_the_target[check-landed] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1142: in test_pull_request_verbs_address_the_target
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+E   AssertionError: not the control's requests: exit 0; stdout ''; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r']; steward [('check-landed', ['77', '78'], 'github')]; log []; the control: exit 0; stdout ''; requests []; steward [('check-landed', ['77', '78'], 'github')]; log []
+E   assert [('GET', 'htt...s/o/r', None)] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/helper/notes', None)
+E     Use -v to get more diff
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[approve-pr] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 80,\n  "user": {\n    "login": "hubot"\n  },\n  "body": "",\n  "state": "APPROVED",\n  "html_url": "https://github.com/o/r/pull/77#pullrequestreview-80"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/pulls/77/reviews']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb0...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+__ test_refused_pull_request_verbs_stay_refused_in_companion_mode[merge-pr] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",\n  "merged": true,\n  "message": "Pull Request successfully merged"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'PUT https://api.github.com/repos/helper/notes/pulls/77/merge']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb1...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[enqueue-pr] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout ''; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r']; steward [('enqueue-pr', ['77'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb2...b-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(('enqueue-pr', ['77'], 'github'),), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[dequeue-pr] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout ''; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r']; steward [('dequeue-pr', ['77', '--reason', 'superseded'], 'github')]; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb3...api-version': '2022-11-28'})), steward_calls=(('dequeue-pr', ['77', '--reason', 'superseded'], 'github'),), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-pulls-update] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": true,\n  "mergeable_state": "clean",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'PATCH https://api.github.com/repos/helper/notes/pulls/77']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb4...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-a-graphql-mutation] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1202: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    run = run_companion_mode(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:820: in run_companion_mode
+    return _run_entry(harness=harness, argv=row.argv, root=root, host=host, checkout=checkout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:775: in _run_entry
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:750: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1212: in main
+    route = _route(args=args, owner=owner, repo=repo, token=token)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1080: in _route
+    _refuse_another_destination(args=args, verb=verb, companion=companion)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1003: in _refuse_another_destination
+    operation = registry.lookup(operation_id=str(getattr(args, ARG_OPERATION_ID)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_api\registry.py:144: in lookup
+    raise ValueError(f"No GitHub operation record declares {json.dumps(operation_id)}")
+E   ValueError: No GitHub operation record declares "graphql/pinIssue"
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[create-pr-required] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[create-pr-unasked] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1211: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'; requests ['GET https://api.github.com/repos/helper/notes', 'GET https://api.github.com/repos/o/r', 'POST https://api.github.com/repos/helper/notes/pulls']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_refused_pull_request_verb7...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+____________ test_pull_request_verbs_address_the_target[mr-create] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['mr create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres21/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...: "main", "title": "Fix the parser on an empty file", "remove_source_branch": true}'),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 mr create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres21/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_____________ test_pull_request_verbs_address_the_target[mr-get] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['mr get: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres22/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests/21']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...cept': 'application/json', 'Private-token': 'glpat-companion-route-test'}, body=None),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 mr get: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres22/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_____________ test_pull_request_verbs_address_the_target[mr-list] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['mr list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres23/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests?source_branch=feature%2Fissue-7-parser&state=opened&per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests?source_branch=feature%2Fissue-7-parser&state=opened&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ranch=feature%2Fissue-7-parser&state=opened&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests?source_branch=feature%2Fissue-7-parser&state=opened&per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 mr list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres23/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+____________ test_pull_request_verbs_address_the_target[mr-checks] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['mr checks: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres24/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests/21/pipelines?per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests/21/pipelines?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/.../group%2Ftarget/merge_requests/21/pipelines?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests/21/pipelines?per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 mr checks: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres24/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+__________ test_pull_request_verbs_address_the_target[delete-branch] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['delete-branch: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres25/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['DELETE https://gitlab.example.com/api/v4/projects/group%2Ftarget/repository/branches/feature%2Fissue-7-parser']; steward []; logged ['DELETE https://gitlab.example.com/api/v4/projects/group%2Ftarget/repository/branches/feature%2Fissue-7-parser answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='DELETE', url='https://gitlab.example.com/api/...up%2Ftarget/repository/branches/feature%2Fissue-7-parser answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 DELETE https://gitlab.example.com/api/v4/projects/group%2Ftarget/repository/branches/feature%2Fissue-7-parser answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 delete-branch: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres25/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_________ test_pull_request_verbs_address_the_target[pipeline-status] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['pipeline status: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres26/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...roup%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 pipeline status: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres26/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+__________ test_pull_request_verbs_address_the_target[pipeline-log] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['pipeline log: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres27/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...roup%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=1 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 pipeline log: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres27/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+__________ test_pull_request_verbs_address_the_target[pipeline-wait] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['pipeline wait: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres28/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{"id": 1201, "status": "success", "web_url": "https://gitlab.example.com/pipelines/1"}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines/1201']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{"id": 1201, "status": "success", "web_url": "https://gitlab.example.com/pipelines/1"}\n', st...cept': 'application/json', 'Private-token': 'glpat-companion-route-test'}, body=None),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 pipeline wait: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres28/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_____________ test_pull_request_verbs_address_the_target[ci-runs] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['ci runs: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres29/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=11']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=11 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...oup%2Ftarget/pipelines?order_by=id&sort=desc&per_page=11 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines?order_by=id&sort=desc&per_page=11 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 ci runs: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres29/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_____________ test_pull_request_verbs_address_the_target[ci-grep] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['ci grep: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres30/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines/1201/jobs?per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines/1201/jobs?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...projects/group%2Ftarget/pipelines/1201/jobs?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/pipelines/1201/jobs?per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 ci grep: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres30/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_____ test_pull_request_verbs_address_the_target[call-read-of-the-target] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres35/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{\n  "id": 8086421,\n  "path_with_namespace": "group/target"\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "id": 8086421,\n  "path_with_namespace": "group/target"\n}\n', stderr='', requests=(Reco...cept': 'application/json', 'Private-token': 'glpat-companion-route-test'}, body=None),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres35/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_ test_pull_request_verbs_address_the_target[call-read-naming-a-third-project] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres36/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{\n  "id": 8086422,\n  "path_with_namespace": "group/third"\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fthird']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "id": 8086422,\n  "path_with_namespace": "group/third"\n}\n', stderr='', requests=(Recor...cept': 'application/json', 'Private-token': 'glpat-companion-route-test'}, body=None),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres36/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_______ test_pull_request_verbs_address_the_target[call-graphql-query] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres37/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{\n  "workItem": {\n    "id": "gid://gitlab/WorkItem/1"\n  }\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/graphql']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "workItem": {\n    "id": "gid://gitlab/WorkItem/1"\n  }\n}\n', stderr='', requests=(Reco...bUrl workItemType { id name } } }", "variables": {"id": "gid://gitlab/WorkItem/1"}}'),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres37/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_ test_pull_request_verbs_address_the_target[call-merge-request-update-of-its-description] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1189: in test_pull_request_verbs_address_the_target
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres38/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written'] // control: exit 0; stdout '{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n'; stderr ''; requests ['PUT https://gitlab.example.com/api/v4/projects/group%2Ftarget/merge_requests/21']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ps://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "iid": 21,\n  "title": "Fix the parser on an empty file"\n}\n', stderr='', requests=(Rec...ate-token': 'glpat-companion-route-test'}, body=b'{"description": "Refs the issue"}'),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39771/test_pull_request_verbs_addres38/companion (group/sff-test-companion) could not be compared with the target: GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion answered 403: 403 Forbidden; nothing was written
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-approve] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/approve']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/approve answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...cts/group%2Fsff-test-companion/merge_requests/21/approve answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/approve answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+__ test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-merge] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/merge']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/merge answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...jects/group%2Fsff-test-companion/merge_requests/21/merge answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/merge answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-merge-request-emoji] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/award_emoji']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/award_emoji answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...group%2Fsff-test-companion/merge_requests/21/award_emoji answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21/award_emoji answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-graphql-mutation] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/graphql']; steward []; logged ['POST https://gitlab.example.com/api/graphql answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/..., messages=('POST https://gitlab.example.com/api/graphql answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/graphql answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-merge-request-update-beyond-its-description] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...v4/projects/group%2Fsff-test-companion/merge_requests/21 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests/21 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-create-required] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-create-unasked] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1605: in test_refused_pull_request_verbs_stay_refused_in_companion_mode
+    assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/merge_requests answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/merge_requests answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[create-pr]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[create-pr-body-file]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[get-pr]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[get-pr-checks]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[delete-remote-branch]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[list-workflows]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[list-runs]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[get-run]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[wait-run]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[get-logs]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[get-jobs]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[rerun]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[cancel]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[list-prs]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[ci-runs]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[call-pulls-get]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[call-pulls-get-naming-another]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[queue-status]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[wait-landed]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[check-handoff]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_pull_request_verbs_address_the_target[check-landed]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[approve-pr]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[merge-pr]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[enqueue-pr]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[dequeue-pr]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-pulls-update]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-a-graphql-mutation]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[create-pr-required]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[create-pr-unasked]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[mr-create]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[mr-get]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[mr-list]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[mr-checks]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[delete-branch]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[pipeline-status]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[pipeline-log]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[pipeline-wait]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[ci-runs]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[ci-grep]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[call-read-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[call-read-naming-a-third-project]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[call-graphql-query]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_pull_request_verbs_address_the_target[call-merge-request-update-of-its-description]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-approve]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-merge]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-merge-request-emoji]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-graphql-mutation]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[call-merge-request-update-beyond-its-description]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-create-required]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_refused_pull_request_verbs_stay_refused_in_companion_mode[mr-create-unasked]
+========== 50 failed, 6 passed, 574 deselected in 301.32s (0:05:01) ===========
+exit=1

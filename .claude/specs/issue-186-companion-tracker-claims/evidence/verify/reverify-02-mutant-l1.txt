@@ -1,0 +1,61 @@
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..0b5913a 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -950,7 +950,7 @@ def _companion_checkout(*, verb: str) -> Optional[CompanionCheckout]:
+     except (install_mode.NotAGitRepositoryError, install_mode.ModeRecordError):
+         return None
+     except install_mode.InstallModeError as error:
+-        raise GitLabAPIError(message=str(error)) from None
++        return None
+     return None if checkout is None else CompanionCheckout(install_mode=install_mode, checkout=checkout)
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k unusable_root_record -v
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collecting ... collected 366 items / 364 deselected / 2 selected
+
+src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show] FAILED [ 50%]
+src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment] FAILED [100%]
+
+================================== FAILURES ===================================
+__ test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1675: in test_an_unusable_root_record_refuses_a_tracker_read_and_write
+    assert_refused(run=run, texts=texts, exit_code=EXIT_API_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:941: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert [('GET', 'htt...et/issues/7')] == []
+E     
+E     Left contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7')
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E     - []
+E     + [
+E     +     (...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1675: in test_an_unusable_root_record_refuses_a_tracker_read_and_write
+    assert_refused(run=run, texts=texts, exit_code=EXIT_API_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:940: in assert_refused
+    assert run.exit_code == exit_code, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; steward []; logged ["issue comment: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39796/test_an_unusable_root_record_r1/target/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), steward_calls=(), messages=("issue comment: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39796/test_an_unusable_root_record_r1/target/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue comment: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39796/test_an_unusable_root_record_r1/target/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment]
+====================== 2 failed, 364 deselected in 5.40s ======================
+exit=1

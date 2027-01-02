@@ -41,8 +41,10 @@ issue and the label. ``issue release`` reads the label first: its own claim, or 
 retired by the read's ``id`` before the issue step, which keeps the other assignees; another claimer's, or a label
 naming none, is refused with no write. ``issue claim-check`` counts the label as a claim.
 
-A team's claims (issue #191, design C4): in team mode the entry script sets the claims project its
-``_refuse_no_commit`` returned on ``args`` (``_common.DEST_CLAIMS_PROJECT``), and ``start``, ``release`` and
+A team's claims (issue #191, design C4), which hold only while no companion is bound: in companion mode (issue #186
+design C4) the entry script sets None there and hands every handler of this group the companion project, so each body
+above runs on the companion whatever claims place the mode record holds. In team mode the entry script sets the claims
+project its ``_refuse_no_commit`` returned on ``args`` (``_common.DEST_CLAIMS_PROJECT``), and ``start``, ``release`` and
 ``claim-check`` run their team function, which calls the claim-label helpers above with the claims project and reads
 the target issue only; None runs each body above unchanged. Each team function first runs
 ``_refuse_the_target_as_claims``: where exactly one of the claims project and the target is a numeric ID it reads the

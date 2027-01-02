@@ -1,5 +1,5 @@
-"""The hooks' mode and claims readers agree with ``install_mode`` on every record (issue #172, AC-2.2, UB-4; design C1,
-C2; issue #191, AC-4.2, UB-5; design C1, C2).
+"""The hooks' mode, claims and companion-mode readers agree with ``install_mode`` on every record (issue #172, AC-2.2,
+UB-4; design C1, C2; issue #191, AC-4.2, UB-5; design C1, C2; issue #186, AC-4.2, AC-5.1; design C1, C2).
 
 One file, ``framework-install-mode.json`` in a clone's git common directory, records the install mode (issue #177). The
 scripts read it with ``install_mode._recorded_mode``; design C1 gives the hook runtime a reader of its own,
@@ -46,12 +46,28 @@ the scripts read it with ``install_mode.read_claims(clone=...)`` (its design C1)
   ``setup_hooks.recorded_mode``, the ``recorded_mode`` of both git hooks (``pre-commit`` and ``pre-push``, one program
   in two files) and ``hooklib.recorded_install_mode`` give the same answers, the record's mode and its disclosure
   answer. It passes before the change as well: none of them reads ``claims``.
+* ``test_the_companion_mode_reader_agrees_with_install_mode`` (#186 AC-4.2, AC-5.1), a Hypothesis property over every
+  mode record the claims property draws, no record among them, beside no-commit records with and without a claims
+  place, times a root record (``framework-root.json``, issue #182 design D1) that is absent, a directory, the record
+  ``companion bind`` writes naming the companion checkout, a record naming it, a missing directory or a file under it,
+  a path with a part ending in a period or a space, a ``.`` or ``..`` part, a trailing ``/``, a relative path or an
+  empty one, each with drawn padding around its tokens, that record with a drawn span replaced by drawn bytes, or
+  arbitrary bytes. Design C2's ``hooklib.companion_mode`` is True exactly where design C1's
+  ``install_mode.bound_companion`` answers a path, and False where that answers None or raises ``ModeRecordError`` or
+  ``CompanionRecordError``, from the main checkout and from a linked worktree.
+* ``test_the_companion_mode_reader_starts_no_process`` (#186 AC-5.1): with every process starter replaced by a
+  recorder, ``hooklib.companion_mode`` answers True for a no-commit record, with and without a claims place, beside a
+  root record naming the companion checkout, from the main checkout and a linked worktree, with the default host and
+  with ``CLAUDE``; and False for a directory with no ``.git``, a committed record, no mode record, one that is not
+  UTF-8 or a directory, no root record, one naming a missing directory or a directory at its path, and for the
+  ``KIRO`` host (design C2); nothing was started.
 
 The layout is built by hand in the form git writes it, so no git runs: a main checkout whose ``.git`` directory is the
 common directory, a linked worktree whose ``.git`` file names ``<common>/worktrees/linked``, whose ``commondir`` names
-``../..``, and a directory with no ``.git``. The property builds it once per module (``agreement_layout``,
-module-scoped), because Hypothesis refuses a function-scoped fixture such as ``tmp_path`` in the signature of a
-``@given`` test; each example rewrites the record.
+``../..``, and a directory with no ``.git``; the companion rows add, beside them, the companion checkout a root record
+names, a directory holding one file. The property builds it once per module (``agreement_layout``, and
+``companion_layout`` for the companion rows, module-scoped), because Hypothesis refuses a function-scoped fixture such
+as ``tmp_path`` in the signature of a ``@given`` test; each example rewrites the records.
 
 Loading, once per process, each module under a ``sys.modules`` name of its own registered before it runs (their
 dataclasses need the entry), ``sys.dont_write_bytecode`` set while it loads: ``src/hooks/hooklib.py`` and
@@ -129,6 +145,13 @@ NAME_READ_CLAIMS = "read_claims"
 NAME_READ_DISCLOSURE = "read_disclosure"
 NAME_FIELD_CLAIMS = "FIELD_CLAIMS"
 NAME_CLAIMS_PLACE_RE = "CLAIMS_PLACE_RE"
+#: Issue #186 design C2's companion-mode reader in `hooklib` and the hosts it is given, and design C1's twin in
+#: `install_mode.py` with the refusals it raises.
+NAME_COMPANION_MODE = "companion_mode"
+NAME_CLAUDE_HOST = "CLAUDE"
+NAME_KIRO_HOST = "KIRO"
+NAME_BOUND_COMPANION = "bound_companion"
+NAME_COMPANION_RECORD_ERROR = "CompanionRecordError"
 #: Each copy design C1 (issue #172) and design C2 (issue #191) add to `hooklib`, and the `install_mode` constant it
 #: copies.
 COPIED_CONSTANTS = (
@@ -422,6 +445,29 @@ def claims_readers() -> Readers:
         what="install_mode.py (issue #191 design C1)",
     )
     return Readers(hook_runtime=lib, install_mode=install_mode)
+
+
+def companion_hook_runtime() -> ModuleType:
+    """The hook runtime's library, asserted first to define issue #186 design C2's ``hooklib.companion_mode`` and the
+    two hosts it is given."""
+    lib = load_hooklib()
+    require(
+        module=lib, names=(NAME_COMPANION_MODE, NAME_CLAUDE_HOST, NAME_KIRO_HOST), what="hooklib (issue #186 design C2)"
+    )
+    return lib
+
+
+def companion_readers() -> Readers:
+    """The two companion-mode readers the companion property compares, each checked for the names it is read by:
+    ``install_mode.bound_companion`` and ``hooklib.companion_mode`` (issue #186 design C1 and C2). ``install_mode`` is
+    checked first, so before either is built this row names the scripts' reader and the no-process row the hooks'."""
+    install_mode = load_install_mode()
+    require(
+        module=install_mode,
+        names=(NAME_BOUND_COMPANION, NAME_CLONE, NAME_MODE_RECORD_ERROR, NAME_COMPANION_RECORD_ERROR),
+        what="install_mode.py (issue #186 design C1)",
+    )
+    return Readers(hook_runtime=companion_hook_runtime(), install_mode=install_mode)
 
 
 # --- The layout -----------------------------------------------------------------------------------------------------
@@ -1248,3 +1294,300 @@ def test_a_claims_member_changes_no_mode(base: Dict[str, str], claims: object, t
 
     assert without == expected, f"the record {base} reads {without}, not {expected}"
     assert answers == without, f"the record {document} reads {answers}, not {without} as {base} reads"
+
+
+# --- Issue #186: the root record (issue #182 design D1) and the companion checkout it names ---------------------------
+
+#: Issue #182 design D1: the root record, beside the mode record in the git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+FIELD_ROOT = "root"
+ROOT_OPENING = "{"
+ROOT_COLON = ":"
+ROOT_CLOSING = "}"
+COMPANION_AGREEMENT_DIR_NAME = "companion-agreement"
+COMPANION_DIR_NAME = "companion"
+COMPANION_FILE_NAME = "a-file"
+MISSING_DIR_NAME = "missing"
+#: Stands for the companion checkout's POSIX path in a root record's bytes: each is replaced when the record is written.
+COMPANION_PLACEHOLDER = "<companion>"
+ROOT_VALUE_COMPANION = COMPANION_PLACEHOLDER
+ROOT_VALUE_MISSING = f"{COMPANION_PLACEHOLDER}/{MISSING_DIR_NAME}"
+ROOT_VALUE_FILE = f"{COMPANION_PLACEHOLDER}/{COMPANION_FILE_NAME}"
+ROOT_VALUE_PERIOD_ENDED = f"{COMPANION_PLACEHOLDER}."
+ROOT_VALUE_PARENT_PART = f"{COMPANION_PLACEHOLDER}/.."
+ROOT_VALUE_RELATIVE = COMPANION_DIR_NAME
+#: The values a drawn root record names: the companion checkout, it with a trailing `/`, a missing directory and a file
+#: under it, a part ending in a period or a space, a `.` and a `..` part, a relative path and an empty one.
+ROOT_VALUES: Tuple[str, ...] = (
+    ROOT_VALUE_COMPANION,
+    f"{COMPANION_PLACEHOLDER}/",
+    ROOT_VALUE_MISSING,
+    ROOT_VALUE_FILE,
+    ROOT_VALUE_PERIOD_ENDED,
+    f"{COMPANION_PLACEHOLDER} ",
+    f"{COMPANION_PLACEHOLDER}/.",
+    ROOT_VALUE_PARENT_PART,
+    ROOT_VALUE_RELATIVE,
+    "",
+)
+#: Drawn before and after each token of a drawn root record: nothing, spaces (which the grammar strips), line ends
+#: (which it removes), and a tab, a vertical tab and a byte-order mark (none of them printable ASCII).
+ROOT_PADDINGS: Tuple[str, ...] = ("", " ", "  ", LINE_FEED, "\r\n", "\t", "\x0b", "\ufeff")
+#: Before `{`, the member, `:`, the value and `}`, and after `}`.
+ROOT_PADDING_SLOTS = 6
+NO_ROOT_PADDING: Tuple[str, ...] = ("",) * ROOT_PADDING_SLOTS
+
+
+@dataclass(frozen=True)
+class CompanionLayout:
+    """A layout (``build_layout``) and, beside its directories, the companion checkout a root record names: a
+    directory holding one file."""
+
+    layout: Layout
+    companion: Path
+
+    @property
+    def root_record(self) -> Path:
+        return self.layout.common / ROOT_RECORD_FILE_NAME
+
+
+@dataclass(frozen=True)
+class CompanionRow:
+    """One row of the companion-mode reader's table: the mode record, the root record, the place and the host the
+    reader is given (None: the default host), and what it answers there."""
+
+    mode_record: RecordCase
+    root_record: RecordCase
+    place: str
+    answer: bool
+    host: Optional[str] = None
+
+    def shown(self) -> str:
+        host = "the default host" if self.host is None else self.host
+        return f"{self.mode_record!r} and {self.root_record!r} from {self.place} with {host}"
+
+
+def build_companion_layout(*, base: Path) -> CompanionLayout:
+    """``build_layout`` under ``base``, and the companion checkout beside its directories."""
+    layout = build_layout(base=base)
+    companion = base / COMPANION_DIR_NAME
+    companion.mkdir()
+    write_text(path=companion / COMPANION_FILE_NAME, text=LINE_FEED)
+    return CompanionLayout(layout=layout, companion=companion)
+
+
+@pytest.fixture(scope="module")
+def companion_layout(tmp_path_factory: pytest.TempPathFactory) -> CompanionLayout:
+    """One companion layout, built once per module: each example rewrites both records."""
+    return build_companion_layout(base=tmp_path_factory.mktemp(basename=COMPANION_AGREEMENT_DIR_NAME))
+
+
+def write_root_case(*, case: RecordCase, site: CompanionLayout) -> None:
+    """The root record's path made to hold ``case``, each ``COMPANION_PLACEHOLDER`` in its bytes replaced by the
+    companion checkout's POSIX path."""
+    companion = site.companion.as_posix().encode(encoding=TEXT_ENCODING)
+    data = case.data.replace(COMPANION_PLACEHOLDER.encode(encoding=TEXT_ENCODING), companion)
+    write_case(case=RecordCase(kind=case.kind, data=data, recipe=case.recipe), record=site.root_record)
+
+
+def bind_record_case(*, value: str) -> RecordCase:
+    """The root record ``companion bind`` writes naming ``value`` (``framework_settings._root_record_data``):
+    ``json.dumps({"root": value})`` and a line feed."""
+    return bytes_case(data=(json.dumps(obj={FIELD_ROOT: value}) + LINE_FEED).encode(encoding=TEXT_ENCODING))
+
+
+def root_record_bytes(*, value: str, paddings: Sequence[str]) -> bytes:
+    """A root record naming ``value``, as UTF-8: the tokens ``{``, the member, ``:``, the value as JSON and ``}``, each
+    after its padding of ``paddings``, and the last padding after ``}``."""
+    tokens = (ROOT_OPENING, json.dumps(obj=FIELD_ROOT), ROOT_COLON, json.dumps(obj=value), ROOT_CLOSING)
+    text = "".join(f"{padding}{token}" for padding, token in zip(paddings, tokens)) + paddings[len(tokens)]
+    return text.encode(encoding=TEXT_ENCODING)
+
+
+BOUND_ROOT = bind_record_case(value=ROOT_VALUE_COMPANION)
+MISSING_ROOT = bind_record_case(value=ROOT_VALUE_MISSING)
+FILE_ROOT = bind_record_case(value=ROOT_VALUE_FILE)
+PERIOD_ENDED_ROOT = bind_record_case(value=ROOT_VALUE_PERIOD_ENDED)
+PARENT_PART_ROOT = bind_record_case(value=ROOT_VALUE_PARENT_PART)
+RELATIVE_ROOT = bind_record_case(value=ROOT_VALUE_RELATIVE)
+UNPADDED_BOUND_ROOT = bytes_case(data=root_record_bytes(value=ROOT_VALUE_COMPANION, paddings=NO_ROOT_PADDING))
+SPACED_BOUND_ROOT = bytes_case(
+    data=root_record_bytes(value=ROOT_VALUE_COMPANION, paddings=(" ", " ", " ", " ", " ", "\r\n"))
+)
+TAB_BEFORE_BOUND_ROOT = bytes_case(
+    data=root_record_bytes(value=ROOT_VALUE_COMPANION, paddings=("\t", "", "", "", "", ""))
+)
+MARKED_BOUND_ROOT = bytes_case(data=codecs.BOM_UTF8 + BOUND_ROOT.data)
+EXTRA_MEMBER_ROOT = bytes_case(
+    data=json.dumps(obj={FIELD_ROOT: ROOT_VALUE_COMPANION, FIELD_MODE: MODE_NO_COMMIT}).encode(encoding=TEXT_ENCODING)
+)
+
+
+@st.composite
+def root_records(draw: st.DrawFn) -> RecordCase:
+    """A root record naming a drawn ``ROOT_VALUES`` value, a drawn ``ROOT_PADDINGS`` padding before each token and
+    after the last."""
+    value = draw(st.sampled_from(elements=ROOT_VALUES))
+    paddings = draw(st.tuples(*(st.sampled_from(elements=ROOT_PADDINGS) for _ in range(ROOT_PADDING_SLOTS))))
+    return bytes_case(data=root_record_bytes(value=value, paddings=paddings))
+
+
+@st.composite
+def mutated_root_records(draw: st.DrawFn) -> RecordCase:
+    """The root record ``companion bind`` writes naming the companion checkout, a drawn span of it (the placeholder
+    among its bytes) replaced by drawn bytes: an insertion, a deletion or a replacement."""
+    base = BOUND_ROOT.data
+    start = draw(st.integers(min_value=0, max_value=len(base)))
+    end = draw(st.integers(min_value=start, max_value=len(base)))
+    piece = draw(st.binary(max_size=PIECE_MAX_SIZE))
+    return bytes_case(data=base[:start] + piece + base[end:])
+
+
+#: Every root record the companion property draws: absent, a directory at its path, the bound record, drawn records,
+#: the bound record mutated, and arbitrary bytes.
+ROOT_RECORD_CASES = st.one_of(
+    root_records(),
+    mutated_root_records(),
+    st.builds(bytes_case, data=st.binary(max_size=BINARY_MAX_SIZE)),
+    st.sampled_from(elements=(BOUND_ROOT, NO_RECORD, RECORD_DIRECTORY)),
+)
+#: No-commit records, with and without a disclosure answer and a claims place (AC-5.1: whatever claims place the mode
+#: record holds).
+NO_COMMIT_MODE_RECORDS: Tuple[RecordCase, ...] = (
+    VALID_NO_COMMIT,
+    WITH_DISCLOSURE,
+    TEAM_RECORD,
+    TEAM_WITHOUT_DISCLOSURE,
+    NUMERIC_TEAM_RECORD,
+)
+#: Every mode record the companion property draws: those, and every record the claims property draws (and so every
+#: record the mode property draws, no record among them).
+COMPANION_MODE_RECORD_CASES = st.one_of(st.sampled_from(elements=NO_COMMIT_MODE_RECORDS), CLAIMS_RECORD_CASES)
+
+
+# --- Issue #186 AC-4.2, AC-5.1: the hooks' companion-mode reader agrees with install_mode ----------------------------
+
+
+def install_mode_binds(*, install_mode: ModuleType, checkout: Path, common: Path) -> Tuple[bool, str]:
+    """Whether ``install_mode.bound_companion`` answers a path for the ``Clone`` of ``checkout`` and ``common``: True
+    where it returns a path, False where it returns None or raises ``ModeRecordError`` or ``CompanionRecordError``;
+    and how it answered, for the failure message. An answer that is neither a path nor None fails here."""
+    bound_companion = getattr(install_mode, NAME_BOUND_COMPANION)
+    refusals = (getattr(install_mode, NAME_MODE_RECORD_ERROR), getattr(install_mode, NAME_COMPANION_RECORD_ERROR))
+    clone = getattr(install_mode, NAME_CLONE)(root=checkout, common=common)
+    try:
+        companion = bound_companion(clone=clone)
+    except refusals as error:
+        return False, f"raised {type(error).__name__}: {error}"
+    assert companion is None or isinstance(companion, Path), (
+        f"install_mode.{NAME_BOUND_COMPANION} returned {companion!r}, neither a path nor None"
+    )
+    return companion is not None, f"returned {companion!r}"
+
+
+@settings(deadline=None)
+@given(mode_case=COMPANION_MODE_RECORD_CASES, root_case=ROOT_RECORD_CASES)
+@example(mode_case=VALID_NO_COMMIT, root_case=BOUND_ROOT)
+@example(mode_case=WITH_DISCLOSURE, root_case=BOUND_ROOT)
+@example(mode_case=TEAM_RECORD, root_case=BOUND_ROOT)
+@example(mode_case=NUMERIC_TEAM_RECORD, root_case=BOUND_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=UNPADDED_BOUND_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=SPACED_BOUND_ROOT)
+@example(mode_case=VALID_COMMITTED, root_case=BOUND_ROOT)
+@example(mode_case=COMMITTED_WITH_CLAIMS, root_case=BOUND_ROOT)
+@example(mode_case=NO_RECORD, root_case=BOUND_ROOT)
+@example(mode_case=RECORD_DIRECTORY, root_case=BOUND_ROOT)
+@example(mode_case=NOT_UTF8, root_case=BOUND_ROOT)
+@example(mode_case=WRONG_CASE_MODE, root_case=BOUND_ROOT)
+@example(mode_case=MARKED_NO_COMMIT, root_case=BOUND_ROOT)
+@example(mode_case=DEEP_BESIDE_NO_COMMIT, root_case=BOUND_ROOT)
+@example(mode_case=NULL_CLAIMS, root_case=BOUND_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=NO_RECORD)
+@example(mode_case=VALID_NO_COMMIT, root_case=RECORD_DIRECTORY)
+@example(mode_case=VALID_NO_COMMIT, root_case=MISSING_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=FILE_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=PERIOD_ENDED_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=PARENT_PART_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=RELATIVE_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=TAB_BEFORE_BOUND_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=MARKED_BOUND_ROOT)
+@example(mode_case=VALID_NO_COMMIT, root_case=EXTRA_MEMBER_ROOT)
+@example(mode_case=VALID_COMMITTED, root_case=RECORD_DIRECTORY)
+@example(mode_case=NOT_UTF8, root_case=MISSING_ROOT)
+def test_the_companion_mode_reader_agrees_with_install_mode(
+    companion_layout: CompanionLayout, mode_case: RecordCase, root_case: RecordCase
+) -> None:
+    """Issue #186 AC-4.2, AC-5.1, design C1 and C2: for any bytes of the mode record and of the root record, and for
+    either absent or a directory at its path, ``hooklib.companion_mode`` is True exactly where
+    ``install_mode.bound_companion`` answers a path, and False where that answers None or raises ``ModeRecordError``
+    or ``CompanionRecordError``, from the main checkout and from a linked worktree that shares its common directory."""
+    found = companion_readers()
+    reader = getattr(found.hook_runtime, NAME_COMPANION_MODE)
+    layout = companion_layout.layout
+    write_case(case=mode_case, record=layout.record)
+    write_root_case(case=root_case, site=companion_layout)
+
+    for place, project in layout.checkouts():
+        expected, how = install_mode_binds(install_mode=found.install_mode, checkout=project, common=layout.common)
+        answer = reader(project_dir=project)
+        assert answer is expected, (
+            f"the mode record {mode_case!r} beside the root record {root_case!r}, read from {place}: "
+            f"install_mode.{NAME_BOUND_COMPANION} {how}, but hooklib.{NAME_COMPANION_MODE} returned {answer!r}"
+        )
+
+
+#: Each row, by design C2: True for a no-commit record beside a root record naming the companion checkout, read from a
+#: checkout of the clone with the Claude host; False for every other row.
+COMPANION_NO_PROCESS_ROWS: Tuple[CompanionRow, ...] = (
+    CompanionRow(mode_record=VALID_NO_COMMIT, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=True),
+    CompanionRow(mode_record=VALID_NO_COMMIT, root_record=BOUND_ROOT, place=PLACE_LINKED, answer=True),
+    CompanionRow(mode_record=TEAM_RECORD, root_record=BOUND_ROOT, place=PLACE_LINKED, answer=True),
+    CompanionRow(
+        mode_record=VALID_NO_COMMIT, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=True, host=NAME_CLAUDE_HOST
+    ),
+    CompanionRow(
+        mode_record=VALID_NO_COMMIT, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=False, host=NAME_KIRO_HOST
+    ),
+    CompanionRow(mode_record=VALID_NO_COMMIT, root_record=BOUND_ROOT, place=PLACE_PLAIN, answer=False),
+    CompanionRow(mode_record=VALID_COMMITTED, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=False),
+    CompanionRow(mode_record=NO_RECORD, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=False),
+    CompanionRow(mode_record=NOT_UTF8, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=False),
+    CompanionRow(mode_record=RECORD_DIRECTORY, root_record=BOUND_ROOT, place=PLACE_MAIN, answer=False),
+    CompanionRow(mode_record=VALID_NO_COMMIT, root_record=NO_RECORD, place=PLACE_MAIN, answer=False),
+    CompanionRow(mode_record=TEAM_RECORD, root_record=MISSING_ROOT, place=PLACE_LINKED, answer=False),
+    CompanionRow(mode_record=VALID_NO_COMMIT, root_record=RECORD_DIRECTORY, place=PLACE_MAIN, answer=False),
+)
+
+
+def test_the_companion_mode_reader_starts_no_process(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #186 AC-5.1, design C2: with every process starter of ``subprocess``, and ``os.system`` and ``os.popen``,
+    replaced by a recorder, ``hooklib.companion_mode`` answers True for a no-commit record, with and without a claims
+    place, beside a root record naming the companion checkout, from the main checkout and a linked worktree, with the
+    default host and with ``CLAUDE``; and False with ``KIRO``, for a directory with no ``.git``, a committed record, no
+    mode record, one that is not UTF-8 or a directory, no root record, one naming a missing directory and a directory
+    at its path; and nothing asked to start a process."""
+    lib = companion_hook_runtime()
+    reader = getattr(lib, NAME_COMPANION_MODE)
+    site = build_companion_layout(base=tmp_path)
+    places = site.layout.places()
+    recorder = StartRecorder()
+    for name in SUBPROCESS_STARTERS:
+        monkeypatch.setattr(target=subprocess, name=name, value=recorder.starter(name=f"subprocess.{name}"))
+    for name in OS_STARTERS:
+        monkeypatch.setattr(target=os, name=name, value=recorder.starter(name=f"os.{name}"))
+
+    answers: List[object] = []
+    for row in COMPANION_NO_PROCESS_ROWS:
+        write_case(case=row.mode_record, record=site.layout.record)
+        write_root_case(case=row.root_record, site=site)
+        project = places[row.place]
+        if row.host is None:
+            answers.append(reader(project_dir=project))
+        else:
+            answers.append(reader(project_dir=project, host=getattr(lib, row.host)))
+    monkeypatch.undo()
+
+    assert not recorder.started, f"hooklib.{NAME_COMPANION_MODE} asked to start a process: {recorder.started}"
+    expected = [row.answer for row in COMPANION_NO_PROCESS_ROWS]
+    shown = [row.shown() for row in COMPANION_NO_PROCESS_ROWS]
+    assert answers == expected, f"for {shown} the companion-mode reader returned {answers}, not {expected}"

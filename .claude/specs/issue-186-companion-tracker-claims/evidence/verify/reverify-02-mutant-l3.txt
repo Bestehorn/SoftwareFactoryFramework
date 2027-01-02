@@ -1,0 +1,1151 @@
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..e4a9055 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -947,7 +947,7 @@ def _companion_checkout(*, verb: str) -> Optional[CompanionCheckout]:
+         return None
+     try:
+         checkout = install_mode.bound_companion(clone=install_mode.Clone.at(root=Path.cwd()))
+-    except (install_mode.NotAGitRepositoryError, install_mode.ModeRecordError):
++    except (install_mode.ModeRecordError,):
+         return None
+     except install_mode.InstallModeError as error:
+         raise GitLabAPIError(message=str(error)) from None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 158 items
+
+src\payload\test\test_gitlab_wrapper_compat.py ......................... [ 15%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....FFF.......FFFFFFFF [ 61%]
+.........FFF.........FFFFFFFF........FFF..FFFF...........FF.F            [100%]
+
+================================== FAILURES ===================================
+_____________________ test_a_subcommand_form[issue-list] ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'list']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'list'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/projects/1/i...ssignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________________ test_a_subcommand_form[issue-list-state] ___________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'list', '--state', 'opened']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'list', '--state', 'opened'), exchanges=(Exchange(method='GET', url='https://gitlab.example.co...ssignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______________ test_a_subcommand_form[issue-list-assignee-any] _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'list', '--assignee', '*']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'list', '--assignee', '*'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/...ssignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______________ test_a_subcommand_form[issue-list-assignee-none] _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'list', '--assignee', 'none']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'list', '--assignee', 'none'), exchanges=(Exchange(method='GET', url='https://gitlab.example.c...ssignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________ test_a_subcommand_form[issue-list-assignee-username] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'list', '--assignee', 'alice']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'list', '--assignee', 'alice'), exchanges=(Exchange(method='GET', url='https://gitlab.example....ssignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________________ test_a_subcommand_form[issue-list-labels] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'list', '--labels', 'in-progress']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'list', '--labels', 'in-progress'), exchanges=(Exchange(method='GET', url='https://gitlab.exam...ssignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________________ test_a_subcommand_form[issue-show] ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'show', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'show', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/project... 99, 'username': 'someone-else'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________________ test_a_subcommand_form[issue-create] _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'create', '--title', 'Fix the parser']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'create', '--title', 'Fix the parser'), exchanges=(Exchange(method='POST', url='https://gitlab...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______________ test_a_subcommand_form[issue-create-description] _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'create', '--title', 'Fix the parser', '--description', 'Steps to reproduce: run the parser on an empty file.']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'create', '--title', 'Fix the parser', '--description', 'Steps to reproduce: run the parser on...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_________________ test_a_subcommand_form[issue-create-labels] _________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'create', '--title', 'Fix the parser', '--labels', 'needs-triage']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'create', '--title', 'Fix the parser', '--labels', 'needs-triage'), exchanges=(Exchange(method...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________________ test_a_subcommand_form[issue-comment] ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'comment', '7', '--body', 'Claimed; working on it.']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'comment', '7', '--body', 'Claimed; working on it.'), exchanges=(Exchange(method='POST', url='..., printed={'id': 501, 'body': 'Claimed; working on it.', 'noteable_iid': 7}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________________ test_a_subcommand_form[issue-start] _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________ test_a_subcommand_form[issue-start-configured-label] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(('in_progress_label', 'claimed-by-a-worker'),), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________________ test_a_subcommand_form[issue-release] ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/proj... 99, 'username': 'someone-else'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___________________ test_a_subcommand_form[issue-label-add] ___________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'label-add', '7', '--labels', 'in-progress']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'label-add', '7', '--labels', 'in-progress'), exchanges=(Exchange(method='PUT', url='https://g...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_________________ test_a_subcommand_form[issue-label-remove] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'label-remove', '7', '--labels', 'in-progress']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'label-remove', '7', '--labels', 'in-progress'), exchanges=(Exchange(method='PUT', url='https:...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_________ test_a_subcommand_form[issue-start-reclaim-writes-nothing] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______ test_a_subcommand_form[issue-start-reclaim-completes-the-issue] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________ test_a_subcommand_form[issue-start-another-host-refused] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___________ test_a_subcommand_form[issue-start-another-run-refused] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____ test_a_subcommand_form[issue-start-label-names-no-claimer-refused] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______ test_a_subcommand_form[issue-start-create-conflict-another-holds] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 5 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____ test_a_subcommand_form[issue-start-create-error-this-claimer-holds] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+________ test_a_subcommand_form[issue-start-create-error-label-absent] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 5 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______ test_a_subcommand_form[issue-start-claim-label-not-on-re-read] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...: [42]}), ...]
+E     
+E     Right contains 8 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___ test_a_subcommand_form[issue-start-reclaim-claim-label-not-on-re-read] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 5 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______ test_a_subcommand_form[issue-start-label-without-an-id-refused] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______ test_a_subcommand_form[issue-start-legacy-label-alone-refused] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____ test_a_subcommand_form[issue-start-legacy-assignment-alone-refused] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________ test_a_subcommand_form[issue-start-legacy-claim-refused] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 3 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______________ test_a_subcommand_form[issue-release-own-claim] _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________ test_a_subcommand_form[issue-release-retire-answers-404] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______ test_a_subcommand_form[issue-release-claim-host-retires-any-run] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:... 99, 'username': 'someone-else'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_________ test_a_subcommand_form[issue-release-another-host-refused] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________ test_a_subcommand_form[issue-release-another-run-refused] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____ test_a_subcommand_form[issue-release-label-names-no-claimer-refused] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__ test_a_subcommand_form[issue-release-claim-host-no-label-writes-nothing] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_ test_a_subcommand_form[issue-release-claim-host-another-host-writes-nothing] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_ test_a_subcommand_form[issue-release-claim-host-label-names-no-claimer-writes-nothing] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___________ test_a_subcommand_form[issue-release-retire-forbidden] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...s/611', None)]
+E     
+E     Right contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________ test_a_subcommand_form[issue-release-retire-server-error] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...s/611', None)]
+E     
+E     Right contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________ test_a_subcommand_form[issue-release-label-without-an-id] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+________ test_a_subcommand_form[issue-release-label-id-not-an-integer] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___________________ test_a_subcommand_form[issue-assign-me] ___________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'assign', '7', '--me']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'assign', '7', '--me'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________________ test_a_subcommand_form[issue-assign-user] __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'assign', '7', '--user', 'alice']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'assign', '7', '--user', 'alice'), exchanges=(Exchange(method='GET', url='https://gitlab.examp... {'id': 77, 'username': 'alice'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______________ test_a_subcommand_form[issue-assign-user-unknown] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...-name', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/users?username=nobody-by-this-name', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+________________ test_a_subcommand_form[issue-assign-unassign] ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'assign', '7', '--unassign']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'assign', '7', '--unassign'), exchanges=(Exchange(method='PUT', url='https://gitlab.example.co...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________________ test_a_subcommand_form[issue-close] _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'close', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'close', '7'), exchanges=(Exchange(method='PUT', url='https://gitlab.example.com/api/v4/projec...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________________ test_a_subcommand_form[issue-reopen] _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'reopen', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'reopen', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/proje...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________________ test_a_subcommand_form[label-list] ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['label', 'list']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('label', 'list'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/projects/1/l...id': 602, 'name': 'needs-triage', 'color': '#d9534f', 'description': None}], exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________________ test_a_subcommand_form[label-create] _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['label', 'create', '--name', 'blocked', '--color', '#d9534f']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('label', 'create', '--name', 'blocked', '--color', '#d9534f'), exchanges=(Exchange(method='POST', url='...ted={'id': 603, 'name': 'blocked', 'color': '#d9534f', 'description': None}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______________ test_a_subcommand_form[label-create-description] _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2031: in test_a_subcommand_form
+    check_form(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['label', 'create', '--name', 'blocked', '--color', '#d9534f', '--description', 'Waiting on another issue.']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('label', 'create', '--name', 'blocked', '--color', '#d9534f', '--description', 'Waiting on another issu... 'blocked', 'color': '#d9534f', 'description': 'Waiting on another issue.'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________________ test_claim_check_exit_codes[label] ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...Label Not Found'})), printed={'iid': 7, 'state': 'opened', 'claimed': True}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________________ test_claim_check_exit_codes[assignee] ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...Label Not Found'})), printed={'iid': 7, 'state': 'opened', 'claimed': True}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__________________ test_claim_check_exit_codes[claim-label] ___________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...-1 run=run-0001'})), printed={'iid': 7, 'state': 'opened', 'claimed': True}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________________ test_claim_check_exit_codes[closed] _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...abel Not Found'})), printed={'iid': 7, 'state': 'closed', 'claimed': False}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______________ test_claim_check_exit_codes[closed-claim-label] _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...-1 run=run-0001'})), printed={'iid': 7, 'state': 'closed', 'claimed': True}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_________________ test_claim_check_exit_codes[open-unclaimed] _________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 3, got 1; stderr:
+E     
+E   assert 1 == 3
+E    +  where 3 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...abel Not Found'})), printed={'iid': 7, 'state': 'opened', 'claimed': False}, exit_code=3, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________ test_claim_check_exit_codes[claim-label-read-error] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...false', None)]
+E     
+E     Right contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___________________ test_claim_check_exit_codes[not-found] ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2045: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2010: in run_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [] == [('GET', 'htt...ues/7', None)]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7', None)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________ test_issue_start_refusals[re-read-lacks-the-label] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2247: in test_issue_start_refusals
+    assert written(fake=fake_gitlab) == expected, (
+E   AssertionError: a closed or foreign-assigned issue gets no write; otherwise the claim label's create, the claim record comment and exactly ONE claim PUT (issue #101 design.md D3)
+E   assert [] == [('POST', 'ht..._ids': [42]})]
+E     
+E     Right contains 3 more items, first extra item: ('POST', 'https://gitlab.example.com/api/v4/projects/1/labels', {'name': 'sff-claim-7', 'color': '#ededed', 'description': 'host=build-host-1 run=run-0001'})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________ test_issue_start_refusals[re-read-lacks-the-assignee] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2247: in test_issue_start_refusals
+    assert written(fake=fake_gitlab) == expected, (
+E   AssertionError: a closed or foreign-assigned issue gets no write; otherwise the claim label's create, the claim record comment and exactly ONE claim PUT (issue #101 design.md D3)
+E   assert [] == [('POST', 'ht..._ids': [42]})]
+E     
+E     Right contains 3 more items, first extra item: ('POST', 'https://gitlab.example.com/api/v4/projects/1/labels', {'name': 'sff-claim-7', 'color': '#ededed', 'description': 'host=build-host-1 run=run-0001'})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______ test_issue_start_refusals[re-read-label-names-another-claimer] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2247: in test_issue_start_refusals
+    assert written(fake=fake_gitlab) == expected, (
+E   AssertionError: a closed or foreign-assigned issue gets no write; otherwise the claim label's create, the claim record comment and exactly ONE claim PUT (issue #101 design.md D3)
+E   assert [] == [('POST', 'ht..._ids': [42]})]
+E     
+E     Right contains 3 more items, first extra item: ('POST', 'https://gitlab.example.com/api/v4/projects/1/labels', {'name': 'sff-claim-7', 'color': '#ededed', 'description': 'host=build-host-1 run=run-0001'})
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__ test_a_defaulted_host_outside_the_grammar_is_refused[outside-the-pattern] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2359: in test_a_defaulted_host_outside_the_grammar_is_refused
+    assert OPTION_HOST in caplog.text, f"the logged refusal names {OPTION_HOST}:\n{caplog.text}"
+E   AssertionError: the logged refusal names --host:
+E     ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+E     
+E   assert '--host' in 'ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git\n'
+E    +  where 'ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git\n' = <_pytest.logging.LogCaptureFixture object at 0x000002974EBC7230>.text
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___ test_a_defaulted_host_outside_the_grammar_is_refused[past-the-host-cap] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2359: in test_a_defaulted_host_outside_the_grammar_is_refused
+    assert OPTION_HOST in caplog.text, f"the logged refusal names {OPTION_HOST}:\n{caplog.text}"
+E   AssertionError: the logged refusal names --host:
+E     ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+E     
+E   assert '--host' in 'ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git\n'
+E    +  where 'ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git\n' = <_pytest.logging.LogCaptureFixture object at 0x000002974CABE350>.text
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________ test_the_default_claimer_claims_and_releases[start] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2393: in test_the_default_claimer_claims_and_releases
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/projec...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____________ test_the_default_claimer_claims_and_releases[release] ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2393: in test_the_default_claimer_claims_and_releases
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/proj...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______________________ test_issue_reopen_of_open_issue _______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2403: in test_issue_reopen_of_open_issue
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'reopen', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'reopen', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/proje...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+___________ test_template_config_sends_private_token[template-keys] ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2434: in test_template_config_sends_private_token
+    check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____ test_template_config_sends_private_token[in_progress_label-omitted] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2434: in test_template_config_sends_private_token
+    check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+________________ test_environment_token_ignored[config-token] _________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2471: in test_environment_token_ignored
+    check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'show', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'show', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/project...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______________ test_the_machine_file_sets_the_token_type[bearer] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2634: in test_the_machine_file_sets_the_token_type
+    run_form(case=issue_show_case(), fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'show', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'show', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/project...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_______________ test_the_machine_file_sets_the_token_type[job] ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2634: in test_the_machine_file_sets_the_token_type
+    run_form(case=issue_show_case(), fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'show', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'show', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/project...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_____________ test_the_machine_file_sets_the_token_type[private] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2634: in test_the_machine_file_sets_the_token_type
+    run_form(case=issue_show_case(), fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'show', '7']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'show', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/project...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_ test_a_text_file_sends_what_its_inline_option_sends[issue-create-title-and-description-inline] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2785: in test_a_text_file_sends_what_its_inline_option_sends
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'create', '--title', 'Fix the "empty file" parser: it\'s `$HOME`\\cache', '--description', 'Run `parse "$FILE"`;\r\nit\'s C:\\data\\ that fails.\nNo error is expected.']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'create', '--title', 'Fix the "empty file" parser: it\'s `$HOME`\\cache', '--description', 'Ru...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_ test_a_text_file_sends_what_its_inline_option_sends[issue-create-title-file-and-description-file] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2785: in test_a_text_file_sends_what_its_inline_option_sends
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'create', '--title-file', 'title.txt', '--description-file', 'description.txt']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'create', '--title-file', 'title.txt', '--description-file', 'description.txt'), exchanges=(Ex...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_ test_a_text_file_sends_what_its_inline_option_sends[issue-comment-body-inline] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2785: in test_a_text_file_sends_what_its_inline_option_sends
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'comment', '7', '--body', 'Claimed: `git log` says "it\'s $REF" at C:\\repo\\.']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'comment', '7', '--body', 'Claimed: `git log` says "it\'s $REF" at C:\\repo\\.'), exchanges=(E... at C:\\repo\\.\n\n<!-- software-factory-framework -->', 'noteable_iid': 7}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_ test_a_text_file_sends_what_its_inline_option_sends[issue-comment-body-file] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2785: in test_a_text_file_sends_what_its_inline_option_sends
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:1991: in check_form
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:2007: in run_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'comment', '7', '--body-file', 'note.txt']) exits 0, got 1; stderr:
+E     
+E   assert 1 == 0
+E    +  where 0 = FormCase(argv=('issue', 'comment', '7', '--body-file', 'note.txt'), exchanges=(Exchange(method='POST', url='https://gi... at C:\\repo\\.\n\n<!-- software-factory-framework -->', 'noteable_iid': 7}, exit_code=0, config_changes=(), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+____ test_a_configured_target_reads_the_settings_under_the_framework_root _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:3005: in test_a_configured_target_reads_the_settings_under_the_framework_root
+    assert sent == [(METHOD_GET, issue_url(project=PROJECT_ID))], (
+E   AssertionError: the requests sent: []; the target's settings name the project 2, the framework root's the project 1
+E   assert [] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains one more item: ('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+______ test_a_configured_target_sends_the_token_under_the_framework_root ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:3034: in test_a_configured_target_sends_the_token_under_the_framework_root
+    assert code == EXIT_OK, (
+E   AssertionError: exit 1: the target's credentials/gitlab-pat.txt was read, not the framework root's; log:
+E     ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+E     
+E   assert 1 == 0
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+_________________ test_main_resolves_the_framework_root_once __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_compat.py:3090: in test_main_resolves_the_framework_root_once
+    assert code == EXIT_OK, f"exit {code}; stderr:\n{capsys.readouterr().err}"
+E   AssertionError: exit 1; stderr:
+E     
+E   assert 1 == 0
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-list]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-list-state]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-list-assignee-any]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-list-assignee-none]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-list-assignee-username]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-list-labels]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-show]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-create]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-create-description]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-create-labels]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-comment]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-configured-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-label-add]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-label-remove]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-reclaim-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-reclaim-completes-the-issue]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-another-host-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-another-run-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-label-names-no-claimer-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-create-conflict-another-holds]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-create-error-this-claimer-holds]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-create-error-label-absent]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-claim-label-not-on-re-read]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-reclaim-claim-label-not-on-re-read]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-label-without-an-id-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-legacy-label-alone-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-legacy-assignment-alone-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-legacy-claim-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-own-claim]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-retire-answers-404]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-retires-any-run]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-another-host-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-another-run-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-label-names-no-claimer-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-no-label-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-another-host-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-label-names-no-claimer-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-retire-forbidden]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-retire-server-error]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-label-without-an-id]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-label-id-not-an-integer]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-assign-me]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-assign-user]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-assign-user-unknown]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-assign-unassign]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-close]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-reopen]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[label-list]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[label-create]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[label-create-description]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[assignee]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[claim-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[closed]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[closed-claim-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[open-unclaimed]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[claim-label-read-error]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[not-found]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[re-read-lacks-the-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[re-read-lacks-the-assignee]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[re-read-label-names-another-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_defaulted_host_outside_the_grammar_is_refused[outside-the-pattern]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_defaulted_host_outside_the_grammar_is_refused[past-the-host-cap]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_default_claimer_claims_and_releases[start]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_default_claimer_claims_and_releases[release]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_reopen_of_open_issue
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_template_config_sends_private_token[template-keys]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_template_config_sends_private_token[in_progress_label-omitted]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_environment_token_ignored[config-token]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_machine_file_sets_the_token_type[bearer]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_machine_file_sets_the_token_type[job]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_machine_file_sets_the_token_type[private]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_text_file_sends_what_its_inline_option_sends[issue-create-title-and-description-inline]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_text_file_sends_what_its_inline_option_sends[issue-create-title-file-and-description-file]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_text_file_sends_what_its_inline_option_sends[issue-comment-body-inline]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_text_file_sends_what_its_inline_option_sends[issue-comment-body-file]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_configured_target_reads_the_settings_under_the_framework_root
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_configured_target_sends_the_token_under_the_framework_root
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_main_resolves_the_framework_root_once
+======================= 81 failed, 77 passed in 55.98s ========================
+exit=1

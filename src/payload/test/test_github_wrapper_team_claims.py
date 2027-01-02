@@ -20,6 +20,11 @@ judged by the requests it sent: "no write to the target" is an assertion on the 
 "nothing was sent" one on an empty list. Each command row asserts ``main``'s exit status first, so a verb or an option
 not yet built is red on argparse's usage status or on the refusal of today's wrapper. No test opens a connection.
 
+Issue #186's row (its UB-2; its design C3 step 6 and DL-012): the name comparison of a companion's identity read is
+the companion's alone, outside ``_compare_with_target``, which keeps this module's comparison by ``id``; so a claims
+place whose ``repos/get`` answers another ``full_name`` and its own ``id`` runs every claims verb as a place answering
+its own name does.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_github_wrapper_team_claims.py`` (no network).
 """
 
@@ -1335,3 +1340,119 @@ def test_outside_team_mode_the_claim_verbs_address_the_target(
     )
 
     fx.assert_outcome(case=case, outcome=fx.Outcome(stdout=run.stdout, exit_code=run.exit_code, requests=run.requests))
+
+
+# --- Issue #186 UB-2: a claims place answering another name -------------------------------------------------------
+
+#: The name the place answers to its ``repos/get``, with its own ``id``: the recorded ``team/claims`` is a former name
+#: of it, whose redirect GitHub follows (docs/api-reference/github/rest/repos.md "Get a repository").
+PLACE_CURRENT_NAME = f"{PLACE_OWNER}/claims-after-its-rename"
+RENAMED_PLACE_READ = repository_read(
+    path=PLACE_PATH, body=repository_body(repository_id=PLACE_ID, full_name=PLACE_CURRENT_NAME)
+)
+#: The target check of issue #191 design C3 step 6 where the place answers another name.
+RENAMED_TARGET_CHECK = (RENAMED_PLACE_READ, TARGET_READ)
+OWN_NAME_DIR = "own-name"
+ANOTHER_NAME_DIR = "another-name"
+
+
+@dataclass(frozen=True)
+class ClaimsVerbRow:
+    """A claims verb run in team mode: its argv, the routes of its requests after the target check, and the exit of
+    its run where the place answers its own name."""
+
+    argv: Tuple[str, ...]
+    routes: Tuple[Any, ...]
+    exit_code: int
+
+
+CLAIMS_VERB_ROWS = (
+    pytest.param(
+        ClaimsVerbRow(
+            argv=START_ARGV,
+            routes=(
+                fx.issue_reads(entries=(OPEN_ON_THE_TARGET,)),
+                place_label_reads(replies=(fx.NOT_FOUND, LABEL_OURS)),
+                place_label_create(reply=LABEL_CREATED),
+                *TARGET_BAIT,
+            ),
+            exit_code=fx.EXIT_OK,
+        ),
+        id="start-issue",
+    ),
+    pytest.param(
+        ClaimsVerbRow(
+            argv=RELEASE_ARGV,
+            routes=(
+                place_label_reads(replies=(LABEL_OURS,)),
+                place_label_retire(reply=RETIRED),
+                fx.issue_reads(entries=(TAKEN_ON_THE_TARGET,)),
+                *TARGET_BAIT,
+            ),
+            exit_code=fx.EXIT_OK,
+        ),
+        id="release-issue",
+    ),
+    pytest.param(
+        ClaimsVerbRow(
+            argv=CLAIM_CHECK_ARGV,
+            routes=(
+                fx.issue_reads(entries=(OPEN_ON_THE_TARGET,)),
+                place_label_reads(replies=(fx.NOT_FOUND,)),
+                *TARGET_BAIT,
+            ),
+            exit_code=fx.EXIT_OPEN_AND_UNCLAIMED,
+        ),
+        id="claim-check",
+    ),
+    pytest.param(
+        ClaimsVerbRow(
+            argv=LIST_WORDS,
+            routes=(fx.ListRouteSpec(url=PLACE_LABELS_PATH, items=PLACE_LABELS), TARGET_LABELS_ROUTE),
+            exit_code=fx.EXIT_OK,
+        ),
+        id="list-claims",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=CLAIMS_VERB_ROWS)
+def test_a_claims_place_answering_another_name_runs_the_claims_verbs(
+    row: ClaimsVerbRow,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #186 UB-2 (its design C3 step 6, DL-012: the ``full_name`` check is the companion caller's, outside
+    ``_compare_with_target``): in team mode with no companion bound, a claims place whose ``repos/get`` answers another
+    ``full_name`` than the recorded ``team/claims`` and its own ``id`` is not refused: each of the four claims verbs
+    exits, prints and sends exactly as where the place answers its own name, which exits as the row says, and its
+    first two requests are the target check's repository reads."""
+    control = run_team(
+        argv=row.argv,
+        routes=(*TARGET_CHECK, *row.routes),
+        record=TEAM_RECORD,
+        root=tmp_path / OWN_NAME_DIR,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    assert control.exit_code == row.exit_code, (
+        f"the run where the place answers its own name: {outcome_of(run=control)}"
+    )
+
+    run = run_team(
+        argv=row.argv,
+        routes=(*RENAMED_TARGET_CHECK, *row.routes),
+        record=TEAM_RECORD,
+        root=tmp_path / ANOTHER_NAME_DIR,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    assert_sent_as(run=run, control=control)
+    assert sorted(sent_of(run=run)[:2]) == TARGET_CHECK_REQUESTS, (
+        f"the run does not start with the target check's repository reads: {outcome_of(run=run)}"
+    )

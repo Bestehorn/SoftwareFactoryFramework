@@ -1,0 +1,36 @@
+# mutant W1-M7: hooklib._recorded_root re-raises the OSError its except branch (a changed line) turns into None
+diff --git a/src/hooks/hooklib.py b/src/hooks/hooklib.py
+index 3cdeb29..4e19652 100644
+--- a/src/hooks/hooklib.py
++++ b/src/hooks/hooklib.py
+@@ -1399,7 +1399,7 @@ def _recorded_root(project_dir: Path) -> Optional[Path]:
+             return None
+         return Path(value)
+     except (OSError, ValueError):
+-        return None
++        raise
+ 
+ 
+ # ---------------------------------------------------------------------------------------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_framework_root.py -k unreadable_record_reads_as_no_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 44 items / 43 deselected / 1 selected
+
+src\hooks\tests\test_framework_root.py F                                 [100%]
+
+================================== FAILURES ===================================
+________________ test_an_unreadable_record_reads_as_no_record _________________
+src\hooks\tests\test_framework_root.py:812: in test_an_unreadable_record_reads_as_no_record
+    assert same_path(found=found, expected=world.target), (
+E   AssertionError: framework_root of a target whose record cannot be read gives PermissionError('the root record cannot be read: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39780\\test_an_unreadable_record_read0\\target\\.git\\framework-root.json'), not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39780\test_an_unreadable_record_read0\target
+E   assert False
+E    +  where False = same_path(found=PermissionError('the root record cannot be read: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39780\\test_an_unreadable_record_read0\\target\\.git\\framework-root.json'), expected=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39780/test_an_unreadable_record_read0/target'))
+E    +    where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39780/test_an_unreadable_record_read0/target') = World(target=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39780/test_an_unreadable_record_r...estem/AppData/Local/Temp/pytest-of-bestem/pytest-39780/test_an_unreadable_record_read0/third'), now=1798868908.8809738).target
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_an_unreadable_record_reads_as_no_record
+====================== 1 failed, 43 deselected in 0.94s =======================
+exit=1

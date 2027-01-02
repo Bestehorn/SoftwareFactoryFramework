@@ -1,0 +1,23 @@
+# independent check, restored tree: the new test (9 places) and the pre-existing row test (5 rows); then the five mutated product texts against HEAD, and ruff on the test file
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py -k keep_their_reviewed_text or companion_tracker_at_each_site
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 33 deselected / 14 selected
+
+test\test_companion_texts.py ..............                              [100%]
+
+====================== 14 passed, 33 deselected in 0.32s ======================
+exit=0
+git diff --quiet -- clients/claude/commands/auto-work.md exit=0 worktree=7d277461f52552dccf11d4252cb90a4360403079 head=7d277461f52552dccf11d4252cb90a4360403079
+git diff --quiet -- clients/claude/commands/close-session.md exit=0 worktree=d8620eb95b51b0890f26bf31fd7b22d53490fc49 head=d8620eb95b51b0890f26bf31fd7b22d53490fc49
+git diff --quiet -- clients/claude/commands/work-issue.md exit=0 worktree=11365b0a9fdc7ad1c8f2a6d94d8b887bf5915f3c head=11365b0a9fdc7ad1c8f2a6d94d8b887bf5915f3c
+git diff --quiet -- clients/claude/commands/continue-work.md exit=0 worktree=fa6f42f98059c174bc3bb405be2f6594817d0fd0 head=fa6f42f98059c174bc3bb405be2f6594817d0fd0
+git diff --quiet -- clients/claude/agents/issue-work-orchestrator.md exit=0 worktree=5f51b972695362598263a8d78f5de039f380ef9c head=5f51b972695362598263a8d78f5de039f380ef9c
+All checks passed!
+ruff check exit=0
+1 file already formatted
+ruff format --check exit=0
+ M test/test_companion_texts.py

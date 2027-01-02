@@ -35,7 +35,9 @@ module's helpers ``create_pull_request`` and ``create_issue``. Each ``test/forge
 neither text as a string constant outside a docstring, and each site change.md § Files names (one test row per site)
 calls its helper as an attribute of the support module: ``_support().<helper>(...)``, or ``support.<helper>(...)``
 after the function's own ``support = _support()``. A bare ``<helper>(...)`` or a method of another object does not
-count.
+count. Issue #186 (design.md C8) adds the four creation functions of ``test/forge/forge_companion_session.py`` as
+sites: ``_target_issue``, ``_companion_issue`` and ``_second_companion_issue`` with ``create_issue``, ``_open_pull``
+with ``create_pull_request``.
 
 Run: ``python scripts/run_tests.py test/test_forge_suite_layout.py``.
 """
@@ -1347,6 +1349,11 @@ CREATION_SITES = (
         module="forge_collaboration.py", function="test_issue_and_reaction_records", helper=HELPER_CREATE_ISSUE
     ),
     CreationSite(module="forge_framework_update.py", function="_create_issue", helper=HELPER_CREATE_ISSUE),
+    # Issue #186 design C8: the companion session's creation functions.
+    CreationSite(module="forge_companion_session.py", function="_target_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(module="forge_companion_session.py", function="_companion_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(module="forge_companion_session.py", function="_second_companion_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(module="forge_companion_session.py", function="_open_pull", helper=HELPER_CREATE_PULL_REQUEST),
 )
 
 

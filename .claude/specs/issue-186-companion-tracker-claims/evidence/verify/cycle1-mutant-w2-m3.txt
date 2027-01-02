@@ -1,0 +1,94 @@
+# mutant W2-M3: github_wrapper._refuse_the_target_as_companion drops the equal-id refusal (a former name of the target)
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..e1f0806 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -1050,8 +1050,6 @@ def _refuse_the_target_as_companion(
+     except GitHubAPIError as error:
+         problem = str(error)
+     else:
+-        if comparison.same:
+-            raise GitHubAPIError(message=target_refusal)
+         problem = _companion_name_problem(answer=comparison.answer, companion=companion)
+     if problem is None:
+         return
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k companion_that_is_the_target
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 248 deselected / 18 selected
+
+src\payload\test\test_github_wrapper_companion.py ............FFFFFF     [100%]
+
+================================== FAILURES ===================================
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-get-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1371: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_one_line(run=run, expected=lines)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t12/companion (upstream/project-before-its-rename) is the target; nothing was written': exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project-before-its-rename', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t12/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1217 get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t12/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-comment-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1371: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_one_line(run=run, expected=lines)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t13/companion (upstream/project-before-its-rename) is the target; nothing was written': exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project-before-its-rename', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t13/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1217 comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t13/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1371: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_one_line(run=run, expected=lines)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t14/companion (upstream/project-before-its-rename) is the target; nothing was written': exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project-before-its-rename', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t14/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1217 start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t14/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1371: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_one_line(run=run, expected=lines)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t15/companion (upstream/project-before-its-rename) is the target; nothing was written': exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project-before-its-rename', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t15/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1217 claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t15/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1371: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_one_line(run=run, expected=lines)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t16/companion (upstream/project-before-its-rename) is the target; nothing was written': exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project-before-its-rename', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t16/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1217 list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t16/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1371: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_one_line(run=run, expected=lines)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t17/companion (upstream/project-before-its-rename) is the target; nothing was written': exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project-before-its-rename', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t17/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1217 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39750/test_a_companion_that_is_the_t17/companion (upstream/project-before-its-rename) could not be compared with the target: it answers as upstream/project, a name its origin does not hold; nothing was written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[a-former-name-of-the-target-call-issues-get]
+================ 6 failed, 12 passed, 248 deselected in 25.67s ================
+exit=1

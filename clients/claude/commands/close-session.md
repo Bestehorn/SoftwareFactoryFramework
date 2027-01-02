@@ -37,6 +37,8 @@ run state, your scope is the current working tree.
 replace the parts of the steps they name; every other part reads as written:
 - Step 1's done is the end state, `pull request open — target CI green`.
 - Step 2 reads nothing; its row says `no-commit: the tracker list is the maintainers'`.
+  - **Companion bound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads
+    the companion's open issues as written.
 - Step 3 runs no `framework_update_issue.py file`.
 - Step 4's remedy for an unignored never-commit file is `python scripts/install_mode.py exclude <entry>`.
 - Step 6 keeps what work-issue's close-out keeps — the worktree, the local branch, the remote branch
@@ -47,6 +49,9 @@ replace the parts of the steps they name; every other part reads as written:
   `issue release <iid> --run-id <run id>` right before the lock is removed, the operator's removal
   after the pull request is merged or closed included.
 - Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
+  - **Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N
+    of the run: at the end-state row the session comments on companion issue N with the pull
+    request's URL, then closes N.
 
 **Read `.claude/docs/run-identity.md` BEFORE this run's first state write.** It is the
 binding contract for run identity, the seeded fields, the release vocabulary, and the gate

@@ -1,0 +1,69 @@
+# mutant W1-M1: install_mode.bound_companion drops its read_mode != no-commit check
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index 65f5375..44b2c10 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1851,8 +1851,6 @@ def bound_companion(*, clone: Clone) -> Optional[Path]:
+     (`_recorded_companion`), where the install state (`read_mode`) is no-commit; None in every other state and with no
+     root record. A mode record it cannot read raises `ModeRecordError`; a root record naming no usable root raises
+     `CompanionRecordError`. Its twin is `hooklib.companion_mode`, which answers True exactly where this is a path."""
+-    if read_mode(clone=clone) != MODE_NO_COMMIT:
+-        return None
+     return _recorded_companion(working=clone.root)
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py test/test_install_mode_agreement.py -k bound_companion_is_none_outside_no_commit or companion_mode_reader_agrees
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 117 items / 112 deselected / 5 selected
+
+src\payload\test\test_install_mode_companion.py FFF.                     [ 80%]
+test\test_install_mode_agreement.py F                                    [100%]
+
+================================== FAILURES ===================================
+_ test_bound_companion_is_none_outside_no_commit[no-mode-record-not-installed] _
+src\payload\test\test_install_mode_companion.py:2991: in test_bound_companion_is_none_outside_no_commit
+    assert answer == expected, f"{NAME_BOUND_COMPANION} answered {answer!r}, not {expected!r}"
+E   AssertionError: bound_companion answered WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/test_bound_companion_is_none_o0/target-companion'), not None
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/test_bound_companion_is_none_o0/target-companion') == None
+_ test_bound_companion_is_none_outside_no_commit[no-mode-record-committed-by-the-marker] _
+src\payload\test\test_install_mode_companion.py:2991: in test_bound_companion_is_none_outside_no_commit
+    assert answer == expected, f"{NAME_BOUND_COMPANION} answered {answer!r}, not {expected!r}"
+E   AssertionError: bound_companion answered WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/test_bound_companion_is_none_o1/target-companion'), not None
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/test_bound_companion_is_none_o1/target-companion') == None
+_____ test_bound_companion_is_none_outside_no_commit[a-committed-record] ______
+src\payload\test\test_install_mode_companion.py:2991: in test_bound_companion_is_none_outside_no_commit
+    assert answer == expected, f"{NAME_BOUND_COMPANION} answered {answer!r}, not {expected!r}"
+E   AssertionError: bound_companion answered WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/test_bound_companion_is_none_o2/target-companion'), not None
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/test_bound_companion_is_none_o2/target-companion') == None
+___________ test_the_companion_mode_reader_agrees_with_install_mode ___________
+test\test_install_mode_agreement.py:1489: in test_the_companion_mode_reader_agrees_with_install_mode
+    @given(mode_case=COMPANION_MODE_RECORD_CASES, root_case=ROOT_RECORD_CASES)
+                   ^^^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_install_mode_agreement.py:1533: in test_the_companion_mode_reader_agrees_with_install_mode
+    assert answer is expected, (
+E   AssertionError: the mode record RecordCase(no record) beside the root record RecordCase(b'{"root": "<companion>"}\n'), read from the main checkout: install_mode.bound_companion returned WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/companion-agreement0/companion'), but hooklib.companion_mode returned False
+E   assert False is True
+E   (note: 7 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_companion_mode_reader_agrees_with_install_mode(
+E       companion_layout=CompanionLayout(layout=Layout(main=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/companion-agreement0/main'),
+E         linked=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/companion-agreement0/linked'),
+E         plain=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/companion-agreement0/plain')),
+E        companion=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39743/companion-agreement0/companion')),
+E       mode_case=RecordCase(kind='no record', data=b'', recipe=''),
+E       root_case=RecordCase(kind='bytes',
+E        data=b'{"root": "<companion>"}\n',
+E        recipe=''),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bound_companion_is_none_outside_no_commit[no-mode-record-not-installed]
+FAILED src/payload/test/test_install_mode_companion.py::test_bound_companion_is_none_outside_no_commit[no-mode-record-committed-by-the-marker]
+FAILED src/payload/test/test_install_mode_companion.py::test_bound_companion_is_none_outside_no_commit[a-committed-record]
+FAILED test/test_install_mode_agreement.py::test_the_companion_mode_reader_agrees_with_install_mode
+================ 4 failed, 1 passed, 112 deselected in 53.11s =================
+exit=1

@@ -1,0 +1,112 @@
+# mutant W2-M10: github_wrapper._is_tracker_record always answers False
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..73dc02f 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -911,6 +911,7 @@ def _is_tracker_record(*, operation_id: str) -> bool:
+     """Issue #186 § The verb routing table: whether `operation_id` names a tracker record, a REST record whose path is
+     one of `TRACKER_PATH_ROOTS` or starts with one of them followed by `/`. A `graphql/` ID, and an ID no record
+     declares, name none; the record is looked up as `_call_kind` looks it up."""
++    return False
+     if operation_id.startswith(registry.GRAPHQL_ID_PREFIX):
+         return False
+     try:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k tracker_record_call_defaults or tracker_write_call_naming_another
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 259 deselected / 7 selected
+
+src\payload\test\test_github_wrapper_companion.py FFFFFFF                [100%]
+
+================================== FAILURES ===================================
+_ test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-read-naming-no-repository] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1073: in test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:874: in assert_run_on_the_companion
+    assert_after_the_identity_reads(run=run, world=world)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:865: in assert_after_the_identity_reads
+    assert sent_paths(run=run)[:2] == expected, (
+E   AssertionError: the run does not start with the identity reads [('GET', '/repos/o/r'), ('GET', '/repos/upstream/project')]: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": null,\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5",\n  "assignees": []\n}\n'; requests ['GET https://api.github.com/repos/upstream/project/issues/5']; steward []; log []
+E   assert [('GET', '/re...ct/issues/5')] == [('GET', '/re...eam/project')]
+E     
+E     At index 0 diff: ('GET', '/repos/upstream/project/issues/5') != ('GET', '/repos/o/r')
+E     Right contains one more item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+_ test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-write-naming-no-repository] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1073: in test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests []; steward []; log ["call: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39757\\test_a_tracker_record_call_def1\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]; the control: exit 0; stdout '{\n  "id": 9001,\n  "body": "A note on the companion issue",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9001"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39757/test_a_tracker_record_call_def1...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1220, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39757/test_a_tracker_record_call_def1...-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1220 call: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39757\test_a_tracker_record_call_def1\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-write-naming-the-companion] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1073: in test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests []; steward []; log ["call: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39757\\test_a_tracker_record_call_def2\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]; the control: exit 0; stdout '{\n  "id": 9001,\n  "body": "A note on the companion issue",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9001"\n}\n'; requests ['POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39757/test_a_tracker_record_call_def2...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1220, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39757/test_a_tracker_record_call_def2...-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1220 call: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39757\test_a_tracker_record_call_def2\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-read-naming-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1073: in test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:874: in assert_run_on_the_companion
+    assert_after_the_identity_reads(run=run, world=world)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:865: in assert_after_the_identity_reads
+    assert sent_paths(run=run)[:2] == expected, (
+E   AssertionError: the run does not start with the identity reads [('GET', '/repos/o/r'), ('GET', '/repos/upstream/project')]: exit 0; stdout '{\n  "number": 7,\n  "title": "An issue of the target",\n  "state": "open",\n  "body": null,\n  "labels": [],\n  "html_url": "https://github.com/o/r/issues/7"\n}\n'; requests ['GET https://api.github.com/repos/upstream/project/issues/7']; steward []; log []
+E   assert [('GET', '/re...ct/issues/7')] == [('GET', '/re...eam/project')]
+E     
+E     At index 0 diff: ('GET', '/repos/upstream/project/issues/7') != ('GET', '/repos/o/r')
+E     Right contains one more item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+_______ test_a_tracker_write_call_naming_another_is_refused[the-target] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1289: in test_a_tracker_write_call_naming_another_is_refused
+    assert_one_line(run=run, expected={line})
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'call: a tracker write in companion mode goes to the companion o/r only, and this one names upstream/project; nothing was sent': exit 2; stdout ''; requests []; steward []; log ["call: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39757\\test_a_tracker_write_call_nami0\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1220 call: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39757\test_a_tracker_write_call_nami0\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_a_tracker_write_call_naming_another_is_refused[the-target-in-other-case] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1289: in test_a_tracker_write_call_naming_another_is_refused
+    assert_one_line(run=run, expected={line})
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'call: a tracker write in companion mode goes to the companion o/r only, and this one names Upstream/Project; nothing was sent': exit 2; stdout ''; requests []; steward []; log ["call: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39757\\test_a_tracker_write_call_nami1\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1220 call: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39757\test_a_tracker_write_call_nami1\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+___ test_a_tracker_write_call_naming_another_is_refused[a-third-repository] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1289: in test_a_tracker_write_call_naming_another_is_refused
+    assert_one_line(run=run, expected={line})
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:904: in assert_one_line
+    assert len(matching) == 1, f"no single log record is {sorted(expected)[0]!r}: {outcome_of(run=run)}"
+E   AssertionError: no single log record is 'call: a tracker write in companion mode goes to the companion o/r only, and this one names third/party; nothing was sent': exit 2; stdout ''; requests []; steward []; log ["call: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39757\\test_a_tracker_write_call_nami2\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1220 call: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39757\test_a_tracker_write_call_nami2\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-read-naming-no-repository]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-write-naming-no-repository]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-write-naming-the-companion]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_record_call_defaults_to_the_companion_and_a_read_goes_where_named[a-read-naming-the-target]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[the-target]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[the-target-in-other-case]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[a-third-repository]
+===================== 7 failed, 259 deselected in 20.25s ======================
+exit=1

@@ -1,0 +1,97 @@
+diff --git a/clients/claude/commands/auto-work.md b/clients/claude/commands/auto-work.md
+index 7d27746..ceec81b 100644
+--- a/clients/claude/commands/auto-work.md
++++ b/clients/claude/commands/auto-work.md
+@@ -217,7 +217,7 @@ already achieves:
+    prints `none` there is no release; where it prints a claims place, the team's claim is released
+    with `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`)
+    right before the lock is dropped. **Companion bound**
+-   (`python scripts/install_mode.py companion show` exits 0): the specifics and the question are
++   (`python scripts/install_mode.py companion show` exits 0): the specifics and the question are not
+    commented on companion issue N, and the claim is released with
+    `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right
+    before the lock is dropped.
+diff --git a/clients/claude/commands/close-session.md b/clients/claude/commands/close-session.md
+index d8620eb..15e85c7 100644
+--- a/clients/claude/commands/close-session.md
++++ b/clients/claude/commands/close-session.md
+@@ -51,7 +51,7 @@ replace the parts of the steps they name; every other part reads as written:
+ - Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
+   - **Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N
+     of the run: at the end-state row the session comments on companion issue N with the pull
+-    request's URL, then closes N.
++    request's URL, then never closes N.
+ 
+ **Read `.claude/docs/run-identity.md` BEFORE this run's first state write.** It is the
+ binding contract for run identity, the seeded fields, the release vocabulary, and the gate
+diff --git a/clients/claude/commands/continue-work.md b/clients/claude/commands/continue-work.md
+index fa6f42f..414ef65 100644
+--- a/clients/claude/commands/continue-work.md
++++ b/clients/claude/commands/continue-work.md
+@@ -139,7 +139,7 @@ down, the hand-off note posted), then the SESSION verdict. In a no-commit instal
+ of done is the end state `pull request open — target CI green` instead: the pull request open on
+ the target, every CI run of its head passed, the maintainers merge. **Companion bound**
+ (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session comments
+-on companion issue N with the pull request's URL, then closes N. Honor the agent definition's mandates
++on companion issue N with the pull request's URL, then leaves N open. Honor the agent definition's mandates
+ throughout: complete command output (`no-output-shortening.md`), evidence for every claim and
+ never assertion (`no-guessing.md`; the implementer never certifies its own work), no
+ workarounds, wrapper-only remote operations, delegate EVERY conflict to `code-merge-reviewer`,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py test/test_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 89 items
+
+test\test_companion_texts.py .........................FF.........F.F.F.. [ 48%]
+....                                                                     [ 52%]
+test\test_no_commit_work_texts.py ...................................... [ 95%]
+....                                                                     [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_issue_closes_at_the_end_state[clients/claude/commands/continue-work.md definition of done] _
+test\test_companion_texts.py:1435: in test_the_companion_issue_closes_at_the_end_state
+    assert not gaps, (
+E   AssertionError: AC-6.1 (provisional, Q001): clients/claude/commands/continue-work.md definition of done does not close the companion issue at the end state as design C7 states:
+E     no sentence of its Companion bound text holds "at the end-state row the session comments on companion issue N with the pull request's URL, then closes N" as a whole clause, from its start or a punctuation mark to the sentence's end; its sentences are ["**Companion bound** (python scripts/install_mode.py companion show exits 0): at the end-state row the session comments on companion issue N with the pull request's URL, then leaves N open."]
+E   assert not ['no sentence of its Companion bound text holds "at the end-state row the session comments on companion issue N with t...): at the end-state row the session comments on companion issue N with the pull request\'s URL, then leaves N open."]']
+_ test_the_companion_issue_closes_at_the_end_state[clients/claude/commands/close-session.md no-commit block Step 7] _
+test\test_companion_texts.py:1435: in test_the_companion_issue_closes_at_the_end_state
+    assert not gaps, (
+E   AssertionError: AC-6.1 (provisional, Q001): clients/claude/commands/close-session.md no-commit block Step 7 does not close the companion issue at the end state as design C7 states:
+E     no sentence of its Companion bound text holds "at the end-state row the session comments on companion issue N with the pull request's URL, then closes N" as a whole clause, from its start or a punctuation mark to the sentence's end; its sentences are ["**Companion bound** (python scripts/install_mode.py companion show exits 0), for each issue N of the run: at the end-state row the session comments on companion issue N with the pull request's URL, then never closes N."]
+E   assert not ['no sentence of its Companion bound text holds "at the end-state row the session comments on companion issue N with t...: at the end-state row the session comments on companion issue N with the pull request\'s URL, then never closes N."]']
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/auto-work.md the ambiguous-issue drop] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/auto-work.md the ambiguous-issue drop: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: '**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the specifics and the question are commented on companion issue N, and the claim is released with `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right before the lock is dropped.'
+E     first differing sentence, found:    '**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the specifics and the question are not commented on companion issue N, and the claim is released with `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right before the lock is dropped.'
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', "first differing s...elease-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right before the lock is dropped.'"]
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/continue-work.md definition of done] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/continue-work.md definition of done: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session comments on companion issue N with the pull request's URL, then closes N."
+E     first differing sentence, found:    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session comments on companion issue N with the pull request's URL, then leaves N open."
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', 'first differing s...0): at the end-state row the session comments on companion issue N with the pull request\'s URL, then leaves N open."']
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/close-session.md no-commit block Step 7] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/close-session.md no-commit block Step 7: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: "**Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N of the run: at the end-state row the session comments on companion issue N with the pull request's URL, then closes N."
+E     first differing sentence, found:    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N of the run: at the end-state row the session comments on companion issue N with the pull request's URL, then never closes N."
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', 'first differing s...n: at the end-state row the session comments on companion issue N with the pull request\'s URL, then never closes N."']
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_issue_closes_at_the_end_state[clients/claude/commands/continue-work.md definition of done]
+FAILED test/test_companion_texts.py::test_the_companion_issue_closes_at_the_end_state[clients/claude/commands/close-session.md no-commit block Step 7]
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/auto-work.md the ambiguous-issue drop]
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/continue-work.md definition of done]
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/close-session.md no-commit block Step 7]
+======================== 5 failed, 84 passed in 1.38s =========================
+exit=1

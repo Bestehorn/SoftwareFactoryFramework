@@ -170,16 +170,36 @@ answer is not-required: required, and unasked (no answer recorded), refuse the s
 unasked, the operator's install_mode.py set command. A record install_mode cannot read, or whose claims member is no
 claims place, refuses these verbs, naming the record and its problem, and so does a failing import of install_mode.
 Team mode (issue #191 design C3): where the no-commit record also names a claims place (its claims member, recorded by
-install_mode.py set --claims), start-issue, release-issue and claim-check take, retire and read the claim label
-sff-claim-<N> on that repository and only read the target's issue, and list-claims lists the place's claim labels.
-Before any of them runs, with nothing written: under the test marker a place whose name does not start with sff-test-
-is refused, nothing sent; a place that is not <owner>/<name> is refused, nothing sent; and the place and then the
-target are read with repos/get, a place whose id is the target's, or either read failing or answering no integer id,
-refused. Each exits 2 with one line naming the verb and the place. The claim check and the list verb read the record
-too (one git rev-parse process): no record, a committed record, no claims place, an unreadable record or claims member
-and a failing import leave them reading the target. Every other subcommand is classified from its parsed arguments
-alone, reading no record and starting no process; no install_mode.py beside this script, a directory git names no
-clone for, no record and a committed record change nothing.
+install_mode.py set --claims) and no companion is bound (companion mode, below), start-issue, release-issue and
+claim-check take, retire and read the claim label sff-claim-<N> on that repository and only read the target's issue,
+and list-claims lists the place's claim labels. Before any of them runs, with nothing written: under the test marker a
+place whose name does not start with sff-test- is refused, nothing sent; a place that is not <owner>/<name> is refused,
+nothing sent; and the place and then the target are read with repos/get, a place whose id is the target's, or either
+read failing or answering no integer id, refused. Each exits 2 with one line naming the verb and the place. The claim
+check and the list verb read the record too (one git rev-parse process per read; a verb the no-commit refusal also
+judges reads it twice): no record, a committed record, no claims place, an unreadable record or claims member and a
+failing import leave them reading the target. Every other subcommand but a tracker verb (below) is classified from its
+parsed arguments alone, reading no record and starting no process; no install_mode.py beside this script, a directory
+git names no clone for, no record and a committed record change nothing.
+Companion mode (issue #186 design C3): where the no-commit clone's root record also names a companion checkout
+(written by install_mode.py companion bind, read by install_mode's bound_companion), every tracker verb runs its
+committed body on the companion, the <owner>/<name> on github.com that the checkout's origin names, writes included
+and no claims place read; every other subcommand, a pull-request verb, runs on the target as the two paragraphs above
+leave it. The tracker verbs are the claim verbs, list-claims, label-add, label-remove, assign and their `issue` twins,
+list-issues, get-issue, get-issue-comments, issue list, issue search, comment-issue, create-issue, update-issue,
+reopen-issue, checklist, label create, and call of a tracker record, a REST record whose path is
+/repos/{owner}/{repo}/issues or /repos/{owner}/{repo}/labels or lies under one of them; call of a tracker record names
+the companion by default, and a read record is sent where its path values name. Before a tracker verb sends anything,
+with nothing written: a checkout that is not the top of a git checkout, has no origin, or whose origin names no such
+repository is refused, nothing sent; under the test marker a companion whose name does not start with sff-test- is
+refused, nothing sent; a write call whose path values name another repository than the companion is refused, nothing
+sent; a companion that is the target by name is refused, nothing sent; then the companion and the target are read with
+repos/get, and equal ids, either read failing or answering no integer id, and a companion answering a full_name its
+origin does not hold are refused. Each exits 2 with one line naming the verb and the companion, never the origin URL.
+A tracker verb reads the mode record (one git rev-parse process per read; a verb the no-commit refusal also judges
+reads it twice) in every install, and in companion mode the checkout's top and origin (two more): no install_mode.py,
+a directory git names no clone for, no record, a committed record and no root record leave it on the target; a failing
+import and an unreadable record refuse a tracker write as above and leave a tracker read on the target.
 
 This wrapper is the project's mandated entry point for all GitHub API
 operations (see .kiro/steering/use-git-wrapper-scripts.md). Direct use
@@ -195,7 +215,7 @@ returns None (exit 0) or an exit code. Every module there whose name does not st
 names them. The delivery verbs stay in this script and delegate to scripts/merge_steward.py; only they read a setting,
 `delivery.host`, through the settings accessor scripts/framework_settings.py beside this script. A `GitHubAPIError`
 exits 1; a usage error, a credential refusal, a repository refusal, a refused delivery setting, a refused `call`, a
-no-commit refusal or a claims-place refusal exits 2. While the test marker, the
+no-commit refusal, a claims-place refusal or a companion refusal exits 2. While the test marker, the
 interpreter option `-X sff_test_marker`, is set, an origin whose repository name does not start with `sff-test-` is
 refused before any subcommand runs, the delivery verbs and `call` included: nothing is sent, exit 2. `call` refuses a
 record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `issues/update`, a call that gives a
@@ -219,7 +239,7 @@ import socket
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/github_wrapper.py`, the interpreter already put this directory first; loaded by path
@@ -240,8 +260,11 @@ from github_api.commands._common import EPHEMERAL_REPOSITORY_PREFIX, TEST_MARKER
 # The handlers the no-commit refusal finds a verb by (issue #172 design C3 step 1), and the destinations it reads:
 # the modules are the ones `_discover_command_modules` imports, so each handler is the one the parser carries. The
 # claims place it answers in team mode (issue #191 design C3) is claim.py's `ClaimsRepository`, stored on the parsed
-# arguments as `DEST_CLAIMS_PLACE`.
-from github_api.commands.call import ARG_OPERATION_ID, cmd_call
+# arguments as `DEST_CLAIMS_PLACE`. The tracker class of issue #186 design C3 finds its verbs by handler the same way,
+# the `issue list` and `issue search` handlers among them, and reads a `call`'s path values as `cmd_call` reads them.
+from github_api.commands._issue_list import cmd_issue_list
+from github_api.commands._issue_search import cmd_issue_search
+from github_api.commands.call import ARG_OPERATION_ID, ARG_PATH, cmd_call, path_values
 from github_api.commands.claim import (
     CMD_ISSUE_GROUP,
     DEST_CLAIMS_PLACE,
@@ -262,6 +285,9 @@ from github_api.commands.issues import (
     cmd_checklist,
     cmd_comment_issue,
     cmd_create_issue,
+    cmd_get_issue,
+    cmd_get_issue_comments,
+    cmd_list_issues,
     cmd_reopen_issue,
     cmd_update_issue,
 )
@@ -425,6 +451,92 @@ OP_REPOS_GET = "repos/get"
 PATH_OWNER = "owner"
 PATH_REPO = "repo"
 FIELD_ID = "id"
+
+# The companion route (issue #186 design C3 and § The verb routing table).
+#: The tracker verbs' handlers, found by the handler their parser carries as `REFUSED_HANDLERS` finds a verb, so a flat
+#: verb and its `issue` twin are one entry; `call` is a tracker verb for a tracker record only (`_is_tracker_record`).
+TRACKER_HANDLERS: FrozenSet[object] = frozenset(
+    {
+        cmd_start_issue,
+        cmd_release_issue,
+        cmd_claim_check,
+        cmd_issue_claims,
+        cmd_label_add,
+        cmd_label_remove,
+        cmd_assign,
+        cmd_list_issues,
+        cmd_get_issue,
+        cmd_get_issue_comments,
+        cmd_issue_list,
+        cmd_issue_search,
+        cmd_comment_issue,
+        cmd_create_issue,
+        cmd_update_issue,
+        cmd_reopen_issue,
+        cmd_checklist,
+        cmd_label_create,
+    }
+)
+#: A tracker record's path is one of these, or starts with one of them followed by `RECORD_PATH_SEPARATOR`.
+TRACKER_PATH_ROOTS: Tuple[str, ...] = ("/repos/{owner}/{repo}/issues", "/repos/{owner}/{repo}/labels")
+RECORD_PATH_SEPARATOR = "/"
+#: The kinds of `_no_commit_kind` that make a tracker verb a tracker write; every other tracker verb is a tracker read.
+TRACKER_WRITE_KINDS = frozenset({REFUSED, CLAIMS_WRITE})
+#: The one host a GitHub companion's `origin` may name (design § Data).
+GITHUB_HOST = "github.com"
+# The companion refusals of design § Error handling: `{checkout}` the companion checkout, POSIX-style, `{companion}`
+# the `<owner>/<repo>` its `origin` names, `{named}` what a `call`'s path values name.
+COMPANION_UNNAMED_REFUSAL = "{verb}: the companion {checkout} cannot be named: {problem}; nothing was sent"
+NO_REPOSITORY_ON_THE_HOST = "its origin names no repository on {host}"
+COMPANION_MARKER_REFUSAL = (
+    "{verb}: the test marker (-X {option}) is set and the companion {companion} is not an {prefix}* repository; "
+    "nothing was sent"
+)
+COMPANION_DESTINATION_REFUSAL = (
+    "{verb}: a tracker write in companion mode goes to the companion {companion} only, and this one names {named}; "
+    "nothing was sent"
+)
+COMPANION_TARGET_REFUSAL = "{verb}: the companion {checkout} ({companion}) is the target; nothing was written"
+COMPANION_UNCOMPARED_REFUSAL = (
+    "{verb}: the companion {checkout} ({companion}) could not be compared with the target: {problem}; nothing was "
+    "written"
+)
+#: C3 step 6's problems of the companion's own answer (DL-012): a name its `origin` does not hold, or none as a string.
+NAME_NOT_HELD = "it answers as {name}, a name its origin does not hold"
+NO_STRING_NAME = "the read of {which} answered no string {field}"
+WHICH_COMPANION = "the companion"
+#: The `<owner>/<name>` a `repos/get` answer gives, a member of its `full-repository` body
+#: (docs/api-reference/github/rest/repos.md "Get a repository"; docs.github.com names it a required string).
+FIELD_FULL_NAME = "full_name"
+
+
+# The entry script's own value classes are `NamedTuple`s, immutable as a frozen dataclass is: loaded by path with no
+# `sys.modules` entry (`importlib.util.spec_from_file_location`, as the delivery tests load it), a dataclass of this
+# module fails on Python 3.14, whose `dataclasses._is_type` reads `sys.modules[cls.__module__]` for a string annotation.
+
+
+class Route(NamedTuple):
+    """Issue #186 design C3: where a subcommand's handler runs. `owner` and `repo` are the repository `_run_command`
+    hands it, the target's or the companion's; `claims_place` is what `main` stores on the parsed arguments as
+    `DEST_CLAIMS_PLACE`, the team's place on the target's route in team mode and None on every other route."""
+
+    owner: str
+    repo: str
+    claims_place: Optional[ClaimsRepository]
+
+    @property
+    def full_name(self) -> str:
+        """How a refusal names the repository: `<owner>/<repo>`."""
+        return f"{self.owner}{PLACE_SEPARATOR}{self.repo}"
+
+
+class Comparison(NamedTuple):
+    """What `_compare_with_target` read (issue #191 design C3 step 6, issue #186 design C3 step 6): whether the
+    repository it read first is the target, their `id`s being equal, and that repository's `repos/get` answer, from
+    which the companion's caller reads the name it answers, so no third read is sent."""
+
+    same: bool
+    answer: Mapping[str, Any]
 
 
 def _bind_framework_root() -> None:
@@ -669,10 +781,10 @@ def _install_mode_for(*, kind: str, verb: str) -> Optional[ModuleType]:
         raise
 
 
-def _repository_id(*, transport: Transport, owner: str, repo: str, which: str) -> int:
-    """The `id` `repos/get` answers for `owner`/`repo`. A failed read raises the transport's `GitHubAPIError`; a read
-    that got no answer (`UNANSWERED_REQUEST_ERRORS`), and an answer holding no integer `id`, raise `GitHubAPIError`
-    naming `which` repository was read."""
+def _repository_answer(*, transport: Transport, owner: str, repo: str, which: str) -> Mapping[str, Any]:
+    """The answer `repos/get` gives for `owner`/`repo`, a JSON object holding an integer `id`. A failed read raises the
+    transport's `GitHubAPIError`; a read that got no answer (`UNANSWERED_REQUEST_ERRORS`), and an answer holding no
+    integer `id`, raise `GitHubAPIError` naming `which` repository was read."""
     try:
         answer = registry.call(
             transport=transport, operation_id=OP_REPOS_GET, path_params={PATH_OWNER: owner, PATH_REPO: repo}
@@ -682,24 +794,38 @@ def _repository_id(*, transport: Transport, owner: str, repo: str, which: str) -
     identifier = answer.get(FIELD_ID) if isinstance(answer, dict) else None
     if not isinstance(identifier, int) or isinstance(identifier, bool):
         raise GitHubAPIError(message=NO_INTEGER_ID.format(which=which, field=FIELD_ID))
-    return identifier
+    checked: Mapping[str, Any] = answer
+    return checked
+
+
+def _compare_with_target(
+    *, token: str, owner: str, repo: str, which: str, target_owner: str, target_repo: str
+) -> Comparison:
+    """The target check both callers use (issue #191 design C3 step 6, DL-015; issue #186 design C3 step 6): read
+    `owner`/`repo`, the repository `which` names, and then the target `target_owner`/`target_repo` with `repos/get`,
+    through a `Transport` holding `token`, and compare their `id`s. A read that fails, gets no answer or answers no
+    integer `id` raises `GitHubAPIError` naming the problem (`_repository_answer`), and nothing is read after it. The
+    transport follows a renamed repository's redirect, so a former name of the target reads the target."""
+    transport = Transport(token=token)
+    first = _repository_answer(transport=transport, owner=owner, repo=repo, which=which)
+    target = _repository_answer(transport=transport, owner=target_owner, repo=target_repo, which=WHICH_TARGET)
+    return Comparison(same=first[FIELD_ID] == target[FIELD_ID], answer=first)
 
 
 def _refuse_the_target_as_claims(
     *, verb: str, record: str, place: ClaimsRepository, owner: str, repo: str, token: str
 ) -> None:
-    """Issue #191 design C3 step 6 (DL-015): read the claims place and then the target with `repos/get`, through a
-    `Transport` holding `token`, and raise `GitHubAPIError` where their `id`s are equal, or where a read fails, gets no
-    answer or answers no integer `id` (`_repository_id`); nothing is read after a read that fails. The transport
-    follows a renamed repository's redirect, so a former name of the target reads the target."""
-    transport = Transport(token=token)
+    """Issue #191 design C3 step 6 (DL-015): `_compare_with_target` of the claims place, and raise `GitHubAPIError`
+    where it is the target, or where a read fails, gets no answer or answers no integer `id`. The name the place
+    answers is not judged: that check is the companion's (issue #186 DL-012)."""
     try:
-        place_id = _repository_id(transport=transport, owner=place.owner, repo=place.repo, which=WHICH_PLACE)
-        target_id = _repository_id(transport=transport, owner=owner, repo=repo, which=WHICH_TARGET)
+        comparison = _compare_with_target(
+            token=token, owner=place.owner, repo=place.repo, which=WHICH_PLACE, target_owner=owner, target_repo=repo
+        )
     except GitHubAPIError as error:
         problem = str(error)
     else:
-        if place_id != target_id:
+        if not comparison.same:
             return
         raise GitHubAPIError(message=CLAIMS_TARGET_REFUSAL.format(verb=verb, place=place.full_name, record=record))
     raise GitHubAPIError(
@@ -779,6 +905,186 @@ def _refuse_no_commit(*, args: argparse.Namespace, owner: str, repo: str, token:
     if place is None:
         return None
     return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+
+
+def _is_tracker_record(*, operation_id: str) -> bool:
+    """Issue #186 § The verb routing table: whether `operation_id` names a tracker record, a REST record whose path is
+    one of `TRACKER_PATH_ROOTS` or starts with one of them followed by `/`. A `graphql/` ID, and an ID no record
+    declares, name none; the record is looked up as `_call_kind` looks it up."""
+    if operation_id.startswith(registry.GRAPHQL_ID_PREFIX):
+        return False
+    try:
+        path = registry.lookup(operation_id=operation_id).path
+    except ValueError:
+        return False
+    return any(path == root or path.startswith(f"{root}{RECORD_PATH_SEPARATOR}") for root in TRACKER_PATH_ROOTS)
+
+
+def _is_tracker(*, args: argparse.Namespace) -> bool:
+    """Issue #186 design C3: whether the parsed subcommand is a tracker verb, its parser's handler one of
+    `TRACKER_HANDLERS` or `cmd_call` of a tracker record (`_is_tracker_record`); every other subcommand, the unparsed
+    delivery verbs included, is a pull-request verb. It reads no record and starts no process."""
+    handler = getattr(args, ATTRIBUTE_HANDLER, None)
+    if handler is cmd_call:
+        return _is_tracker_record(operation_id=str(getattr(args, ARG_OPERATION_ID, "")))
+    return handler in TRACKER_HANDLERS
+
+
+def _target_route(*, args: argparse.Namespace, owner: str, repo: str, token: str) -> Route:
+    """Issue #186 design C3 step 1: the target's route, today's path, its claims place `_refuse_no_commit`'s
+    answer."""
+    return Route(owner=owner, repo=repo, claims_place=_refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+
+
+def _companion_checkout(*, args: argparse.Namespace, verb: str) -> Optional[Tuple[ModuleType, Path]]:
+    """Issue #186 design C3 step 2: `install_mode`, imported as `_install_mode_for` imports it, and the companion
+    checkout it binds to the working directory's clone (`Clone.at`, `bound_companion`); None where there is no such
+    module, no clone, or no companion (UB-1, UB-2). A failing import or an unreadable mode record refuses a tracker
+    write with today's line and gives a tracker read None, so it reads the target as today; a root record naming no
+    usable root raises `GitHubAPIError` with its message, as `_bind_framework_root` raises it."""
+    writes = _no_commit_kind(args=args) in TRACKER_WRITE_KINDS
+    try:
+        install_mode = _install_mode_module(verb=verb)
+    except GitHubAPIError:
+        if writes:
+            raise
+        return None
+    if install_mode is None:
+        return None
+    try:
+        checkout: Optional[Path] = install_mode.bound_companion(clone=install_mode.Clone.at(root=Path.cwd()))
+    except install_mode.NotAGitRepositoryError:
+        return None
+    except install_mode.ModeRecordError as error:
+        if writes:
+            raise GitHubAPIError(message=UNREADABLE_RECORD_REFUSAL.format(verb=verb, problem=error.message)) from None
+        return None
+    except install_mode.CompanionRecordError as error:
+        raise GitHubAPIError(message=error.message) from None
+    return None if checkout is None else (install_mode, checkout)
+
+
+def _companion_named(*, verb: str, checkout: Path, install_mode: ModuleType) -> Route:
+    """Issue #186 design C3 step 3 (AC-3.2): the companion's route, the `<owner>/<repo>` the checkout's `origin` names
+    (`install_mode.companion_location`) on `GITHUB_HOST`, in exactly two parts. A checkout that is not the top of a
+    git checkout or has no `origin`, and an `origin` naming no such repository, raise `GitHubAPIError`
+    (`COMPANION_UNNAMED_REFUSAL`), which never holds the `origin` URL; nothing has been sent."""
+    problem = NO_REPOSITORY_ON_THE_HOST.format(host=GITHUB_HOST)
+    try:
+        location = install_mode.companion_location(checkout=checkout)
+    except install_mode.CompanionOriginError as error:
+        location = None
+        if error.problem != install_mode.ORIGIN_PROBLEM_NO_REPOSITORY:
+            problem = error.problem
+    if location is not None and location.host == GITHUB_HOST and len(location.parts) == PLACE_PARTS:
+        return Route(owner=location.parts[0], repo=location.parts[1], claims_place=None)
+    raise GitHubAPIError(
+        message=COMPANION_UNNAMED_REFUSAL.format(verb=verb, checkout=checkout.as_posix(), problem=problem)
+    )
+
+
+def _refuse_an_untested_companion(*, verb: str, companion: Route) -> None:
+    """Issue #186 design C3 step 4 (AC-8.1): with the test marker set, raise `GitHubAPIError`
+    (`COMPANION_MARKER_REFUSAL`) where the companion's repository does not start with `EPHEMERAL_REPOSITORY_PREFIX`;
+    nothing has been sent."""
+    if not _test_marker_set() or companion.repo.startswith(EPHEMERAL_REPOSITORY_PREFIX):
+        return
+    raise GitHubAPIError(
+        message=COMPANION_MARKER_REFUSAL.format(
+            verb=verb, option=TEST_MARKER_OPTION, companion=companion.full_name, prefix=EPHEMERAL_REPOSITORY_PREFIX
+        )
+    )
+
+
+def _refuse_another_destination(*, args: argparse.Namespace, verb: str, companion: Route) -> None:
+    """Issue #186 design C3 step 5 (AC-3.1): for a `call` whose `_call_kind` is `REFUSED`, a tracker write, the `owner`
+    and `repo` that `call.path_values` yields for its record and its `--path` values, the companion the default, must
+    equal the companion's, case folded; otherwise raise `GitHubAPIError` (`COMPANION_DESTINATION_REFUSAL`) naming them
+    as given. Nothing has been sent."""
+    if getattr(args, ATTRIBUTE_HANDLER, None) is not cmd_call or _call_kind(args=args) != REFUSED:
+        return
+    operation = registry.lookup(operation_id=str(getattr(args, ARG_OPERATION_ID)))
+    given = getattr(args, ARG_PATH, None) or ()
+    values = path_values(operation=operation, given=given, owner=companion.owner, repo=companion.repo)
+    named = f"{values.get(PATH_OWNER, companion.owner)}{PLACE_SEPARATOR}{values.get(PATH_REPO, companion.repo)}"
+    if named.casefold() == companion.full_name.casefold():
+        return
+    raise GitHubAPIError(
+        message=COMPANION_DESTINATION_REFUSAL.format(verb=verb, companion=companion.full_name, named=named)
+    )
+
+
+def _companion_name_problem(*, answer: Mapping[str, Any], companion: Route) -> Optional[str]:
+    """Issue #186 design C3 step 6 (DL-012): why the companion's `repos/get` answer does not hold the name its `origin`
+    names: no string `full_name`, or one that differs from the companion's, case folded; None where it holds it."""
+    name = answer.get(FIELD_FULL_NAME)
+    if not isinstance(name, str):
+        return NO_STRING_NAME.format(which=WHICH_COMPANION, field=FIELD_FULL_NAME)
+    if name.casefold() != companion.full_name.casefold():
+        return NAME_NOT_HELD.format(name=name)
+    return None
+
+
+def _refuse_the_target_as_companion(
+    *, verb: str, checkout: Path, companion: Route, owner: str, repo: str, token: str
+) -> None:
+    """Issue #186 design C3 step 6 (AC-3.2, DL-003): raise `GitHubAPIError` (`COMPANION_TARGET_REFUSAL`) for a companion
+    whose name is the target's `owner`/`repo`, case folded, before any request; otherwise `_compare_with_target` of
+    the companion, and raise it for equal `id`s, judged after both reads and before the name, and
+    `COMPANION_UNCOMPARED_REFUSAL` for a read that fails, gets no answer or answers no integer `id`, and for a
+    companion answer that does not hold its `origin`'s name (`_companion_name_problem`). Nothing is written."""
+    shown = checkout.as_posix()
+    target_refusal = COMPANION_TARGET_REFUSAL.format(verb=verb, checkout=shown, companion=companion.full_name)
+    if companion.full_name.casefold() == f"{owner}{PLACE_SEPARATOR}{repo}".casefold():
+        raise GitHubAPIError(message=target_refusal)
+    problem: Optional[str] = None
+    try:
+        comparison = _compare_with_target(
+            token=token,
+            owner=companion.owner,
+            repo=companion.repo,
+            which=WHICH_COMPANION,
+            target_owner=owner,
+            target_repo=repo,
+        )
+    except GitHubAPIError as error:
+        problem = str(error)
+    else:
+        if comparison.same:
+            raise GitHubAPIError(message=target_refusal)
+        problem = _companion_name_problem(answer=comparison.answer, companion=companion)
+    if problem is None:
+        return
+    raise GitHubAPIError(
+        message=COMPANION_UNCOMPARED_REFUSAL.format(
+            verb=verb, checkout=shown, companion=companion.full_name, problem=problem
+        )
+    )
+
+
+def _route(*, args: argparse.Namespace, owner: str, repo: str, token: str) -> Route:
+    """Issue #186 design C3: where the parsed subcommand runs, `owner`/`repo` being the target (`_detect_repo`) and
+    `token` the wrapper's. A pull-request verb gets the target's route (step 1, `_target_route`: AC-2.1, UB-4), and so
+    does a tracker verb with no companion bound (step 2, `_companion_checkout`: UB-1, UB-2). In companion mode a
+    tracker verb's companion is named (step 3, `_companion_named`), refused under the test marker when it is no test
+    one (step 4), refused for a tracker-write `call` naming another repository (step 5), and told from the target
+    (step 6, two `repos/get` reads, DL-003); then it gets the companion's route with no claims place (step 7), so its
+    handler runs its committed body on the companion whatever claims place the record names (AC-1.1 to AC-1.3). Each
+    refusal raises `GitHubAPIError` before any write."""
+    if not _is_tracker(args=args):
+        return _target_route(args=args, owner=owner, repo=repo, token=token)
+    verb = _typed_verb(args=args)
+    found = _companion_checkout(args=args, verb=verb)
+    if found is None:
+        return _target_route(args=args, owner=owner, repo=repo, token=token)
+    install_mode, checkout = found
+    companion = _companion_named(verb=verb, checkout=checkout, install_mode=install_mode)
+    _refuse_an_untested_companion(verb=verb, companion=companion)
+    _refuse_another_destination(args=args, verb=verb, companion=companion)
+    _refuse_the_target_as_companion(
+        verb=verb, checkout=checkout, companion=companion, owner=owner, repo=repo, token=token
+    )
+    return companion
 
 
 def _force_utf8_output() -> None:
@@ -889,11 +1195,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     (`_bind_framework_root`, issue #182), and the token (`_load_token`) and the repository (`_detect_repo`) are read,
     a refusal of any of them logged and exiting 2. While the test marker (`-X sff_test_marker`) is set, an origin that
     names no `sff-test-*` repository is refused the same way (`_refuse_unless_ephemeral`), before the steward or any
-    handler runs, so nothing is sent. After it, in a no-commit install, a refused verb, and a `create-pr` the
-    disclosure answer does not allow, are refused the same way (`_refuse_no_commit`, issue #172 design C3), and so is a
-    claims verb the record or its claims place refuses (issue #191 design C3); the claims place it answers, None
-    outside team mode, is stored on the parsed arguments as `DEST_CLAIMS_PLACE`. A delivery verb returns
-    `steward_delegate`'s code; any other subcommand runs its handler (`_run_command`).
+    handler runs, so nothing is sent. After it the subcommand's route is decided (`_route`, issue #186 design C3): a
+    pull-request verb, and a tracker verb with no companion bound, get the target's, where in a no-commit install a
+    refused verb, and a `create-pr` the disclosure answer does not allow, are refused the same way
+    (`_refuse_no_commit`, issue #172 design C3), and so is a claims verb the record or its claims place refuses (issue
+    #191 design C3); in companion mode a tracker verb gets the companion's, after the companion refusals, each exiting
+    2 the same way. The route's claims place, None outside team mode, is stored on the parsed arguments as
+    `DEST_CLAIMS_PLACE`. A delivery verb returns `steward_delegate`'s code; any other subcommand runs its handler
+    (`_run_command`) on the route's repository, the companion's in companion mode for a tracker verb, else the
+    target's.
     """
     _force_utf8_output()
     args, steward_args = _parse(arguments=list(sys.argv[1:] if argv is None else argv))
@@ -902,14 +1212,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         token = _load_token()
         owner, repo = _detect_repo()
         _refuse_unless_ephemeral(owner=owner, repo=repo)
+        route = _route(args=args, owner=owner, repo=repo, token=token)
         # positional: setattr takes its arguments positional-only
-        setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+        setattr(args, DEST_CLAIMS_PLACE, route.claims_place)
     except GitHubAPIError as exc:
         logger.error("%s", exc)
         return EXIT_REFUSED
     if args.command in DELIVERY_VERBS:
         return steward_delegate(verb=args.command, args=steward_args, token=token, host=HOST_GITHUB)
-    return _run_command(args=args, token=token, owner=owner, repo=repo)
+    return _run_command(args=args, token=token, owner=route.owner, repo=route.repo)
 
 
 if __name__ == "__main__":

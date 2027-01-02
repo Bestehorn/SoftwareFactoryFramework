@@ -1,0 +1,50 @@
+# mutant W2-G7: gitlab_wrapper._tracker_handlers drops label.create_label (label create classified as a pull-request verb)
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..af0377f 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -895,7 +895,6 @@ def _tracker_handlers() -> FrozenSet[Callable[..., Any]]:
+             issue.close_issue,
+             issue.reopen_issue,
+             label.list_labels,
+-            label.create_label,
+         }
+     )
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py src/payload/test/test_gitlab_wrapper_no_commit.py -k every_tracker_verb_runs_on_the_companion or every_subcommand_is_classified
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 462 items / 443 deselected / 19 selected
+
+src\payload\test\test_gitlab_wrapper_companion.py ...............F..     [ 94%]
+src\payload\test\test_gitlab_wrapper_no_commit.py F                      [100%]
+
+================================== FAILURES ===================================
+_________ test_every_tracker_verb_runs_on_the_companion[label-create] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:953: in test_every_tracker_verb_runs_on_the_companion
+    assert_as_committed(run=run, control=control, exit_code=verb.exit_code)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:922: in assert_as_committed
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; steward []; logged ["label create: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39764/test_every_tracker_verb_runs_o15/target/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"] // control: exit 0; stdout '{\n  "id": 601,\n  "name": "blocked",\n  "color": "#ededed",\n  "description": ""\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), steward_calls=(), messages=("label create: this clone is a no-comm...stall-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent",)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "id": 601,\n  "name": "blocked",\n  "color": "#ededed",\n  "description": ""\n}\n', stde...ken': 'glpat-companion-route-test'}, body=b'{"name": "blocked", "color": "#d9534f"}'),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1184 label create: this clone is a no-commit install (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39764/test_every_tracker_verb_runs_o15/target/.git/framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_____________________ test_every_subcommand_is_classified _____________________
+src\payload\test\test_gitlab_wrapper_no_commit.py:917: in test_every_subcommand_is_classified
+    assert held == TRACKER_COMMANDS, (
+E   AssertionError: tracker verbs whose handler _tracker_handlers() lacks: [('label', 'create')]; pull-request verbs whose handler it holds: []
+E   assert {('issue', 'a...create'), ...} == frozenset({('...reate'), ...})
+E     
+E     Extra items in the right set:
+E     ('label', 'create')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_every_tracker_verb_runs_on_the_companion[label-create]
+FAILED src/payload/test/test_gitlab_wrapper_no_commit.py::test_every_subcommand_is_classified
+================ 2 failed, 17 passed, 443 deselected in 35.70s ================
+exit=1

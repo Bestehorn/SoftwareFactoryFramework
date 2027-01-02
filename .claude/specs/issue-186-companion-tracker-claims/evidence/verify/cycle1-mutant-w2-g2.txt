@@ -1,0 +1,64 @@
+# mutant W2-G2: gitlab_wrapper._refuse_foreign_write always returns (AC-3.1 destination check removed)
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..425ef55 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -999,7 +999,7 @@ def _refuse_foreign_write(*, args: argparse.Namespace, companion: str, verb: str
+     resolve a number. Any other raises `GitLabNoCommitRefusedError` naming the verb, the companion and what the call
+     names, before any request."""
+     record = _tracker_record(args=args)
+-    if record is None or _call_kind(args=args) != REFUSED:
++    if True:
+         return
+     from gitlab_api.commands import call  # loaded already: the parser imported it
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k tracker_write_call_naming_another
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 364 items / 361 deselected / 3 selected
+
+src\payload\test\test_gitlab_wrapper_companion.py FFF                    [100%]
+
+================================== FAILURES ===================================
+_______ test_a_tracker_write_call_naming_another_is_refused[the-target] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1215: in test_a_tracker_write_call_naming_another_is_refused
+    assert_refused(run=run, texts=(CALL, named, COMPANION_PATH))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...xample.com/api/v4/projects/group%2Ftarget/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Ftarget/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+____ test_a_tracker_write_call_naming_another_is_refused[a-third-project] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1215: in test_a_tracker_write_call_naming_another_is_refused
+    assert_refused(run=run, texts=(CALL, named, COMPANION_PATH))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fthird/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fthird/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...example.com/api/v4/projects/group%2Fthird/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fthird/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+______ test_a_tracker_write_call_naming_another_is_refused[a-numeric-id] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1215: in test_a_tracker_write_call_naming_another_is_refused
+    assert_refused(run=run, texts=(CALL, named, COMPANION_PATH))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/8086421/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/8086421/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...itlab.example.com/api/v4/projects/8086421/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/8086421/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[a-third-project]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[a-numeric-id]
+===================== 3 failed, 361 deselected in 17.38s ======================
+exit=1

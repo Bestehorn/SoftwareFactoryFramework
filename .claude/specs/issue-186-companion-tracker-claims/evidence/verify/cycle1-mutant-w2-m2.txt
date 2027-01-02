@@ -1,0 +1,64 @@
+# mutant W2-M2: github_wrapper._refuse_another_destination always returns (AC-3.1 destination check removed)
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..a6230cf 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -1001,7 +1001,7 @@ def _refuse_another_destination(*, args: argparse.Namespace, verb: str, companio
+     and `repo` that `call.path_values` yields for its record and its `--path` values, the companion the default, must
+     equal the companion's, case folded; otherwise raise `GitHubAPIError` (`COMPANION_DESTINATION_REFUSAL`) naming them
+     as given. Nothing has been sent."""
+-    if getattr(args, ATTRIBUTE_HANDLER, None) is not cmd_call or _call_kind(args=args) != REFUSED:
++    if True:
+         return
+     operation = registry.lookup(operation_id=str(getattr(args, ARG_OPERATION_ID)))
+     given = getattr(args, ARG_PATH, None) or ()
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k tracker_write_call_naming_another or tracker_record_call_defaults
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 259 deselected / 7 selected
+
+src\payload\test\test_github_wrapper_companion.py ....FFF                [100%]
+
+================================== FAILURES ===================================
+_______ test_a_tracker_write_call_naming_another_is_refused[the-target] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1287: in test_a_tracker_write_call_naming_another_is_refused
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 9001,\n  "body": "A note on the companion issue",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9001"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'POST https://api.github.com/repos/upstream/project/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39749/test_a_tracker_write_call_nami0...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_a_tracker_write_call_naming_another_is_refused[the-target-in-other-case] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1287: in test_a_tracker_write_call_naming_another_is_refused
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 9001,\n  "body": "A note on the companion issue",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9001"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'POST https://api.github.com/repos/Upstream/Project/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39749/test_a_tracker_write_call_nami1...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+___ test_a_tracker_write_call_naming_another_is_refused[a-third-repository] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1287: in test_a_tracker_write_call_naming_another_is_refused
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '[\n  {\n    "name": "bug"\n  }\n]\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'POST https://api.github.com/repos/third/party/issues/5/labels']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39749/test_a_tracker_write_call_nami2...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[the-target]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[the-target-in-other-case]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_write_call_naming_another_is_refused[a-third-repository]
+================ 3 failed, 4 passed, 259 deselected in 15.26s =================
+exit=1

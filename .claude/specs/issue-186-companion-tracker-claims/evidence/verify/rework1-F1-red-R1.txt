@@ -1,0 +1,46 @@
+# mutant R1: clients/claude/commands/continue-work.md: 're-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab' -> 'never re-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab'
+diff --git a/clients/claude/commands/continue-work.md b/clients/claude/commands/continue-work.md
+index fa6f42f..7dcfc9e 100644
+--- a/clients/claude/commands/continue-work.md
++++ b/clients/claude/commands/continue-work.md
+@@ -102,7 +102,7 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
+    `release-issue <N> --run-id <run id>` / `issue release <iid> --run-id <run id>` (the claiming
+    run's `RUN_ID:` as `<run id>`) right before the issue's local lock is removed.
+    **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is
+-   re-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab
++   never re-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab
+    `issue start <N> --run-id <run id>`), the claiming run's `RUN_ID:` as `<run id>`, and nothing
+    is re-enqueued.
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py test/test_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 89 items
+
+test\test_companion_texts.py .....................................F..... [ 48%]
+....                                                                     [ 52%]
+test\test_no_commit_work_texts.py ...................................... [ 95%]
+....                                                                     [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/continue-work.md Step 5] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/continue-work.md Step 5: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is re-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`), the claiming run's `RUN_ID:` as `<run id>`, and nothing is re-enqueued."
+E     first differing sentence, found:    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is never re-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`), the claiming run's `RUN_ID:` as `<run id>`, and nothing is re-enqueued."
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', 'first differing s...itLab `issue start <N> --run-id <run id>`), the claiming run\'s `RUN_ID:` as `<run id>`, and nothing is re-enqueued."']
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/continue-work.md Step 5]
+======================== 1 failed, 88 passed in 1.68s =========================
+exit=1
+# restored clients/claude/commands/continue-work.md
+restore check: git diff --quiet -- clients/claude/commands/auto-work.md exit=0
+restore check: git diff --quiet -- clients/claude/commands/close-session.md exit=0
+restore check: git diff --quiet -- clients/claude/commands/work-issue.md exit=0
+restore check: git diff --quiet -- clients/claude/commands/continue-work.md exit=0
+restore check: git diff --quiet -- clients/claude/agents/issue-work-orchestrator.md exit=0

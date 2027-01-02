@@ -1,0 +1,47 @@
+# mutant W2-M7: github_wrapper._companion_named drops the github.com host check
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..183c5be 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -976,7 +976,7 @@ def _companion_named(*, verb: str, checkout: Path, install_mode: ModuleType) ->
+         location = None
+         if error.problem != install_mode.ORIGIN_PROBLEM_NO_REPOSITORY:
+             problem = error.problem
+-    if location is not None and location.host == GITHUB_HOST and len(location.parts) == PLACE_PARTS:
++    if location is not None and len(location.parts) == PLACE_PARTS:
+         return Route(owner=location.parts[0], repo=location.parts[1], claims_place=None)
+     raise GitHubAPIError(
+         message=COMPANION_UNNAMED_REFUSAL.format(verb=verb, checkout=checkout.as_posix(), problem=problem)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k unnamed_companion
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 224 deselected / 42 selected
+
+src\payload\test\test_github_wrapper_companion.py ..................FFFF [ 52%]
+FF..................                                                     [100%]
+
+================================== FAILURES ===================================
+_ test_an_unnamed_companion_refuses_every_tracker_verb[another-host-get-issue] _
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes
+_ test_an_unnamed_companion_refuses_every_tracker_verb[another-host-comment-issue] _
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes
+_ test_an_unnamed_companion_refuses_every_tracker_verb[another-host-start-issue] _
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes
+_ test_an_unnamed_companion_refuses_every_tracker_verb[another-host-claim-check] _
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes
+_ test_an_unnamed_companion_refuses_every_tracker_verb[another-host-list-claims] _
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes
+_ test_an_unnamed_companion_refuses_every_tracker_verb[another-host-call-issues-get] _
+the fake GitHub host has no route for GET https://api.github.com/repos/helper/notes
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_unnamed_companion_refuses_every_tracker_verb[another-host-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_unnamed_companion_refuses_every_tracker_verb[another-host-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_unnamed_companion_refuses_every_tracker_verb[another-host-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_unnamed_companion_refuses_every_tracker_verb[another-host-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_unnamed_companion_refuses_every_tracker_verb[another-host-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_unnamed_companion_refuses_every_tracker_verb[another-host-call-issues-get]
+================ 6 failed, 36 passed, 224 deselected in 43.91s ================
+exit=1

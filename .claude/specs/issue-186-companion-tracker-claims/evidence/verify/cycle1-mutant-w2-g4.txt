@@ -1,0 +1,245 @@
+# mutant W2-G4: gitlab_wrapper._compare_with_target drops the equal-id refusal
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..1206ad3 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -1046,8 +1046,6 @@ def _compare_with_target(*, transport: Transport, companion: str, target: Any, c
+     except GitLabAPIError as error:
+         problem = str(error)
+     else:
+-        if companion_id == target_id:
+-            raise GitLabNoCommitRefusedError(message=same)
+         name = answer.get(issue.FIELD_PATH_WITH_NAMESPACE)
+         if isinstance(name, str) and name.casefold() == companion.casefold():
+             return
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k companion_that_is_the_target
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 364 items / 328 deselected / 36 selected
+
+src\payload\test\test_gitlab_wrapper_companion.py .F.F.F.F.F.F.F.F.F.F.F [ 61%]
+.F.F.F.F.F.F.F                                                           [100%]
+
+================================== FAILURES ===================================
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-list-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue list', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t1/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t1/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue list', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t1/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t1/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-show-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue show', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t3/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue show: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t3/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue show', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t3/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue show: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t3/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-search-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue search', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t5/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue search: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t5/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue search', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t5/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue search: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t5/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-create-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue create', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t7/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t7/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue create', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t7/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t7/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-comment-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue comment', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t9/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue comment: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t9/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue comment', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t9/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue comment: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t9/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-start-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue start', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t11/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue start: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t11/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue start', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t11/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue start: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t11/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-release-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue release', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t13/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue release: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t13/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue release', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t13/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue release: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t13/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-claim-check-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue claim-check', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t15/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t15/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue claim-check', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t15/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t15/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-claims-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue claims', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t17/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t17/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue claims', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t17/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t17/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-label-add-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue label-add', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t19/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue label-add: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t19/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue label-add', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t19/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue label-add: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t19/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-label-remove-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue label-remove', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t21/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue label-remove: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t21/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue label-remove', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t21/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue label-remove: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t21/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-assign-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue assign', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t23/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue assign: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t23/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue assign', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t23/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue assign: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t23/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-close-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue close', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t25/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue close: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t25/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue close', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t25/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue close: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t25/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-reopen-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['issue reopen', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t27/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['issue reopen: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t27/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('issue reopen', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t27/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 issue reopen: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t27/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[label-list-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['label list', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t29/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['label list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t29/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('label list', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t29/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 label list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t29/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[label-create-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['label create', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t31/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['label create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t31/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('label create', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t31/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 label create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t31/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[call-tracker-read-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['call', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t33/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t33/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('call', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t33/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t33/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[call-tracker-write-a-former-name-of-the-target] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1333: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests(companion=case.companion)[: case.reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:936: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['call', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t35/companion', 'group/sff-test-companion', 'is the target']: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t35/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=2, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...d not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written',)), texts=('call', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t35/companion', 'group/sff-test-companion', 'is the target'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1183 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39761/test_a_companion_that_is_the_t35/companion (group/sff-test-companion) could not be compared with the target: it answers as group/target, a name its origin does not hold; nothing was written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-list-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-show-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-search-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-create-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-comment-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-start-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-release-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-claim-check-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-claims-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-label-add-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-label-remove-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-assign-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-close-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[issue-reopen-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[label-list-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[label-create-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[call-tracker-read-a-former-name-of-the-target]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[call-tracker-write-a-former-name-of-the-target]
+========== 18 failed, 18 passed, 328 deselected in 63.78s (0:01:03) ===========
+exit=1

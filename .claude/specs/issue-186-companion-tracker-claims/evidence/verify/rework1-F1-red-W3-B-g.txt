@@ -1,0 +1,46 @@
+# mutant W3-B-g: clients/claude/commands/work-issue.md: 'companion issue X, whatever `get --claims` prints, and a refused start releases the lock.' -> 'target issue X, whatever `get --claims` prints, and a refused start releases the lock.'
+diff --git a/clients/claude/commands/work-issue.md b/clients/claude/commands/work-issue.md
+index 11365b0..2b41acb 100644
+--- a/clients/claude/commands/work-issue.md
++++ b/clients/claude/commands/work-issue.md
+@@ -157,7 +157,7 @@ and every step reads as written)
+        `mr get <iid>`. X with no `Target:` line, or whose `Target:` URL names no issue or pull request of the target,
+        has no target item: Step 1 reads none and Step 7's body carries no `Refs` line.
+      - The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on
+-       companion issue X, whatever `get --claims` prints, and a refused start releases the lock. It is released with
++       target issue X, whatever `get --claims` prints, and a refused start releases the lock. It is released with
+        `release-issue <X> --run-id <run id>` (GitLab `issue release <X> --run-id <run id>`) right before the lock is
+        removed, and Step 3's gate checks that claim.
+      - Steps 4 to 7 put the labels, the phase notes, every question and answer, DOCUMENT's writeup and the checklist
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py test/test_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 89 items
+
+test\test_companion_texts.py ................................F.......... [ 48%]
+....                                                                     [ 52%]
+test\test_no_commit_work_texts.py ...................................... [ 95%]
+....                                                                     [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/work-issue.md No-commit install block] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/work-issue.md No-commit install block: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: '- The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on companion issue X, whatever `get --claims` prints, and a refused start releases the lock.'
+E     first differing sentence, found:    '- The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on target issue X, whatever `get --claims` prints, and a refused start releases the lock.'
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', "first differing s...rt <X> --run-id <run id>`) on target issue X, whatever `get --claims` prints, and a refused start releases the lock.'"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/work-issue.md No-commit install block]
+======================== 1 failed, 88 passed in 1.46s =========================
+exit=1
+# restored clients/claude/commands/work-issue.md
+restore check: git diff --quiet -- clients/claude/commands/auto-work.md exit=0
+restore check: git diff --quiet -- clients/claude/commands/close-session.md exit=0
+restore check: git diff --quiet -- clients/claude/commands/work-issue.md exit=0
+restore check: git diff --quiet -- clients/claude/commands/continue-work.md exit=0
+restore check: git diff --quiet -- clients/claude/agents/issue-work-orchestrator.md exit=0
