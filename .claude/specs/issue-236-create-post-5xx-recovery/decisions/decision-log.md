@@ -26,3 +26,12 @@
 **Evidence:** `review/spec-review/iteration-01.md`; change.md § Acceptance criteria, § Files, § Tests.
 **Supersedes:** none
 **Artifacts touched:** change.md
+
+## DL-004 — 2027-01-02T08:23:25Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The merge of origin/main 55ade48 (#186) keeps both sides of `test/forge/ephemeral.py`: #186's `_run_repository`, companion and `_deletion_arguments` rewrite, with #236's `_listing_arguments`, `_named` and recovering `create_ephemeral`; only comment text was reworded.
+**Driver:** the conflict in `test/forge/ephemeral.py`; #186's companion, named `<run name>-companion`, is now also created by the recovering `create_ephemeral`, which `_named`'s whole-name match keeps apart.
+**Alternatives considered:** none (taking either side alone breaks a caller of `_listing_arguments` or `_deletion_arguments`).
+**Evidence:** merge commit 7b219a1; `git diff origin/main -- test/forge/ephemeral.py` shows only #236's change; `test/test_forge_support.py`, `test/test_forge_suite_layout.py`, `test/test_e2e_layout.py` 121 passed.
+**Supersedes:** none
+**Artifacts touched:** test/forge/ephemeral.py

@@ -285,3 +285,6 @@ deleted from git; what changes is what a session loads.
 | 2027-01-02 | e2e no-commit hook literals | e2e_no_commit_git_hooks.py copies the record key and commands as literals | #229 review/standards/diff-iteration-01.md C2 | values agree today; style | open |
 | 2027-01-02 | map hooksPath once per clone | the map still gives git config core.hooksPath once per clone for this repo's hooks | #229 review/devops/diff-iteration-01.md C1 | settled when the release is promoted | open |
 | 2027-01-02 | no-commit hook copies stale | a session start never refreshes an existing no-commit hook copy, so old copies ignore the record | #229 review/devops/diff-iteration-01.md C2 | since #179; outside the ask | open |
+| 2027-01-02 | github wrapper 5xx | other product POSTs (comment, issue, call, GraphQL) still fail on a first 5xx | issue-236 change.md Residuals | none observed failing | open |
+| 2027-01-02 | gitlab wrapper 5xx | mr create and GitLab fixtures have no 5xx read-back | issue-236 change.md Residuals | only GitHub answered 500 | open |
+| 2027-01-02 | github wrapper 5xx | a pull list lagging a created PR: the resend's 422 gets one read-back; a second lag raises | issue-236 change.md Residuals | theoretical; never opens a second PR | open |
