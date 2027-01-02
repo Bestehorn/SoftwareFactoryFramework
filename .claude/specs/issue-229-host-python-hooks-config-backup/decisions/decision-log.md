@@ -158,3 +158,12 @@
 **Evidence:** `test/git_hook_stubs.py` `python3_only_path`; `C:\Program Files\Git\usr\bin\sh.exe` present, no `python*` in that directory; design.md C1.
 **Supersedes:** none
 **Artifacts touched:** design.md, tasks.md, decisions/decision-log.md
+
+## DL-020 — 2027-01-02T02:18:16Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Proof cycle 1 rejected on coverage only; six unit rows are added for the § Error handling failures no test ran (copy aside, listing, raising runner, no key, restore failures, record read), the code unchanged, and design § Testing Strategy names them.
+**Driver:** verifier REFUTED R1 (AC-4.1), R2 (AC-4.2), R3 (AC-3.2); all 14 mutants were caught.
+**Alternatives considered:** accept the gap as a residual (the failures are stated behaviour of § Error handling, so an untested one is a missing test, not out of scope).
+**Evidence:** evidence/verify/verifier-report.md § 5; `src/payload/scripts/setup_hooks.py` `_copy_aside`, `_listed`, `_answer`, `_written_key`, `_take_lock`, `_drop_lock`, `_restore`, `read_record`.
+**Supersedes:** none
+**Artifacts touched:** design.md § Testing Strategy, decisions/decision-log.md, src/payload/test/test_setup_hooks.py

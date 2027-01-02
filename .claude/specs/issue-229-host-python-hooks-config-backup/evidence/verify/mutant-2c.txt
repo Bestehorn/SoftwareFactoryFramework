@@ -1,0 +1,309 @@
+# mutant 2c: setup_hooks._reselect drops its early return, so a working recorded command is selected again, rewritten and printed (AC-3.4)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py src/hooks/tests/test_gate_git_hooks.py -k is_silent_where_the_recorded_command_works or is_silent_where_the_value_resolves or repairs_and_names
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [20 items]
+
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+================================== FAILURES ===================================
+________ test_session_start_repairs_and_names_what_it_replaced[unset] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1897: in test_session_start_repairs_and_names_what_it_replaced
+    assert printed_lines(text=gated.stdout) == [expected], described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw0\\test_session_start_repairs_and0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...s start with'] == ['GIT HOOKS: ...alue was set']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_session_start_repairs_and_names_what_it_replaced[system-value] _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1897: in test_session_start_repairs_and_names_what_it_replaced
+    assert printed_lines(text=gated.stdout) == [expected], described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw1\\test_session_start_repairs_and0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks, replacing the system value system-hooks
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...s start with'] == ['GIT HOOKS: ...system-hooks']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_session_start_is_silent_where_the_value_resolves[relative] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1957: in test_session_start_is_silent_where_the_value_resolves
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw1\\test_session_start_is_silent_w0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_session_start_repairs_and_names_what_it_replaced[global-value] _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1897: in test_session_start_repairs_and_names_what_it_replaced
+    assert printed_lines(text=gated.stdout) == [expected], described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw0\\test_session_start_repairs_and1\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks, replacing the global value global-hooks
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...s start with'] == ['GIT HOOKS: ...global-hooks']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_session_start_is_silent_where_the_value_resolves[absolute-native] ____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1957: in test_session_start_is_silent_where_the_value_resolves
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw1\\test_session_start_is_silent_w1\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_session_start_is_silent_where_the_value_resolves[dot-relative] _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1957: in test_session_start_is_silent_where_the_value_resolves
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw0\\test_session_start_is_silent_w0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_is_silent_where_the_value_resolves[absolute-in-another-letter-case] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1957: in test_session_start_is_silent_where_the_value_resolves
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw1\\test_session_start_is_silent_w2\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_session_start_is_silent_where_the_value_resolves[trailing-slash] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1957: in test_session_start_is_silent_where_the_value_resolves
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw0\\test_session_start_is_silent_w1\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_is_silent_where_the_recorded_command_works[committed-install] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4459: in test_session_start_is_silent_where_the_recorded_command_works
+    assert (status, capsys.readouterr().out) == (EXIT_OK, NO_OUTPUT)
+E   AssertionError: assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_is_silent_where_the_value_resolves[absolute-as-git-prints-it] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1957: in test_session_start_is_silent_where_the_value_resolves
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39676\\popen-gw0\\test_session_start_is_silent_w2\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_is_silent_where_the_recorded_command_works[no-commit-install] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4459: in test_session_start_is_silent_where_the_recorded_command_works
+    assert (status, capsys.readouterr().out) == (EXIT_OK, NO_OUTPUT)
+E   AssertionError: assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________ test_the_gate_repairs_and_names_what_it_replaced[unset] ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:818: in test_the_gate_repairs_and_names_what_it_replaced
+    assert printed_lines(text=decision.stdout) == [expected], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...s start with'] == ['GIT HOOKS: ...alue was set']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_the_gate_repairs_and_names_what_it_replaced[global-value] ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:818: in test_the_gate_repairs_and_names_what_it_replaced
+    assert printed_lines(text=decision.stdout) == [expected], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks, replacing the global value global-hooks
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...s start with'] == ['GIT HOOKS: ...global-hooks']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_the_gate_repairs_and_names_what_it_replaced[system-value] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:818: in test_the_gate_repairs_and_names_what_it_replaced
+    assert printed_lines(text=decision.stdout) == [expected], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks, replacing the system value system-hooks
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...s start with'] == ['GIT HOOKS: ...system-hooks']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_the_gate_is_silent_where_the_value_resolves[relative] __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1007: in test_the_gate_is_silent_where_the_value_resolves
+    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_the_gate_is_silent_where_the_value_resolves[dot-relative] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1007: in test_the_gate_is_silent_where_the_value_resolves
+    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_gate_is_silent_where_the_value_resolves[trailing-slash] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1007: in test_the_gate_is_silent_where_the_value_resolves
+    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_gate_is_silent_where_the_value_resolves[absolute-as-git-prints-it] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1007: in test_the_gate_is_silent_where_the_value_resolves
+    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_gate_is_silent_where_the_value_resolves[absolute-native] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1007: in test_the_gate_is_silent_where_the_value_resolves
+    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_gate_is_silent_where_the_value_resolves[absolute-in-another-letter-case] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1007: in test_the_gate_is_silent_where_the_value_resolves
+    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...start with\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_repairs_and_names_what_it_replaced[unset]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_repairs_and_names_what_it_replaced[system-value]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[relative]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_repairs_and_names_what_it_replaced[global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[absolute-native]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[dot-relative]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[absolute-in-another-letter-case]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[trailing-slash]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_recorded_command_works[committed-install]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[absolute-as-git-prints-it]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_recorded_command_works[no-commit-install]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_repairs_and_names_what_it_replaced[unset]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_repairs_and_names_what_it_replaced[global-value]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_repairs_and_names_what_it_replaced[system-value]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[relative]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[dot-relative]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[trailing-slash]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[absolute-as-git-prints-it]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[absolute-native]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[absolute-in-another-letter-case]
+======================== 20 failed in 73.07s (0:01:13) ========================
+exit=1

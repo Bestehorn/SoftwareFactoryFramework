@@ -373,13 +373,16 @@ The rows, by criterion. `test_setup_hooks.py` is `src/payload/test/test_setup_ho
 - **AC-3.2** (`test_setup_hooks.py`). `session_start` in process with no record, with a recorded `python` that is not
   working, and with a recorded non-candidate value (never probed). Each records the first working candidate and prints
   `SESSION_COMMAND_SET`.
+  `test_session_start_reports_a_record_read_that_fails`: a record read exiting 1 with output, 128, or 2 with no error
+  prints `SESSION_FAILED` naming `MESSAGE_RECORD_READ`, exit 1, nothing written (DL-020).
 - **AC-3.3** (`test_setup_hooks.py`). No fake is working: `SESSION_NO_COMMAND` names each candidate and its `did`,
   exit 1, and the config bytes are unchanged.
 - **AC-3.4** (`test_setup_hooks.py`). Recorded and working: nothing is printed about the command, only that candidate
   is probed, and the config bytes are unchanged.
 - **AC-4.1** (`test_setup_hooks.py`). `test_each_write_copies_the_config_file_first`: a `CopyCheckingGit` runner
   records, at each write call, that a `config.framework-backup-*` holds the config's bytes. It runs over both modes and
-  `session_start`.
+  `session_start`. `test_a_config_that_cannot_be_copied_aside_writes_nothing`: a failed read, `mkstemp` or fill gives
+  `MESSAGE_NOT_COPIED` with no git call, the bytes unchanged and no copy (DL-020).
 - **AC-4.2** (`test_setup_hooks.py`). `test_a_damaging_write_is_restored_and_fails` uses a `DamagingGit` runner, after
   ccet's `_truncating_writer`. It passes each call to `LocalGit` and, after the chosen write, does one of three things
   to the file: truncates it to half, removes the `[remote "origin"]` section (the message names `remote.*.url` and
@@ -389,7 +392,11 @@ The rows, by criterion. `test_setup_hooks.py` is `src/payload/test/test_setup_ho
   copy; and the copy's bytes. Outside Windows it first sets the config file to `0o640` and asserts `0o640` after the
   restore. `test_a_failed_restore_names_the_copy`: the damage also plants `config.lock`, which still exists
   afterwards; a second case makes `_replace` raise `OSError`, and the failure names the copy with `restored` false and
-  leaves no `config.lock`. `test_an_undamaged_write_leaves_no_copy`. P1.
+  leaves no `config.lock`. `test_an_undamaged_write_leaves_no_copy`. P1. DL-020 adds
+  `test_a_failed_listing_before_a_write_writes_nothing` (`MESSAGE_LIST_FAILED`),
+  `test_a_runner_that_raises_fails_the_write_with_its_message`, `test_a_write_that_names_no_key_raises_before_any_copy`
+  and `test_a_restore_failure_of_each_kind_names_the_copy` (the lock not taken, the copy unreadable, the lock's chmod
+  or close failing, an interrupted fill), each leaving no `config.lock`.
 - **AC-5.1, AC-5.2** (`test/e2e_installer/e2e_hook_command.py`). Below.
 - **UB-1** (`test_setup_hooks.py`, `src/hooks/tests/test_gate_git_hooks.py`). The existing rows, unchanged.
 - **UB-2, UB-3** (`test/test_git_hooks.py`, `test/e2e_installer/e2e_git_hooks.py`,

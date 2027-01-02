@@ -1,0 +1,60 @@
+# mutant 2b: setup_hooks.write_record returns before writing (the selected command is never recorded); end-to-end module (AC-5.1 row)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_hook_command.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+test\e2e_installer\e2e_hook_command.py F.                                [100%]
+
+================================== FAILURES ===================================
+___ test_install_records_the_one_working_command_and_the_hooks_run_under_it ___
+test\e2e_installer\e2e_hook_command.py:489: in test_install_records_the_one_working_command_and_the_hooks_run_under_it
+    assert failures == [], report(failures=failures)
+E   AssertionError: git config --local --get framework.gitHookCommand right after the install exits 1, not 0: ['git', 'config', '--local', '--get', 'framework.gitHookCommand'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     git config --local --get framework.gitHookCommand right after the install prints '', not 'python3': ['git', 'config', '--local', '--get', 'framework.gitHookCommand'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     git commit -m exits 1, not 0: ['git', 'commit', '-m', 'Install the framework release on the PATH with one working candidate'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     .githooks/pre-commit: line 2: exec: python: not found
+E     
+E     git push origin main exits 1, not 0: ['git', 'push', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     error: src refspec main does not match any
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39673/hook-command-e2e0/remote.git'
+E     
+E     during git commit -m, D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\recorders\clone\calls.log gained the stage calls [], not ['pre-commit']: (); ['git', 'commit', '-m', 'Install the framework release on the PATH with one working candidate'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     .githooks/pre-commit: line 2: exec: python: not found
+E     
+E     during git push origin main, D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\recorders\clone\calls.log gained the stage calls [], not ['pre-push']: (); ['git', 'push', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39673\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     error: src refspec main does not match any
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39673/hook-command-e2e0/remote.git'
+E     
+E     the remote's main is None, not the clone's HEAD None
+E   assert ['git config ....git'\n", ...] == []
+E     
+E     Left contains 7 more items, first extra item: "git config --local --get framework.gitHookCommand right after the install exits 1, not 0: ['git', 'config', '--local'...em\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39673\\hook-command-e2e0\\clone: exit 1\n--- stdout\n\n--- stderr\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_hook_command.py::test_install_records_the_one_working_command_and_the_hooks_run_under_it
+=================== 1 failed, 1 passed in 144.71s (0:02:24) ===================
+exit=1

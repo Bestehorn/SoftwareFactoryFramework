@@ -110,7 +110,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -3524,6 +3524,468 @@ def test_a_failed_restore_names_the_copy(failure: str, world: World, monkeypatch
         assert not lock.exists() and RENAME_REFUSED_TEXT in text, f"a lock remains, or the reason is unnamed; {text}"
 
 
+# --- #229 AC-4.1, AC-4.2: the guarded write's failures before the write and in the restore (design C3) -------------
+
+#: The messages of design § Error handling, whole.
+NOT_COPIED_MESSAGE = "{config} cannot be copied aside: {reason}"
+LIST_FAILED_MESSAGE = "{listing} failed before {step}: {reason}"
+WRITE_FAILED_MESSAGE = "{step} failed: {reason}"
+RESTORE_FAILED_MESSAGE = "{step} failed: {damage}; the restore of {config} failed: {reason}; the copy is {copy}"
+#: The reason of a failed git call where git printed no error (design C3 steps 2 and 3).
+EXIT_STATUS_REASON = "exit status {status}"
+#: `_written_key`'s refusal of a write whose arguments name no key (design C3).
+NO_KEY_MESSAGE = "{step} names no key"
+#: Several keys of one damage are joined so (design § Error handling).
+KEYS_SEPARATOR = ", "
+#: The damage of the `[remote "origin"]` section removed: both its keys missing, masked and sorted.
+REMOTE_SECTION_MISSING = f"{DAMAGE_PRIOR}{KEYS_SEPARATOR.join((MASKED_FETCH_KEY, MASKED_URL_KEY))}{DAMAGE_MISSING}"
+LIST_STEP = write_step(arguments=LIST_LOCAL)
+LOCAL_WRITE_STEP = write_step(arguments=LOCAL_WRITE)
+#: git's exit after a `fatal:` error, and `git config`'s "the config file is invalid" (git-scm git-config, ret=3).
+GIT_FATAL_STATUS = 128
+GIT_CONFIG_INVALID_STATUS = 3
+#: The module's names the rows' faults take the place of, and the `Path` methods they patch.
+NAME_OS = "os"
+NAME_TEMPFILE = "tempfile"
+NAME_FILL = "_fill"
+NAME_READ_BYTES = "read_bytes"
+NAME_CHMOD = "chmod"
+#: `os.open`'s default mode.
+OPEN_DEFAULT_MODE = 0o777
+#: The texts the rows' faults fail with, each the only argument of an `OSError`, whose `strerror` is then None, so the
+#: module's reason (`_reason`) is the text itself.
+CONFIG_UNREADABLE_TEXT = "simulated: the config file cannot be read"
+MKSTEMP_REFUSED_TEXT = "simulated: no copy can be made beside the config file"
+FILL_FAILED_TEXT = "simulated: the copy cannot be written"
+LOCK_REFUSED_TEXT = "simulated: config.lock cannot be created"
+COPY_UNREADABLE_TEXT = "simulated: the copy cannot be read"
+LOCK_MODE_REFUSED_TEXT = "simulated: the mode of config.lock cannot be set"
+LOCK_CLOSE_FAILED_TEXT = "simulated: config.lock's descriptor reports an error as it closes"
+RUNNER_ERROR_TEXT = "simulated: git could not start"
+#: Design C3 step 1's failures: the config file's bytes cannot be read, `tempfile.mkstemp` fails, the copy's fill fails
+#: with an `OSError`, or it is interrupted by a `BaseException`.
+COPY_CONFIG_UNREADABLE = "config-unreadable"
+COPY_MKSTEMP_FAILS = "mkstemp-fails"
+COPY_FILL_FAILS = "fill-fails"
+COPY_FILL_INTERRUPTED = "fill-interrupted"
+COPY_FAILURES = (COPY_CONFIG_UNREADABLE, COPY_MKSTEMP_FAILS, COPY_FILL_FAILS, COPY_FILL_INTERRUPTED)
+#: Where a runner raises (design C3 `_answer`): at the listing before the write, at the write, or at the write with an
+#: error that has no message.
+RAISED_AT_LISTING = "at-the-listing"
+RAISED_AT_WRITE = "at-the-write"
+RAISED_UNNAMED = "at-the-write-with-no-message"
+RUNNER_RAISES = (RAISED_AT_LISTING, RAISED_AT_WRITE, RAISED_UNNAMED)
+#: Writes that hold the subcommand and options only (design C3 `_written_key`).
+KEYLESS_WRITES: Tuple[Tuple[Tuple[str, ...], str], ...] = (
+    ((CONFIG, LOCAL_OPTION), "subcommand-and-local"),
+    ((CONFIG, LOCAL_OPTION, REPLACE_ALL_OPTION), "subcommand-local-and-replace-all"),
+)
+#: Design C3 `_restore`'s failures: taking `config.lock` fails with an `OSError` other than `FileExistsError`; the copy
+#: cannot be read; making the lock `stat.S_IMODE(mode)` fails, alone or with the close of its descriptor failing too;
+#: and the lock's fill interrupted by a `BaseException`.
+RESTORE_LOCK_REFUSED = "lock-refused"
+RESTORE_COPY_UNREADABLE = "copy-unreadable"
+RESTORE_LOCK_MODE_REFUSED = "lock-mode-refused"
+RESTORE_LOCK_CLOSE_FAILS = "lock-mode-refused-and-close-fails"
+RESTORE_FILL_INTERRUPTED = "lock-fill-interrupted"
+RESTORE_FAILURES = (
+    RESTORE_LOCK_REFUSED,
+    RESTORE_COPY_UNREADABLE,
+    RESTORE_LOCK_MODE_REFUSED,
+    RESTORE_LOCK_CLOSE_FAILS,
+    RESTORE_FILL_INTERRUPTED,
+)
+
+
+class SimulatedInterrupt(BaseException):
+    """What a row's fault interrupts with: a `BaseException` that is no `Exception`, as `KeyboardInterrupt` is, so no
+    handler of `Exception` catches it."""
+
+
+class RunnerFailure(Exception):
+    """A runner's own error class, as `framework_installer`'s `InstallerError` is one: raised with no message, it is
+    named by its class's name (design C3 `_answer`)."""
+
+
+@dataclass(frozen=True)
+class AnswerRow:
+    """A fake answer to one git call, and the reason the failure it makes names (design § Error handling)."""
+
+    answer: FakeAnswer
+    reason: str
+
+
+LISTING_REFUSALS: Tuple[Tuple[AnswerRow, str], ...] = (
+    (
+        AnswerRow(
+            answer=FakeAnswer(returncode=GIT_FATAL_STATUS, output=b"", errors=GIT_ERROR_TEXT), reason=GIT_ERROR_TEXT
+        ),
+        "exit-128-with-an-error",
+    ),
+    (
+        AnswerRow(
+            answer=FakeAnswer(returncode=GIT_CONFIG_INVALID_STATUS, output=b"", errors=NO_OUTPUT),
+            reason=EXIT_STATUS_REASON.format(status=GIT_CONFIG_INVALID_STATUS),
+        ),
+        "exit-3-with-no-error",
+    ),
+)
+
+
+@dataclass(frozen=True)
+class RefusedPaths:
+    """The paths a patched `Path` method refuses, each with an `OSError` whose only argument is `text`: those in
+    `directory` whose name matches `pattern` (`PurePath.match`)."""
+
+    directory: Path
+    pattern: str
+    text: str
+
+    def refuses(self, *, path: Path) -> bool:
+        return path.parent == self.directory and path.match(path_pattern=self.pattern)
+
+
+def refusing(*, method: Callable[..., Any], refused: RefusedPaths) -> Callable[..., Any]:
+    """`method`, a method of `Path`, in a form that fails for each path `refused` refuses and is `method` for every
+    other path."""
+
+    def patched(self: Path, **arguments: Any) -> Any:
+        if refused.refuses(path=self):
+            raise OSError(refused.text)
+        return method(self, **arguments)
+
+    return patched
+
+
+class RefusingTempfile:
+    """In place of the module's `tempfile`: `mkstemp` fails with an `OSError` whose only argument is `text`, so no copy
+    is made."""
+
+    def __init__(self, *, text: str) -> None:
+        self.text = text
+
+    def mkstemp(self, **arguments: Any) -> Tuple[int, str]:
+        raise OSError(self.text)
+
+
+class FailingFill:
+    """In place of the module's `_fill`: it closes the descriptor it is given, so no descriptor is left open, then
+    raises `error`."""
+
+    def __init__(self, *, error: BaseException) -> None:
+        self.error = error
+
+    def fill(self, *, descriptor: int, data: bytes) -> None:
+        os.close(descriptor)
+        raise self.error
+
+
+class LockFaultOs:
+    """In place of the module's `os`: every attribute is the real `os`'s, but for the lock `lock` (design C3
+    `_take_lock`, `_fill`, `_drop_lock`): `open` of it raises `refused` where that is given; a `write` to a descriptor
+    `open` gave for it and that is still open raises `interrupt` where that is given; `close` of such a descriptor
+    closes it, then, where `close_text` is given, fails with an `OSError` whose only argument is that text, so no
+    descriptor is left open."""
+
+    def __init__(
+        self,
+        *,
+        lock: Path,
+        refused: Optional[OSError] = None,
+        interrupt: Optional[BaseException] = None,
+        close_text: Optional[str] = None,
+    ) -> None:
+        self.lock = lock
+        self.refused = refused
+        self.interrupt = interrupt
+        self.close_text = close_text
+        self.open_descriptors: List[int] = []
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(os, name)
+
+    def open(self, *, path: str, flags: int, mode: int = OPEN_DEFAULT_MODE) -> int:
+        if Path(path) != self.lock:
+            return os.open(path=path, flags=flags, mode=mode)
+        if self.refused is not None:
+            raise self.refused
+        descriptor = os.open(path=path, flags=flags, mode=mode)
+        self.open_descriptors.append(descriptor)
+        return descriptor
+
+    def write(self, fd: int, data: bytes) -> int:
+        if fd in self.open_descriptors and self.interrupt is not None:
+            raise self.interrupt
+        return os.write(fd, data)
+
+    def close(self, fd: int) -> None:
+        os.close(fd)
+        if fd not in self.open_descriptors:
+            return
+        self.open_descriptors.remove(fd)
+        if self.close_text is not None:
+            raise OSError(self.close_text)
+
+
+class ScriptedGit:
+    """A `GitRunner` (#229 design C3, C4): every call goes to `local`, the module's `LocalGit`, but the first whose
+    arguments are `at`, which raises `error` where that is given, else is answered with `answer`. `calls` collects the
+    arguments of every call, in order."""
+
+    def __init__(
+        self,
+        *,
+        local: Any,
+        at: Sequence[str],
+        answer: Optional[FakeAnswer] = None,
+        error: Optional[BaseException] = None,
+    ) -> None:
+        self.local = local
+        self.at = tuple(at)
+        self.answer = answer
+        self.error = error
+        self.scripted = False
+        self.calls: List[Tuple[str, ...]] = []
+
+    def run(self, *, step: str, arguments: Sequence[str]) -> Any:
+        self.calls.append(tuple(arguments))
+        if self.scripted or tuple(arguments) != self.at:
+            return self.local.run(step=step, arguments=arguments)
+        self.scripted = True
+        if self.error is not None:
+            raise self.error
+        return self.answer
+
+
+def write_config_raised(*, module: ModuleType, runner: Any, common: Path, arguments: Sequence[str]) -> Optional[Any]:
+    """What `_write_config` raised for the write of `arguments` through `runner`: any exception, or the rows'
+    `SimulatedInterrupt`, so a row judges every outcome by an assertion; None where it returned."""
+    try:
+        module._write_config(git=runner, common=common, arguments=arguments)
+    except (Exception, SimulatedInterrupt) as error:
+        return error
+    return None
+
+
+def assert_raised(*, raised: Optional[Any], kind: Any, message: str) -> None:
+    """`raised` is an instance of `kind` itself, no subclass and no other class, and its message is `message`,
+    whole."""
+    assert raised is not None and type(raised) is kind, f"raised {raised!r}, not {kind.__name__}"
+    assert raised.message == message, f"the message {raised.message!r}, not {message!r}"
+
+
+def guarded_write_module(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The setup step, holding the guarded write and the names the rows' faults take the place of, with
+    `_write_config`'s keyword `common` asserted (#229 design C3)."""
+    module = load_script(monkeypatch=monkeypatch, names=(*GUARDED_WRITE_NAMES, NAME_OS, NAME_TEMPFILE, NAME_FILL))
+    require_keyword(function=module._write_config, keyword=KEYWORD_COMMON, cited=CITED_229_C3)
+    return module
+
+
+def break_the_copy(
+    *, failure: str, module: ModuleType, patch: pytest.MonkeyPatch, config: Path, interrupt: BaseException
+) -> str:
+    """Design C3 step 1's `failure` brought about until `patch` is undone, and the reason its message names: reading
+    `config`'s bytes fails; the module's `tempfile.mkstemp` fails; or the module's `_fill` of the copy fails with an
+    `OSError`, or raises `interrupt`, each after closing the copy's descriptor."""
+    if failure == COPY_CONFIG_UNREADABLE:
+        refused = RefusedPaths(directory=config.parent, pattern=config.name, text=CONFIG_UNREADABLE_TEXT)
+        patch.setattr(target=Path, name=NAME_READ_BYTES, value=refusing(method=Path.read_bytes, refused=refused))
+        return CONFIG_UNREADABLE_TEXT
+    if failure == COPY_MKSTEMP_FAILS:
+        patch.setattr(target=module, name=NAME_TEMPFILE, value=RefusingTempfile(text=MKSTEMP_REFUSED_TEXT))
+        return MKSTEMP_REFUSED_TEXT
+    error = OSError(FILL_FAILED_TEXT) if failure == COPY_FILL_FAILS else interrupt
+    patch.setattr(target=module, name=NAME_FILL, value=FailingFill(error=error).fill)
+    return FILL_FAILED_TEXT
+
+
+def break_the_restore(
+    *, failure: str, module: ModuleType, patch: pytest.MonkeyPatch, common: Path, interrupt: BaseException
+) -> str:
+    """Design C3 `_restore`'s `failure` brought about until `patch` is undone, and the reason its message names: the
+    module's `os.open` of `<common>/config.lock` raises a `PermissionError`; reading the copy fails; every `Path.chmod`
+    of the lock fails, so `_drop_lock` closes its still-open descriptor and its own chmod fails quietly, with, for
+    `RESTORE_LOCK_CLOSE_FAILS`, the close of that descriptor failing once it closed it; or the module's write to the
+    lock raises `interrupt`."""
+    lock = common / LOCK_FILE_NAME
+    if failure == RESTORE_LOCK_REFUSED:
+        refusal = PermissionError(LOCK_REFUSED_TEXT)
+        patch.setattr(target=module, name=NAME_OS, value=LockFaultOs(lock=lock, refused=refusal))
+        return LOCK_REFUSED_TEXT
+    if failure == RESTORE_COPY_UNREADABLE:
+        unreadable = RefusedPaths(directory=common, pattern=BACKUP_GLOB, text=COPY_UNREADABLE_TEXT)
+        patch.setattr(target=Path, name=NAME_READ_BYTES, value=refusing(method=Path.read_bytes, refused=unreadable))
+        return COPY_UNREADABLE_TEXT
+    if failure == RESTORE_FILL_INTERRUPTED:
+        patch.setattr(target=module, name=NAME_OS, value=LockFaultOs(lock=lock, interrupt=interrupt))
+        return NO_OUTPUT
+    unchangeable = RefusedPaths(directory=common, pattern=LOCK_FILE_NAME, text=LOCK_MODE_REFUSED_TEXT)
+    patch.setattr(target=Path, name=NAME_CHMOD, value=refusing(method=Path.chmod, refused=unchangeable))
+    if failure == RESTORE_LOCK_CLOSE_FAILS:
+        patch.setattr(target=module, name=NAME_OS, value=LockFaultOs(lock=lock, close_text=LOCK_CLOSE_FAILED_TEXT))
+    return LOCK_MODE_REFUSED_TEXT
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=COPY_FAILURES)
+def test_a_config_that_cannot_be_copied_aside_writes_nothing(
+    failure: str, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.1, design C3 step 1 and § Error handling "Config file cannot be read or copied": where the config file's
+    bytes cannot be read, `tempfile.mkstemp` fails, or the copy's fill (`_fill`) fails with an `OSError`,
+    `_write_config` raises `SetupHooksError` whose message is `MESSAGE_NOT_COPIED` naming the config file and the
+    reason; where the fill is interrupted by a `BaseException`, that exception propagates unchanged. Either way the
+    runner receives no git call, the config file keeps its bytes and no `config.framework-backup-*` is left."""
+    module = guarded_write_module(monkeypatch=monkeypatch)
+    project = world.project(record=False)
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    before = config.read_bytes()
+    runner = RecordingGit(answer=FakeAnswer(returncode=GIT_SUCCESS, output=b"", errors=NO_OUTPUT))
+    interrupt = SimulatedInterrupt()
+
+    with pytest.MonkeyPatch.context() as patch:
+        reason = break_the_copy(failure=failure, module=module, patch=patch, config=config, interrupt=interrupt)
+        raised = write_config_raised(module=module, runner=runner, common=common, arguments=LOCAL_WRITE)
+
+    if failure == COPY_FILL_INTERRUPTED:
+        assert raised is interrupt, f"raised {raised!r}, not the interrupt"
+    else:
+        expected = NOT_COPIED_MESSAGE.format(config=config, reason=reason)
+        assert_raised(raised=raised, kind=module.SetupHooksError, message=expected)
+    assert runner.calls == [], f"the git calls: {runner.calls}"
+    assert config.read_bytes() == before, "the config file changed"
+    assert backup_copies(common=common) == [], f"the copies {backup_copies(common=common)}"
+
+
+@pytest.mark.parametrize(
+    argnames="row", argvalues=[row for row, _ in LISTING_REFUSALS], ids=[label for _, label in LISTING_REFUSALS]
+)
+def test_a_failed_listing_before_a_write_writes_nothing(
+    row: AnswerRow, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.2, design C3 step 2 and § Error handling "Listing fails before a write": where the first
+    `git config --local --list -z` exits non-zero, `_write_config` raises `SetupHooksError` whose message is
+    `MESSAGE_LIST_FAILED` naming the listing, the write and git's error, or `exit status <n>` where git printed none.
+    The write is never run, the config file keeps its bytes and no copy is left."""
+    module = guarded_write_module(monkeypatch=monkeypatch)
+    project = world.project(record=False)
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    before = config.read_bytes()
+    runner = RecordingGit(answer=row.answer)
+
+    raised = write_config_raised(module=module, runner=runner, common=common, arguments=LOCAL_WRITE)
+
+    expected = LIST_FAILED_MESSAGE.format(listing=LIST_STEP, step=LOCAL_WRITE_STEP, reason=row.reason)
+    assert_raised(raised=raised, kind=module.SetupHooksError, message=expected)
+    assert runner.calls == [LIST_LOCAL], f"the git calls: {runner.calls}"
+    assert config.read_bytes() == before, "the config file changed"
+    assert backup_copies(common=common) == [], f"the copies {backup_copies(common=common)}"
+
+
+@pytest.mark.parametrize(argnames="where", argvalues=RUNNER_RAISES)
+def test_a_runner_that_raises_fails_the_write_with_its_message(
+    where: str, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.2, design C3 `_answer`: a runner that raises counts as a git call that exited non-zero, its message as
+    git's error. Raising at the listing before the write, `_write_config` raises `SetupHooksError` whose message is
+    `MESSAGE_LIST_FAILED` naming that message, and the write is never run; raising at the write, `GitWriteError` whose
+    message is `MESSAGE_WRITE_FAILED` naming it, and no call follows; an error with no message is named by its class's
+    name. The config file keeps its bytes and no copy is left."""
+    module = guarded_write_module(monkeypatch=monkeypatch)
+    project = world.project(record=False)
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    before = config.read_bytes()
+    listing = where == RAISED_AT_LISTING
+    unnamed = where == RAISED_UNNAMED
+    error = RunnerFailure() if unnamed else module.SetupHooksError(message=RUNNER_ERROR_TEXT)
+    runner = ScriptedGit(local=module.LocalGit(root=project), at=LIST_LOCAL if listing else LOCAL_WRITE, error=error)
+
+    raised = write_config_raised(module=module, runner=runner, common=common, arguments=LOCAL_WRITE)
+
+    reason = RunnerFailure.__name__ if unnamed else RUNNER_ERROR_TEXT
+    if listing:
+        expected = LIST_FAILED_MESSAGE.format(listing=LIST_STEP, step=LOCAL_WRITE_STEP, reason=reason)
+        assert_raised(raised=raised, kind=module.SetupHooksError, message=expected)
+        assert runner.calls == [LIST_LOCAL], f"the git calls: {runner.calls}"
+    else:
+        expected = WRITE_FAILED_MESSAGE.format(step=LOCAL_WRITE_STEP, reason=reason)
+        assert_raised(raised=raised, kind=module.GitWriteError, message=expected)
+        assert runner.calls == [LIST_LOCAL, LOCAL_WRITE], f"the git calls: {runner.calls}"
+    assert config.read_bytes() == before, "the config file changed"
+    assert backup_copies(common=common) == [], f"the copies {backup_copies(common=common)}"
+
+
+@pytest.mark.parametrize(
+    argnames="arguments",
+    argvalues=[arguments for arguments, _ in KEYLESS_WRITES],
+    ids=[label for _, label in KEYLESS_WRITES],
+)
+def test_a_write_that_names_no_key_raises_before_any_copy(
+    arguments: Tuple[str, ...], world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.2, design C3 `_written_key`: given arguments that hold the subcommand and options only, `_write_config`
+    raises `SetupHooksError` whose message is the write's step followed by `names no key`, with no git call; the config
+    file keeps its bytes and no copy is made."""
+    module = guarded_write_module(monkeypatch=monkeypatch)
+    project = world.project(record=False)
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    before = config.read_bytes()
+    runner = RecordingGit(answer=FakeAnswer(returncode=GIT_SUCCESS, output=b"", errors=NO_OUTPUT))
+
+    raised = write_config_raised(module=module, runner=runner, common=common, arguments=arguments)
+
+    expected = NO_KEY_MESSAGE.format(step=write_step(arguments=arguments))
+    assert_raised(raised=raised, kind=module.SetupHooksError, message=expected)
+    assert runner.calls == [], f"the git calls: {runner.calls}"
+    assert config.read_bytes() == before, "the config file changed"
+    assert backup_copies(common=common) == [], f"the copies {backup_copies(common=common)}"
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=RESTORE_FAILURES)
+def test_a_restore_failure_of_each_kind_names_the_copy(
+    failure: str, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.2, `MESSAGE_RESTORE_FAILED` and design C3 `_restore`: a `DamagingGit` removes the `[remote "origin"]`
+    section right after the `core.hooksPath` write, and the restore fails: taking `config.lock` fails with a
+    `PermissionError`; the copy cannot be read; making the lock `stat.S_IMODE(mode)` fails, so `_drop_lock` closes its
+    still-open descriptor and its own chmod fails quietly; or, with that, closing the descriptor fails too. Each time
+    `_write_config` raises `GitWriteError` with `restored` false, whose message is `MESSAGE_RESTORE_FAILED` naming the
+    write, the damage, the config file, the reason and the copy, which is its `copy`. Where the lock's fill is
+    interrupted by a `BaseException`, that exception propagates unchanged. In every case the copy is kept, holding the
+    bytes from before the write, and no `config.lock` is left."""
+    module = guarded_write_module(monkeypatch=monkeypatch)
+    project = world.project(record=False)
+    world.git(cwd=project, args=[*REMOTE_ADD, REMOTE_URL])
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    lock = common / LOCK_FILE_NAME
+    damage = SectionRemovalDamage(header=REMOTE_HEADER)
+    runner = DamagingGit(local=module.LocalGit(root=project), common=common, key=HOOKS_PATH_KEY, damage=damage)
+    interrupt = SimulatedInterrupt()
+
+    with pytest.MonkeyPatch.context() as patch:
+        reason = break_the_restore(failure=failure, module=module, patch=patch, common=common, interrupt=interrupt)
+        raised = write_config_raised(module=module, runner=runner, common=common, arguments=LOCAL_WRITE)
+
+    copies = backup_copies(common=common)
+    assert runner.write_step() == LOCAL_WRITE_STEP and runner.answer.returncode == GIT_SUCCESS, f"{runner.answer}"
+    assert runner.after != runner.wrote, f"{damage} left the config file as git wrote it"
+    assert len(copies) == 1 and copies[0].read_bytes() == runner.before, f"the copies {copies}"
+    assert not lock.exists(), f"{lock} was left"
+    if failure == RESTORE_FILL_INTERRUPTED:
+        assert raised is interrupt, f"raised {raised!r}, not the interrupt"
+    else:
+        expected = RESTORE_FAILED_MESSAGE.format(
+            step=LOCAL_WRITE_STEP, damage=REMOTE_SECTION_MISSING, config=config, reason=reason, copy=copies[0]
+        )
+        assert_raised(raised=raised, kind=module.GitWriteError, message=expected)
+        assert_kept_copy(error=raised, restored=False, copy=copies[0])
+
+
 # --- #229 P1 (property-based): a guarded write keeps every prior setting or restores the file ------------------------
 
 #: P1's sections: names that do not change how git reads its configuration (no `core`, `extensions` or `include`)
@@ -4459,6 +4921,103 @@ def test_session_start_is_silent_where_the_recorded_command_works(
     assert (status, capsys.readouterr().out) == (EXIT_OK, NO_OUTPUT)
     assert (fakes.looked_up, fakes.started) == ([members[-1]], [members[-1]]), f"{fakes.looked_up}, {fakes.started}"
     assert world.state(project=project) == before
+
+
+NAME_READ_RECORD = "read_record"
+#: The record's read (design C2 `read_record`; `--get` emits the last value) and the step naming it.
+RECORD_GET = (CONFIG, LOCAL_OPTION, GET_OPTION, COMMAND_RECORD_KEY)
+RECORD_GET_STEP = write_step(arguments=RECORD_GET)
+#: § Error handling "Record read fails": the read, its status, and `: <git's error>` where git printed one.
+RECORD_READ_MESSAGE = "{step} exited {status}{said}"
+SAID = ": {errors}"
+#: What the record's read prints where it holds a value.
+RECORDED_OUTPUT = f"{RECORDED_PYTHON3}{LINE_FEED}".encode(encoding=TEXT_ENCODING)
+#: `git config`'s "no section or name was provided" (git-scm git-config, ret=2).
+GIT_NO_NAME_STATUS = 2
+#: What makes design C2 `setup_command` quote the path of the setup command it names.
+QUOTED_WHITESPACE = (" ", "\t")
+#: The record reads that fail (design C2 `read_record`): any exit but 0, or 1 with no output.
+RECORD_READ_FAILURES: Tuple[Tuple[AnswerRow, str], ...] = (
+    (
+        AnswerRow(
+            answer=FakeAnswer(returncode=GIT_KEY_ABSENT, output=RECORDED_OUTPUT, errors=NO_OUTPUT),
+            reason=RECORD_READ_MESSAGE.format(step=RECORD_GET_STEP, status=GIT_KEY_ABSENT, said=NO_OUTPUT),
+        ),
+        "exit-1-with-output",
+    ),
+    (
+        AnswerRow(
+            answer=FakeAnswer(returncode=GIT_FATAL_STATUS, output=b"", errors=GIT_ERROR_TEXT),
+            reason=RECORD_READ_MESSAGE.format(
+                step=RECORD_GET_STEP, status=GIT_FATAL_STATUS, said=SAID.format(errors=GIT_ERROR_TEXT)
+            ),
+        ),
+        "exit-128-with-an-error",
+    ),
+    (
+        AnswerRow(
+            answer=FakeAnswer(returncode=GIT_NO_NAME_STATUS, output=b"", errors=NO_OUTPUT),
+            reason=RECORD_READ_MESSAGE.format(step=RECORD_GET_STEP, status=GIT_NO_NAME_STATUS, said=NO_OUTPUT),
+        ),
+        "exit-2-with-no-error",
+    ),
+)
+
+
+def in_process_setup_command() -> str:
+    """The setup command a `session_start` run in process names (design C2 `setup_command`): `python` and the resolved
+    path of `SCRIPT`, the file the rows load, in double quotes where that path holds a space or a tab."""
+    path = str(SCRIPT.resolve())
+    quoted = any(space in path for space in QUOTED_WHITESPACE)
+    return SETUP_COMMAND_ELSEWHERE.format(path=QUOTED.format(text=path) if quoted else path)
+
+
+def read_record_raised(*, module: ModuleType, git: Any) -> Optional[Any]:
+    """What `read_record(git=git)` raised, any exception, so a row judges every outcome by an assertion; None where it
+    returned."""
+    try:
+        module.read_record(git=git)
+    except Exception as error:
+        return error
+    return None
+
+
+@pytest.mark.parametrize(
+    argnames="row", argvalues=[row for row, _ in RECORD_READ_FAILURES], ids=[label for _, label in RECORD_READ_FAILURES]
+)
+def test_session_start_reports_a_record_read_that_fails(
+    row: AnswerRow, world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-3.2, design C4 `_reselect` and § Error handling "Record read fails": where the hooks-path part is silent (a
+    committed work tree whose local value is `.githooks`, with no record) and
+    `git config --local --get framework.gitHookCommand` exits 1 with output, 128 with git's error or 2 with none,
+    `session_start` exits 1 and prints one line, `SESSION_FAILED` whose reason is `MESSAGE_RECORD_READ` naming the
+    read, its status and git's error where there is one, and which names the setup command; no candidate is looked up
+    or started and the config file keeps its bytes. `read_record` raises `SetupHooksError` with that message for each
+    of those answers, and gives None for exit 1 with no output."""
+    module = load_script(
+        monkeypatch=monkeypatch, names=(*SELECTION_NAMES, NAME_SESSION_START, NAME_LOCAL_GIT, NAME_READ_RECORD)
+    )
+    members, fakes = faked_selection(module=module, monkeypatch=monkeypatch, base=tmp_path)
+    fakes.assign(outcomes=all_working(members=members))
+    project = session_project(world=world, no_commit_install=False, records=())
+    config = world.common(cwd=project) / CONFIG_FILE_NAME
+    before = config.read_bytes()
+    runner = ScriptedGit(local=module.LocalGit(root=project), at=RECORD_GET, answer=row.answer)
+    capsys.readouterr()
+
+    status = module.session_start(cwd=project, git=runner)
+
+    printed = printed_lines(text=capsys.readouterr().out)
+    line = f"{SESSION_FAILED}{row.reason}{SESSION_RUN.format(command=in_process_setup_command())}"
+    assert (status, printed) == (EXIT_ERROR, [line])
+    assert (fakes.looked_up, fakes.started) == ([], []), f"{fakes.looked_up}, {fakes.started}"
+    assert config.read_bytes() == before, "the config file changed"
+    raised = read_record_raised(module=module, git=RecordingGit(answer=row.answer))
+    assert_raised(raised=raised, kind=module.SetupHooksError, message=row.reason)
+    absent = RecordingGit(answer=FakeAnswer(returncode=GIT_KEY_ABSENT, output=b"", errors=NO_OUTPUT))
+    assert module.read_record(git=absent) is None
+    assert absent.calls == [RECORD_GET], f"the git calls: {absent.calls}"
 
 
 # --- AC-3.2 and the copied constants --------------------------------------------------------------------------------

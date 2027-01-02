@@ -1,0 +1,30 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_setup_hooks.py -k test_a_config_that_cannot_be_copied_aside_writes_nothing or test_a_failed_listing_before_a_write_writes_nothing or test_a_runner_that_raises_fails_the_write_with_its_message or test_a_write_that_names_no_key_raises_before_any_copy or test_a_restore_failure_of_each_kind_names_the_copy or test_session_start_reports_a_record_read_that_fails
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 234 items / 215 deselected / 19 selected
+
+src\payload\test\test_setup_hooks.py .............FF....                 [100%]
+
+================================== FAILURES ===================================
+____ test_a_restore_failure_of_each_kind_names_the_copy[lock-mode-refused] ____
+src\payload\test\test_setup_hooks.py:3978: in test_a_restore_failure_of_each_kind_names_the_copy
+    assert not lock.exists(), f"{lock} was left"
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39714\test_a_restore_failure_of_each2\project\.git\config.lock was left
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39714/test_a_restore_failure_of_each2/project/.git/config.lock').exists
+_ test_a_restore_failure_of_each_kind_names_the_copy[lock-mode-refused-and-close-fails] _
+src\payload\test\test_setup_hooks.py:3978: in test_a_restore_failure_of_each_kind_names_the_copy
+    assert not lock.exists(), f"{lock} was left"
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39714\test_a_restore_failure_of_each3\project\.git\config.lock was left
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39714/test_a_restore_failure_of_each3/project/.git/config.lock').exists
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_restore_failure_of_each_kind_names_the_copy[lock-mode-refused]
+FAILED src/payload/test/test_setup_hooks.py::test_a_restore_failure_of_each_kind_names_the_copy[lock-mode-refused-and-close-fails]
+================ 2 failed, 17 passed, 215 deselected in 20.31s ================
+exit=1
