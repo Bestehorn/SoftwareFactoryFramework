@@ -230,3 +230,12 @@
 **Evidence:** word-level diffs against each parent; 758 passed (13 named and 7 map-reading modules), e2e 20 passed, `mypy src` clean.
 **Supersedes:** none
 **Artifacts touched:** docs/forLLMConsumption.md, test/test_companion_texts.py, decisions/decision-log.md
+
+## DL-028 — 2027-01-02T01:29:23Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Q001 is still unanswered at F.1, so the change ships on its recommended option (DL-002) and Q001's requirements residual becomes a findings-ledger row under that option; a later answer for "close at merge" is new work, routed then.
+**Driver:** F.1 step 5 ("Q001's line as its answer routes it"); `qa_log.md` Q001 "Answer: pending"; no reply on #186 since the question.
+**Alternatives considered:** hold the pull request for the answer (the choice is reversible, and `continuous-work.md` does not wait on a reversible decision).
+**Evidence:** `qa_log.md` Q001; `docs/findings-ledger.md` row "companion issue reopen".
+**Supersedes:** none
+**Artifacts touched:** docs/findings-ledger.md, decisions/decision-log.md
