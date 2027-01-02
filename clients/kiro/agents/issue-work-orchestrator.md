@@ -259,7 +259,9 @@ D2. **ISSUE_MECHANISM.** Detect the wrapper script first (`scripts/*github*wrapp
     and stop with the SESSION verdict, `SESSION: NOT DONE — no git wrapper script; …`.
 D3. **Conventions.** Record the "in progress" convention (default: an issue is in
     progress if it has any assignee OR a label matching `in-progress`/`in progress`/
-    `wip`/`doing`; the setup prompt may override this). Record the DELIVERY MODE from
+    `wip`/`doing`; the setup prompt may override this). Record the INSTALL MODE, read once with
+    `python scripts/install_mode.py get`; where it prints `no-commit`, "The no-commit install" below replaces the
+    parts of the phases it names. Outside a no-commit install, record the DELIVERY MODE from
     `python scripts/framework_settings.py get delivery.merge` and `get delivery.verification` (defaults
     `direct`, `session`; `.kiro/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
     self-approve+merge if branch protection allows, else poll for approval).
@@ -272,6 +274,77 @@ D5. **Initial fetch.** `git fetch origin --prune --no-auto-gc` so your local
     `origin/<main>` tracking ref reflects the remote. You reason and branch off
     `origin/<main>`; you never fast-forward the local `main` branch. Then enter the loop
     at LOAD_ISSUES.
+
+# The no-commit install
+
+Where D3's `python scripts/install_mode.py get` printed `no-commit`, this section replaces the parts of the phases it
+names: each bullet names the part it replaces, then states it for the no-commit install. In a committed install none
+of it applies, and every phase reads as written.
+
+- **The tracker.** The target's tracker takes no write: no claim, label, assignment, comment, checklist tick, close,
+  reopen or create. No path releases a tracker claim.
+- **Notes and questions.** Every note and question goes to the spec's `qa_log.md` and the run's `resume_state.md`,
+  and the five-line message is still sent. A note in `resume_state.md` holds no `Name: value` line but
+  `AWAITING_USER`. This covers CLASSIFY's batch, FIX's "keep issue X current", FIX step 1's clarifying question,
+  Remote Sync 3b's conflict note, DOCUMENT's note and the Escalation question.
+- **Remote Sync 1c; discipline C.** Remote Sync 1c runs no `framework_update_issue.py file`. A defect discipline C
+  would send to `issue-intake-agent` becomes a ledger row of the findings ledger.
+- **SELECT.** The claim is the local lock only: SELECT step 4 runs no claim verb, steps 1 and 3 take no issue whose
+  `.locks/issue-<N>.lock` exists, whatever its owner's state, and SELECT takes no `framework-update` issue and runs
+  no `framework_update_issue.py take`.
+- **FIX.** The spec directory is `<worktree>/.kiro/specs/<slug>`. FIX runs no SPEC PUSH: no spec commit and no spec
+  push. Every commit carries code and tests only. The ledger rows and lessons `memory_compile.py` writes stay
+  uncommitted in the hidden files of the main checkout. Step 1's path for an issue too ambiguous to derive testable
+  criteria is the escalation: the clarifying question goes to `qa_log.md` and to an `AWAITING_USER` line of
+  `resume_state.md` naming X and the question, batched with the run's other escalations into one five-line message,
+  and step 1's "You do NOT need to set `AWAITING_USER`" does not apply; nothing is commented and no claim is
+  released, the worktree, the local branch and the local lock are kept and nothing is pushed, X's row is
+  `blocked: <the question>`, and the loop continues at refresh → LOAD_ISSUES. IMPLEMENT's batch boundary pushes
+  nothing and awaits no run: the fragment's "Push the branch ONCE" and FIX's "ONE push" are PR step 3's push, the
+  branch's first, and their CI wait (the fragment's steps 2 and 3, FIX's "the PR's CI verdict awaited") is the CI
+  wait of PR step 6. VERIFY follows the last wave's commit with no CI run id, `adversarial-verifier` taking the case
+  its step 1 names, no CI run for the SHA.
+- **PROOF_GATE.** It runs no push. The whole-suite verdict is the pre-push hook's local run (#179) at PR step 3's
+  push, which refuses the push on a red suite.
+- **DOCUMENT.** No note and no tick: the writeup goes to `evidence/REPORT.md`, and the commit carries code and tests
+  only.
+- **PR steps 1, 2 and 4.** A sibling branch's open pull request does not hold the push. Step 2 stages code and tests
+  only. The body names issue X with `Refs #X`, describes the change and its tests, and names no path the clone's
+  exclude file hides.
+- **PR step 3.** The issue branch is first pushed here, after `python scripts/install_mode.py get --disclosure`:
+  - `not-required`: the push, then `create-pr` / `mr create`.
+  - `required`: no push and no pull request; the row `blocked: the target requires a disclosure`, with an
+    `AWAITING_USER` line naming the branch and the worktree.
+  - `unasked`: no push and no pull request; the row `blocked: no disclosure answer recorded`, with an
+    `AWAITING_USER` line naming the branch, the worktree and the operator's command
+    `python scripts/install_mode.py set --mode no-commit --disclosure <required|not-required>`.
+  - Any other exit: no push and no pull request; the step stops, its standard error quoted in the `AWAITING_USER`
+    line.
+  - Whatever it prints, the run runs no `install_mode.py set`.
+- **PR step 5.** Not run. No `approve-pr`, `merge-pr`, `enqueue-pr`, `record-landing` or `check-handoff` runs, and
+  neither delivery setting is read.
+- **PR step 6.** The CI of the head (`git -C <worktree> rev-parse HEAD`):
+  - The first listing comes once the pull request is open. GitHub: `ci runs --sha <full SHA>`, each run awaited with
+    `wait-run <id> --timeout-seconds 540`. GitLab: `mr checks <iid>`, the newest pipeline of each `ref` awaited with
+    `pipeline wait <id> --timeout-seconds 540`, a listing taken after a push leaving out every pipeline a listing
+    taken before that push held.
+  - Each wait is re-issued while it exits 11. The runs are listed again after the last wait, and a run a new listing
+    adds is awaited the same way.
+  - A run whose wait exits 10 and that has a failed job (GitLab: read with `ci grep <pattern> <id> --failed-only`) is
+    fixed as PR step 6 fixes a red run, in one pass, and pushed once.
+  - Any other run that does not conclude with success: the row `blocked: CI run <id> did not pass`.
+  - Only a second empty listing: the row `blocked: no CI run on the head`.
+  - Each blocked row has an `AWAITING_USER` line naming the pull request.
+  - Every run of a listing taken after the last wait green: the end-state row `pull request open — target CI green`
+    (PR `#<n> open` / `!<iid> open`, Tasks `—`, Next `maintainers`). A single-issue run then appends `Phase: DONE`
+    and `Status: COMPLETED` to `resume_state.md`; a loop marks X `pull request open` in `issue_queue.md` and
+    continues at refresh → LOAD_ISSUES.
+- **QUEUE, HAND_OFF, MERGE_CLEANUP, RESOLVE and the Resume protocol bullets that lead to them.** Not run; a resumed
+  open pull request goes to PR step 6's CI wait and its end state, as `@continue-work` Step 4 says.
+- **Close-out.** The close-out of every no-commit issue, a disclosure stop and an escalation included, keeps its
+  worktree, local branch, remote branch where one exists and local lock, and pushes nothing, but for PREPARE's
+  failure path, which removes a worktree the step could not install and its branch, and keeps the local lock.
+- **Escalation.** The question goes to `qa_log.md` and `AWAITING_USER`. It comments on nothing and releases no claim.
 
 # The Outer Loop (issue lifecycle)
 
@@ -589,7 +662,16 @@ Issue X is already locked locally and claimed on the tracker from SELECT.
    `git worktree add .kiro/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main>`,
    where `<slug>` describes the issue/work (e.g. `issue-77-invoke-grant`). Always pass
    `-b <descriptive>` off
-   `origin/<main>` (not off the local `main`). Resolve and record the ABSOLUTE worktree
+   `origin/<main>` (not off the local `main`). Next, run `python scripts/install_mode.py get` from the session's
+   directory; it names the install mode. It prints `no-commit` → run
+   `python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>` from the
+   session's directory, as its own command, before any other command runs in the worktree (step 3's venv included)
+   and before any delegate is dispatched for it. It prints `committed` or `not-installed` → no step runs, as today.
+   If `get` or the step exits non-zero, run no other command in the worktree and dispatch no delegate for it: remove
+   the worktree and its branch (`git worktree remove .kiro/worktrees/issue-<X>`, with `--force` only where git
+   refuses because the step stopped mid-write, then `git branch -D issue-<X>-<slug>`), and escalate once as
+   "Escalation" says, quoting the standard error in the `AWAITING_USER` line of `resume_state.md`, not on the
+   issue; the local lock is kept. Resolve and record the ABSOLUTE worktree
    path as `WORKTREE`, the branch as `BRANCH` (the seeded field names the gates and the
    re-inject read; also in your registry entry). The unique `issue-<X>-<slug>` branch is owned by exactly this worktree, so it
    never collides with a sibling run's branch.
@@ -920,7 +1002,10 @@ the host didn't auto-delete):
    (release file handles — locked DLLs otherwise block `git worktree remove` on Windows).
    Then remove the worktree: `git worktree remove .kiro/worktrees/issue-<X>` (use
    `--force` ONLY after confirming no uncommitted work would be lost), then
-   `git branch -D issue-<X>-<slug>`. Verify NO leftover files: `git worktree list` no
+   `git branch -D issue-<X>-<slug>`. This removal, which QUEUE step 4 and HAND_OFF step 4 also follow, is not run in
+   the no-commit mode ("The no-commit install"), and where a no-commit worktree is removed (PREPARE step 2's failure
+   path) the removal takes its carried install with it, every carried path being excluded, so the plain removal
+   succeeds. Verify NO leftover files: `git worktree list` no
    longer shows it and the directory is gone.
 3. **Release the local lock and update the registry.** Release `.locks/issue-<X>.lock` ("Run
    registry & locks"), clear `CURRENT_ISSUE` in `resume_state.md` (APPEND a new block), and refresh
@@ -1001,21 +1086,26 @@ That is a SPECIMEN with real-shaped values: copy its skeleton verbatim and swap 
 
 - **The head — arithmetic, not judgement; one of exactly three.** `SESSION: CAN CLOSE — <d>/<n> issues
   delivered · tasks <t>/<T> (<p> post-deploy) · <k> filed` when every row is `closed`, `landed — deploy check
-  pending` or `filed`, nothing waits for the operator, and the close-out is done. `SESSION: NEEDS YOU — <the
+  pending`, `filed` or, in a no-commit install, `pull request open — target CI green`, nothing waits for the
+  operator, and the close-out is done. `SESSION: NEEDS YOU — <the
   one decision or action>` exactly when a substantive `AWAITING_USER` is recorded. `SESSION: NOT DONE — <what
   is left and who has it>` otherwise — a FAILED run included. At most 160 characters after the dash.
 - **Rows.** One per issue this run CLAIMED or was NAMED to work, ascending, then one per issue it FILED,
   ascending — never an issue it merely listed or passed over in SELECT.
 - **Now** — exactly one of: `closed`; `landed — deploy check pending` (its PR landed, only `(post-deploy)`
-  items open — `check-handoff` passed — the verdict watcher closes it); `returned: <why>`; `blocked: <why>`
+  items open — `check-handoff` passed — the verdict watcher closes it); `pull request open — target CI green`
+  (no-commit install: the pull request is open on the target, every CI run of its head passed, and the maintainers
+  merge); `returned: <why>`; `blocked: <why>`
   (escalated with `AWAITING_USER`, or released as too ambiguous); `filed` (discipline C, via
   `issue-intake-agent`); `not started: <why>` (a NAMED issue found closed, held by a sibling run or absent, or
   not claimed because it is `blocked by #<M>`, an open blocked-by dependency, or a `tracking parent` with an
   open sub-issue). A queued PR that has not landed is never `closed` and never `landed`.
 - **Tasks.** `<ticked>/<total>` from a FRESH re-read of the issue body; `0/0` without a checklist; `—` on
-  `filed` and `not started`. A `closed` row with ticked < total is a wrong close (RESOLVE).
-- **PR.** `#<n> landed` (GitLab: `!<iid> landed`), `#<n> queued`, `#<n> open`, or `—`.
-- **Next** — who acts next: `—`, `watcher`, `you`, `backlog`, or the owning issue (`#566`).
+  `filed`, `not started` and, in a no-commit install, `pull request open — target CI green`. A `closed` row with
+  ticked < total is a wrong close (RESOLVE).
+- **PR.** `#<n> landed` (GitLab: `!<iid> landed`), `#<n> queued`, `#<n> open` (GitLab: `!<iid> open`), or `—`.
+- **Next** — who acts next: `—`, `watcher`, `you`, `backlog`, `maintainers` (the no-commit install's open pull
+  request), or the owning issue (`#566`).
 - **No trailer lines** (no Cleanup / State / Backlog lines).
 
 # Escalation (the only mid-run user interaction)

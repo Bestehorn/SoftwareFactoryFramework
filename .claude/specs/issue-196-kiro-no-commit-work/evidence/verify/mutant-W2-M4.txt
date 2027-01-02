@@ -1,0 +1,39 @@
+# mutant W2-M4: the descriptor's description loses its no-commit sentence (AC-6.3)
+diff --git a/clients/kiro/agents/issue-work-orchestrator.json b/clients/kiro/agents/issue-work-orchestrator.json
+index 5dde6c0..4b023ae 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.json
++++ b/clients/kiro/agents/issue-work-orchestrator.json
+@@ -1,6 +1,6 @@
+{
+  "name": "issue-work-orchestrator",
+  "description": "Main-session orchestrator that autonomously works a project's entire open-issue backlog end to end. In a loop it retrieves open issues via the project's git wrapper script, picks the highest impact/urgency/severity issue, creates a git worktree + branch, develops and PROVES a fix through the embedded spec-driven/test-driven cycle (reusing the spec-workflow leaf subagents and phase fragments under .kiro/specs/_workflow/phases/), reviews the proof, documents the fix on the issue, opens a PR and drives its CI to green, then queues it with the merge steward and waits until it lands (or merges it when the project merges directly) per the delivery settings (delivery.merge), hands only the post-deploy check to the verdict watcher, cleans up, ends every run with the one-glance SESSION verdict, and repeats until no workable open issues remain. It is main-checkout-free (works off origin/main), keeps per-run state under .kiro/agent-state/issue-work-orchestrator/runs/<run-id>/ with a session-keyed registry and per-issue locks, delegates every merge conflict to code-merge-reviewer, and is fully resumable. It delegates fix work to the spec-workflow subagents and never spawns nested [-orchestrators. In a no-commit install it writes nothing to the tracker and ends each issue at an open pull request with the target's CI green, the maintainers merging.",-]{+orchestrators.",+}
+  "prompt": "file://issue-work-orchestrator.md",
+  "tools": [
+    "read",
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+..................................................F.                     [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.json description] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/agents/issue-work-orchestrator.json description does not end a no-commit issue at the end state:
+E     does not say 'no-commit install'
+E     does not say 'writes nothing to the tracker'
+E     does not say "open pull request with the target's CI green"
+E   assert not ["does not say 'no-commit install'", "does not say 'writes nothing to the tracker'", 'does not say "open pull request with the target\'s CI green"']
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.json description]
+======================== 1 failed, 51 passed in 7.32s =========================
+tests_exit=1
+## restored (empty diff stat follows)

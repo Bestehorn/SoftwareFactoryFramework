@@ -1,0 +1,50 @@
+# mutant W2-M1: PREPARE step 2 names the Claude form of the step (--client kiro dropped)
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..57d1668 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -664,7 +664,7 @@ Issue X is already locked locally and claimed on the tracker from SELECT.
+    `-b <descriptive>` off
+    `origin/<main>` (not off the local `main`). Next, run `python scripts/install_mode.py get` from the session's
+    directory; it names the install mode. It prints `no-commit` → run
+-   `python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>` from the
++   `python scripts/install_mode.py worktree-install --path .kiro/worktrees/issue-<X>` from the
+    session's directory, as its own command, before any other command runs in the worktree (step 3's venv included)
+    and before any delegate is dispatched for it. It prints `committed` or `not-installed` → no step runs, as today.
+    If `get` or the step exits non-zero, run no other command in the worktree and dispatch no delegate for it: remove
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+............................................F.F.....                     [100%]
+================================== FAILURES ===================================
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: in order] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: in order does not run the Kiro step as design C2 states it:
+E     does not say 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>'
+E     does not say ('git worktree add .kiro/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main>', 'python scripts/install_mode.py get', 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>', 'Resolve and record') in their order
+E   assert not ["does not say 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>'", "doe...nstall_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>', 'Resolve and record') in their order"]
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step does not run the Kiro step as design C2 states it:
+E     no sentence holds ('no-commit', 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>', "from the session's directory", 'before any other command', 'delegate') in their order
+E   assert not ['no sentence holds (\'no-commit\', \'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>\', "from the session\'s directory", \'before any other command\', \'delegate\') in their order']
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: in order]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step]
+======================== 2 failed, 50 passed in 5.75s =========================
+tests_exit=1
+## restored (empty diff stat follows)

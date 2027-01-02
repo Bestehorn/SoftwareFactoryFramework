@@ -124,7 +124,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   files under `.claude/hooks/`, the hidden `scripts/` entries and `.claude/rules/` (on Windows also
   `.claude/settings.local.json`, its temp variables naming the worktree's `tmp/os-temp`) into that linked worktree,
   regular files only, every reason judged before the first write and a failed write undone, so a plain
-  `git worktree remove` takes the copies with it. In the no-commit mode (issue #180)
+  `git worktree remove` takes the copies with it; `--client kiro` (issue #196) carries `.kiro/hooks-bin/`, the hidden
+  `scripts/` entries, `.kiro/steering/` and `.kiro/FRAMEWORK_COMMIT`, with no local settings file. In the no-commit
+  mode (issue #180)
   `run_checks.py` judges the target by its own
   configuration with the hidden paths excluded (`ruff-check`, `ruff-format`, `mypy`, `bandit`; `detect-secrets` scans
   the tracked files that are no framework file against a copy of `.secrets.baseline` in `reports/`) and the framework

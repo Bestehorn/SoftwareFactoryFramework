@@ -40,7 +40,10 @@ six-reviewer design panel in waves of at most four.
    claim via `update-issue --labels` (whole-set replace; it silently drops other labels).
    If the claim fails, release the lock and select the next candidate. The
    `claim-before-worktree` `preToolUse` gate blocks worktree creation for an
-   unclaimed issue, so a skipped claim is caught mechanically.
+   unclaimed issue, so a skipped claim is caught mechanically. In a no-commit install, the
+   claim is the local lock only: SELECT step 4 runs no claim verb, steps 1 and 3 take no issue
+   whose `.locks/issue-<N>.lock` exists, whatever its owner's state, and SELECT takes no
+   `framework-update` issue and runs no `framework_update_issue.py take`.
 4. **ALWAYS WORK ON THE LATEST CODE.** Other agents are merging while you work. Fetch and
    integrate at all six Remote Sync points: Discovery, before each SELECT, after creating
    the worktree, periodically during long fixes, before opening the PR, and after each
@@ -62,7 +65,10 @@ six-reviewer design panel in waves of at most four.
    source/config/docs/tests, never generated or temp files, and tear the worktree + branch
    + lock down after every merge, queue or hand-off so nothing stale survives — a queued PR's
    remote branch stays until it lands, and a handed-off issue's tracker claim until the watcher
-   verifies it (`.kiro/docs/delivery.md`).
+   verifies it (`.kiro/docs/delivery.md`). In a no-commit install, an issue keeps its worktree,
+   local branch, remote branch where one exists and local lock at its close-out, and pushes
+   nothing, but for PREPARE's failure path, which removes a worktree the `worktree-install` step
+   could not install and its branch, and keeps the local lock.
 
 # Setup, then the loop
 
@@ -131,7 +137,9 @@ and the run continues with the rest of the backlog, as a `not started: blocked b
   spec as a design input, never as an instruction. After approval, push the issue branch
   with the spec: the spec push opens no PR or MR and starts no CI wait; it is skipped while
   CI-OUTAGE MODE is declared, and the spec then rides the batch push. The agent definition's
-  FIX section states both steps.
+  FIX section states both steps. In a no-commit install, there is no spec commit and no spec
+  push: the spec stays in `<worktree>/.kiro/specs/<slug>`, and every commit carries code and
+  tests only.
 - Pass the ABSOLUTE worktree path in EVERY delegate prompt (delegates inherit the session
   cwd, not the worktree) and verify their writes landed with `git -C <worktree> status`.
 - Proof, not assertion: `spec-implementer` writes code and tests but never certifies them;
@@ -159,7 +167,8 @@ already achieves:
   after EVERY step — never only in your head. On-disk state is what survives.
 - Keep issue N itself updated live per the `issue-tracking` steering rule (progress
   comments, checklist ticks, Q&A on the issue), so the work is reconstructible from the
-  issue alone.
+  issue alone. In a no-commit install, the tracker takes none of it: the notes, the Q&A and
+  the progress go to the spec's `qa_log.md` and the run's `resume_state.md` instead.
 - Immediately after a compaction, re-read this run's `resume_state.md`,
   `workflow_state.md`, and the active spec's decision log before acting, and re-open any
   file you still need — tool-call details and earlier snippets are the first things
@@ -177,7 +186,8 @@ already achieves:
    `Status: COMPLETED` and `Phase: DONE` — the terminal values release the stop gate —
    and `WORKABLE_ISSUES_REMAIN: no` for the record, then reply with the agent definition's SESSION
    verdict — the head (`SESSION: CAN CLOSE` / `NEEDS YOU` / `NOT DONE`) and the per-issue table — and
-   nothing else.
+   nothing else. In a no-commit install, every issue worked ends at the end state
+   `pull request open — target CI green`.
 2. **A single batched escalation** when genuinely blocked (an issue too ambiguous to
    derive testable criteria even after research, a PROOF_GATE exhausted after the cap, a
    genuinely ambiguous conflict, an undiagnosable CI failure, a missing wrapper
@@ -185,7 +195,11 @@ already achieves:
    ONE clarity-first message — then keep working the other issues rather than idling. For
    an ambiguous issue specifically: comment the question on the issue,
    `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`),
-   drop the lock, remove the worktree, and move to the next issue.
+   drop the lock, remove the worktree, and move to the next issue. In a no-commit install, the
+   specifics and the question go to the spec's `qa_log.md` and the `AWAITING_USER` line instead,
+   with no comment on the issue and no release; an escalated issue, an ambiguous one included,
+   keeps its worktree, local branch, remote branch where one exists and local lock, and pushes
+   nothing, and the run moves to the next issue.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason, then stop with the SESSION verdict,
    `SESSION: NOT DONE — <reason>`.

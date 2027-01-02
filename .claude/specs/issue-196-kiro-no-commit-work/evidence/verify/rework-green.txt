@@ -1,0 +1,27 @@
+# rework green: the strengthened module and every test/ module that reads clients/kiro/agents/issue-work-orchestrator.md, the texts as at HEAD
+## client texts against HEAD (empty diff stat follows)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_no_ai_attribution_rule.py test/test_remote_sync_texts.py test/test_selection_dependencies.py test/test_wrapper_verb_instructions.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_companion_texts.py test/test_worktree_install_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [964 items]
+
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 29%]
+........................................................................ [ 37%]
+........................................................................ [ 44%]
+........................................................................ [ 52%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 74%]
+........................................................................ [ 82%]
+........................................................................ [ 89%]
+........................................................................ [ 97%]
+............................                                             [100%]
+============================ 964 passed in 15.26s =============================
+tests_exit=0

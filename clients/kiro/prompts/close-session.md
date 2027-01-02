@@ -45,6 +45,19 @@ label of your own devising (a state file under an invented name is found only th
 gates until it is repaired). With no registry entry at all, your scope is the current working
 tree.
 
+**In a no-commit install** (where `python scripts/install_mode.py get` prints `no-commit`), these
+replace the parts of the steps they name; every other part reads as written:
+- Step 1's done is the end state, `pull request open — target CI green`.
+- Step 2 reads nothing; its row is `no-commit: the tracker list is the maintainers'`.
+- Step 3 runs no `framework_update_issue.py file`.
+- Step 4's remedy for an unignored never-commit file is `python scripts/install_mode.py exclude <entry>`,
+  in place of a `.gitignore` entry.
+- Step 6 keeps the worktree, the local branch, the remote branch where one exists and the local lock,
+  pushes nothing and releases no claim; its row is ✅ `kept for open PR #<n>`, ✅
+  `kept: disclosure stop, no pull request` after a disclosure stop, or ✅
+  `kept: escalated, no pull request` after an escalation.
+- Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
+
 **The reply is a FIXED FORM, not a write-up.** Everything you find lands in one cell of the
 nine-row table in "Output" — one row per step below, in that order, with a ✅/❌ and at most
 60 characters of detail. There is no preamble, no narration of what you are about to check,
@@ -231,9 +244,12 @@ the deciding number).
    verifies it; release only this run's local lock. Never leave anything running to watch an issue
    or a deploy. Tear down a
    per-worktree venv FIRST if one exists (locked DLLs otherwise block removal on Windows);
-   `git worktree remove` plain, `--force` only after confirming no uncommitted work would be
-   lost; then delete the branch and verify with `git worktree list` and that
-   `.kiro/worktrees/issue-<N>/` is gone.
+   `git worktree remove` plain (this removal is not run in the no-commit mode, which keeps the
+   worktree, as the no-commit install block above says; where a no-commit worktree is removed, the
+   removal takes its carried install with it, every carried path being excluded, so the plain
+   removal succeeds), `--force` only after confirming no uncommitted work would be lost; then
+   delete the branch and verify with `git worktree list` and that `.kiro/worktrees/issue-<N>/` is
+   gone.
    Derive your claim set mechanically from evidence this run wrote — its
    `.locks/issue-<N>.lock` owner records, its registry entry, its `issue_queue.md` — **never
    from topical adjacency** (an issue split out of yours, or one whose title resembles yours,
@@ -346,7 +362,7 @@ is the exact count of ❌ rows.
 worked or filed, ascending by number, `- none` if there were none:
 
 ```
-- #<n> <worked → closed | worked → landed, deploy check pending | worked → left open | filed> — <≤70 chars: MR, evidence, or why>
+- #<n> <worked → closed | worked → landed, deploy check pending | worked → pull request open, target CI green | worked → left open | filed> — <≤70 chars: MR, evidence, or why>
 ```
 
 One line each, no sub-bullets, no grouping headers. An unticked task item that legitimately

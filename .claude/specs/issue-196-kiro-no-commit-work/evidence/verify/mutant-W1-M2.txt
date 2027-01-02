@@ -1,0 +1,210 @@
+# mutant W1-M2: DISPATCHER_OF maps kiro to the Claude dispatcher .claude/hooks/hooks.py
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index fa745e1..48a34d9 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -476,7 +476,7 @@ KIRO_HOOKS_RELATIVE = f"{KIRO_DIR_NAME}/hooks-bin"
+ KIRO_DISPATCHER_RELATIVE = f"{KIRO_HOOKS_RELATIVE}/kiro_hooks.py"
+ KIRO_STEERING_RELATIVE = f"{KIRO_DIR_NAME}/steering"
+ #: Each client to the dispatcher R4 requires in the main checkout, relative to the root, as `MARKER_OF` maps a client.
+-DISPATCHER_OF: Mapping[str, str] = {CLIENT_CLAUDE: DISPATCHER_RELATIVE, CLIENT_KIRO: KIRO_DISPATCHER_RELATIVE}
++DISPATCHER_OF: Mapping[str, str] = {CLIENT_CLAUDE: DISPATCHER_RELATIVE, CLIENT_KIRO: DISPATCHER_RELATIVE}
+ 
+ # --- The command line -----------------------------------------------------------------------------------------------
+ CMD_GET = "get"
+## unit module
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree_kiro.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [27 items]
+
+FFFF.F.............FFFF..F.                                              [100%]
+================================== FAILURES ===================================
+_ test_the_kiro_form_refuses_a_main_checkout_without_kiro_hooks[a-kiro-install-without-kiro-hooks] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1081: in test_the_kiro_form_refuses_a_main_checkout_without_kiro_hooks
+    assert problems == [], f"{problems}: {outcome}"
+E   AssertionError: ['a reason names .kiro/hooks-bin/kiro_hooks.py', 'no line names .claude/hooks/hooks.py']: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39654\\popen-gw1\\test_the_kiro_form_refuses_a_m0\\target holds no such file, so it holds no install to carry',))
+E   assert ['a reason na...oks/hooks.py'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33ma reason names .kiro/hooks-bin/kiro_hooks.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw1\test_the_kiro_form_refuses_a_m0\target holds no such file, so it holds no install to carry
+________ test_the_kiro_form_carries_every_hidden_file_and_nothing_else ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree_kiro.py:933: in test_the_kiro_form_carries_every_hidden_file_and_nothing_else
+    @hypothesis.given(layout=kiro_layouts())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_worktree_kiro.py:961: in test_the_kiro_form_carries_every_hidden_file_and_nothing_else
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\kiro-worktree-install-property0\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\kiro-worktree-install-property0\\target holds no such file, so it holds no install to carry',)).code
+E   Failing explicit example: test_the_kiro_form_carries_every_hidden_file_and_nothing_else(
+E       property_world=<src.payload.test.test_install_mode_worktree_kiro.KiroStepWorld object at 0x000001DA4D754D70>,
+E       layout=HiddenLayout(files=(('.kiro/hooks-bin/kiro_hooks.py', b''),
+E         ('.kiro/hooks-bin/CONTRACT_VERSION',
+E          b'# .kiro/hooks-bin/CONTRACT_VERSION\r\n'),
+E         ('.kiro/hooks-bin/hooklib.py', b'# .kiro/hooks-bin/hooklib.py\r\n'),
+E         ('.kiro/hooks-bin/hooks.py', b'# .kiro/hooks-bin/hooks.py\r\n'),
+E         ('.kiro/hooks-bin/tests/test_hooks.py',
+E          b'# .kiro/hooks-bin/tests/test_hooks.py\r\n'),
+E         ('.kiro/hooks-bin/gates/gate_claim.py',
+E          b'# .kiro/hooks-bin/gates/gate_claim.py\r\n'),
+E         ('.kiro/steering/coding-standards.md',
+E          b'# .kiro/steering/coding-standards.md\r\n'),
+E         ('.kiro/steering/no-guessing.md',
+E          b'# .kiro/steering/no-guessing.md\r\n'),
+E         ('.kiro/steering/topics/testing.md',
+E          b'# .kiro/steering/topics/testing.md\r\n'),
+E         ('.kiro/FRAMEWORK_COMMIT', b'# .kiro/FRAMEWORK_COMMIT\r\n'),
+E         ('scripts/install_mode.py', b'# scripts/install_mode.py\r\n'),
+E         ('scripts/framework_settings.py',
+E          b'# scripts/framework_settings.py\r\n'),
+E         ('scripts/run_tests.py', b'# scripts/run_tests.py\r\n'),
+E         ('scripts/github_api/__init__.py',
+E          b'# scripts/github_api/__init__.py\r\n'),
+E         ('scripts/github_api/commands/create_issue.py',
+E          b'# scripts/github_api/commands/create_issue.py\r\n'),
+E         ('scripts/local_helper.py', b'# scripts/local_helper.py\r\n'),
+E         ('.kiro/hooks-bin/__pycache__/hooks.cpython-39.pyc',
+E          b'# .kiro/hooks-bin/__pycache__/hooks.cpython-39.pyc\r\n'),
+E         ('.kiro/hooks-bin/tests/__pycache__/test_hooks.cpython-39.pyc',
+E          b'# .kiro/hooks-bin/tests/__pycache__/test_hooks.cpython-39.pyc\r\n'),
+E         ('scripts/__pycache__/install_mode.cpython-39.pyc',
+E          b'# scripts/__pycache__/install_mode.cpython-39.pyc\r\n'),
+E         ('scripts/github_api/__pycache__/__init__.cpython-39.pyc',
+E          b'# scripts/github_api/__pycache__/__init__.cpython-39.pyc\r\n'),
+E         ('.kiro/agents/issue-work-orchestrator.md',
+E          b'# the orchestrator of the install\n'),
+E         ('.kiro/prompts/auto-work.md', b'# the auto-work prompt\n'),
+E         ('.kiro/docs/run-identity.md', b'# the run identity\n'),
+E         ('.kiro/specs/feature-a/requirements.md',
+E          b'# Requirements of feature-a\n'),
+E         ('.kiro/agent-state/spec-conductor/resume_state.md',
+E          b'Phase: IMPLEMENT\n'),
+E         ('.kiro/settings/mcp.json', b'{"mcpServers": {}}\n'),
+E         ('.kiro/hooks/run-tests.kiro.hook', b'{"name": "run the tests"}\n'),
+E         ('.kiro/worktrees/notes-beside-the-worktrees.md',
+E          b'# a note beside the worktrees\n'),
+E         ('credentials/github-pat.txt', b'not-a-real-token\n'),
+E         ('config/framework.json', b'{"update": {"mode": "ask"}}\n')),
+E        script_entries=('scripts/run_tests.py',
+E         'scripts/github_api',
+E         'scripts/install_mode.py')),
+E   )
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw0\kiro-worktree-install-property0\target holds no such file, so it holds no install to carry
+_ test_the_kiro_form_refuses_a_main_checkout_without_kiro_hooks[only-the-claude-dispatcher] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1066: in test_the_kiro_form_refuses_a_main_checkout_without_kiro_hooks
+    assert_status(outcome=outcome, code=EXIT_ERROR, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39654/popen-gw1/test_the_kiro_form_refuses_a_m1/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39654/popen-gw1/test_the_kiro_form_refuses_a_m1/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+_ test_the_kiro_form_prints_each_placed_path_then_installed[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:998: in test_the_kiro_form_prints_each_placed_path_then_installed
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\test_the_kiro_form_prints_each0\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\test_the_kiro_form_prints_each0\\target holds no such file, so it holds no install to carry',)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw0\test_the_kiro_form_prints_each0\target holds no such file, so it holds no install to carry
+_ test_the_kiro_form_prints_each_placed_path_then_installed[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:998: in test_the_kiro_form_prints_each_placed_path_then_installed
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\test_the_kiro_form_prints_each1\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\test_the_kiro_form_prints_each1\\target holds no such file, so it holds no install to carry',)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw0\test_the_kiro_form_prints_each1\target holds no such file, so it holds no install to carry
+_____ test_a_failed_kiro_write_undoes_every_write[a-write-of-other-bytes] _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1344: in test_a_failed_kiro_write_undoes_every_write
+    assert problems == [], f"{problems}: {outcome}; written before it {earlier}; changed {changed}"
+E   AssertionError: ['the failing file reached once', 'another planned file written before it', 'a line names the failing path', 'the last line says nothing placed remains in the worktree']: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39654\\popen-gw1\\test_a_failed_kiro_write_undoe0\\target holds no such file, so it holds no install to carry',)); written before it []; changed []
+E   assert ['the failing...the worktree'] == []
+E     
+E     Left contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mthe failing file reached once[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw1\test_a_failed_kiro_write_undoe0\target holds no such file, so it holds no install to carry
+______ test_a_failed_kiro_write_undoes_every_write[a-write-that-raises] _______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1344: in test_a_failed_kiro_write_undoes_every_write
+    assert problems == [], f"{problems}: {outcome}; written before it {earlier}; changed {changed}"
+E   AssertionError: ['the failing file reached once', 'another planned file written before it', 'a line names the failing path', 'a line names the settings error', 'the last line says nothing placed remains in the worktree']: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39654\\popen-gw0\\test_a_failed_kiro_write_undoe0\\target holds no such file, so it holds no install to carry',)); written before it []; changed []
+E   assert ['the failing...the worktree'] == []
+E     
+E     Left contains 5 more items, first extra item: [0m[33m'[39;49;00m[33mthe failing file reached once[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw0\test_a_failed_kiro_write_undoe0\target holds no such file, so it holds no install to carry
+_ test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree[settings-read-from-the-main-checkout] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1372: in test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw1\\test_the_kiro_form_needs_no_cl0\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw1\\test_the_kiro_form_needs_no_cl0\\target holds no such file, so it holds no install to carry',)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw1\test_the_kiro_form_needs_no_cl0\target holds no such file, so it holds no install to carry
+_ test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1372: in test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\test_the_kiro_form_needs_no_cl0\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw0\\test_the_kiro_form_needs_no_cl0\\target holds no such file, so it holds no install to carry',)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw0\test_the_kiro_form_needs_no_cl0\target holds no such file, so it holds no install to carry
+________ test_the_client_option_takes_claude_by_default_or_kiro[kiro] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1504: in test_the_client_option_takes_claude_by_default_or_kiro
+    assert_status(outcome=outcome, code=case.code, module=module, names=case.names)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw1\\test_the_client_option_takes_c1\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39654\\popen-gw1\\test_the_client_option_takes_c1\\target holds no such file, so it holds no install to carry',)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39654\popen-gw1\test_the_client_option_takes_c1\target holds no such file, so it holds no install to carry
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_refuses_a_main_checkout_without_kiro_hooks[a-kiro-install-without-kiro-hooks]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_carries_every_hidden_file_and_nothing_else
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_refuses_a_main_checkout_without_kiro_hooks[only-the-claude-dispatcher]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_prints_each_placed_path_then_installed[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_prints_each_placed_path_then_installed[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_failed_kiro_write_undoes_every_write[a-write-of-other-bytes]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_failed_kiro_write_undoes_every_write[a-write-that-raises]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_client_option_takes_claude_by_default_or_kiro[kiro]
+================== 10 failed, 17 passed in 62.08s (0:01:02) ===================
+unit_exit=1
+## restored (empty diff stat follows)
+exit=done

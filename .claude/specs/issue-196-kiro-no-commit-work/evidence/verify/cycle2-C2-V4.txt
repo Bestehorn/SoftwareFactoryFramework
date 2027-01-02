@@ -1,0 +1,37 @@
+# cycle 2 C2-V4: PR step 6's GitHub sentence awaits only the newest run of the listing, not each run (AC-5.3); the 8 modules reading the Kiro orchestrator
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..f7a94d1 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -324,7 +324,7 @@ of it applies, and every phase reads as written.
+ - **PR step 5.** Not run. No `approve-pr`, `merge-pr`, `enqueue-pr`, `record-landing` or `check-handoff` runs, and
+   neither delivery setting is read.
+ - **PR step 6.** The CI of the head (`git -C <worktree> rev-parse HEAD`):
+-  - The first listing comes once the pull request is open. GitHub: `ci runs --sha <full SHA>`, each run awaited with
++  - The first listing comes once the pull request is open. GitHub: `ci runs --sha <full SHA>`, the newest run awaited with
+     `wait-run <id> --timeout-seconds 540`. GitLab: `mr checks <iid>`, the newest pipeline of each `ref` awaited with
+     `pipeline wait <id> --timeout-seconds 540`, a listing taken after a push leaving out every pipeline a listing
+     taken before that push held.
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_companion_texts.py test/test_selection_dependencies.py test/test_remote_sync_texts.py test/test_wrapper_verb_instructions.py test/test_worktree_install_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [766 items]
+
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+..............................................                           [100%]
+============================ 766 passed in 11.17s =============================
+tests_exit=0
+## restored (empty diff stat follows)

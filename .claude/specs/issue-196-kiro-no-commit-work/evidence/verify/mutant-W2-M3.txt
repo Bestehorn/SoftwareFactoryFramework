@@ -1,0 +1,53 @@
+# mutant W2-M3: Rule 8's capabilities sentence names the Kiro work session (#196) again (AC-6.5)
+diff --git a/prompts/setup-kiro.txt b/prompts/setup-kiro.txt
+index 1c593cb..643387c 100644
+--- a/prompts/setup-kiro.txt
++++ b/prompts/setup-kiro.txt
+@@ -424,7 +424,7 @@ clone, a `core.hooksPath` that no longer names the framework hook directory, or
+ by an unanchored or glob line, such as `scripts/__pycache__/`.
+ 
+ The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each
+-as not yet available: the update of this install (#195).
++as not yet available: the Kiro work session (#196) and the update of this install (#195).
+ 
+ **The disclosure question**, in the five-line shape of `continuous-work.md` (Part 8.33), goes in the
+ one message of Rule 7 when Rule 7 asks the install-mode question, and applies only to a `no-commit`
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [55 items]
+
+.............................................F...F.....                  [100%]
+================================== FAILURES ===================================
+____________ test_rule_8_names_the_capabilities_not_yet_available _____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:895: in test_rule_8_names_the_capabilities_not_yet_available
+    assert issues == sorted(CAPABILITY_ISSUES), (
+E   AssertionError: AC-2.9, issue #196 AC-6.5: the sentence 'The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the Kiro work session (#196) and the update of this install (#195).' names the issues [195, 196], expected exactly [195] (design #194 DL-009, issue #196 DL-007)
+E   assert [195, 196] == [195]
+E     
+E     Left contains one more item: [0m[94m196[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1462: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
+E   AssertionError: AC-2.6, AC-2.9, #231 AC-4: prompts/setup-kiro.txt Rule 8 is not the text reviewed against design #194 D5 (RULE_8_TEXT). The text is the contract: re-review the change against design #194 D5 and update RULE_8_TEXT.
+E     first differing sentence, reviewed: 'The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the update of this install (#195).'
+E     first differing sentence, found:    'The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the Kiro work session (#196) and the update of this install (#195).'
+E   assert '### Rule 8: ...lists it. ```' == '### Rule 8: ...lists it. ```'
+E     
+E     Skipping 8340 identical leading characters in diff, use -v to show
+E     [0m[91m- able: the update of this install (#195). **The disclosure question**, in the five-line shape of `continuous-work.md` (Part 8.33), goes in the one message of Rule 7 when Rule 7 asks the install-mode question, and applies only to a `no-commit` answer. Where Rule 7's `install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`, run the same way, prints `unasked`, it is asked without Rule 7's question, in one message with Rule 6's question where that is asked too. The answer is r...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_names_the_capabilities_not_yet_available
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8]
+======================== 2 failed, 53 passed in 6.09s =========================
+tests_exit=1
+## restored (empty diff stat follows)

@@ -1,0 +1,67 @@
+# mutant W1-M3: the local-settings step runs for the Kiro form too (the client condition dropped)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index fa745e1..530a37d 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2573,7 +2573,7 @@ def _carried_sources(*, request: WorktreeRequest, problems: List[str]) -> Tuple[
+         )
+         kept = (_source(main=main, base=base, relative=name, hidden=hidden, problems=problems) for name in found.files)
+         files.extend(carried for carried in kept if carried is not None)
+-    if request.client != CLIENT_CLAUDE or not LOCAL_SETTINGS_PER_WORKTREE:
++    if not LOCAL_SETTINGS_PER_WORKTREE:
+         return roots, files
+     settings = _settings_source(main=main, base=base, hidden=hidden, worktree=request.worktree, problems=problems)
+     if settings is not None:
+## unit module
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree_kiro.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [27 items]
+
+...................F..F...F                                              [100%]
+================================== FAILURES ===================================
+_ test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree[settings-kept-with-the-worktree] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1372: in test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=("worktree-install: .claude/settings.local.json: the main checkout D:\\Users\\b..._no_cl1\\target holds no such file, whose registration and permissions the worktree's own local settings file takes",))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=("worktree-install: .claude/settings.local.json: the main checkout D:\\Users\\b..._no_cl1\\target holds no such file, whose registration and permissions the worktree's own local settings file takes",)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/settings.local.json: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39657\popen-gw1\test_the_kiro_form_needs_no_cl1\target holds no such file, whose registration and permissions the worktree's own local settings file takes
+________ test_the_client_option_takes_claude_by_default_or_kiro[kiro] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1504: in test_the_client_option_takes_claude_by_default_or_kiro
+    assert_status(outcome=outcome, code=case.code, module=module, names=case.names)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=("worktree-install: .claude/settings.local.json: the main checkout D:\\Users\\b...akes_c2\\target holds no such file, whose registration and permissions the worktree's own local settings file takes",))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=("worktree-install: .claude/settings.local.json: the main checkout D:\\Users\\b...akes_c2\\target holds no such file, whose registration and permissions the worktree's own local settings file takes",)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/settings.local.json: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39657\popen-gw1\test_the_client_option_takes_c2\target holds no such file, whose registration and permissions the worktree's own local settings file takes
+_ test_the_kiro_form_prints_each_placed_path_then_installed[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:998: in test_the_kiro_form_prints_each_placed_path_then_installed
+    assert_status(outcome=outcome, code=EXIT_OK, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=("worktree-install: .claude/settings.local.json: the main checkout D:\\Users\\b...s_each1\\target holds no such file, whose registration and permissions the worktree's own local settings file takes",))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=("worktree-install: .claude/settings.local.json: the main checkout D:\\Users\\b...s_each1\\target holds no such file, whose registration and permissions the worktree's own local settings file takes",)).code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:3011 worktree-install: .claude/settings.local.json: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39657\popen-gw0\test_the_kiro_form_prints_each1\target holds no such file, whose registration and permissions the worktree's own local settings file takes
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_needs_no_claude_path_and_writes_only_the_worktree[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_client_option_takes_claude_by_default_or_kiro[kiro]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_prints_each_placed_path_then_installed[settings-kept-with-the-worktree]
+================== 3 failed, 24 passed in 130.78s (0:02:10) ===================
+unit_exit=1
+## restored (empty diff stat follows)
+exit=done

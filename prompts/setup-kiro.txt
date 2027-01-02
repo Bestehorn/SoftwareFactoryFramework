@@ -409,7 +409,7 @@ without an entry.
 | Parts 7.0 to 7.4: the CI jobs | skipped: #196 |
 | Part 7.5: the steward, its workflows, the delivery keys of `config/framework.json`, the labels, the bootstrap pull requests | skipped: #196 |
 | PART 8: the steering files and 8.25's `docs/ci-capacity-ladder.md` | untracked only: `native-tools-over-shell.md` (8.37) holds the search bullet below |
-| PART 8A: `.kiro/agents/`, `.kiro/specs/_workflow/phases/`, `.kiro/docs/`, `.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted |
+| PART 8A: `.kiro/agents/`, `.kiro/specs/_workflow/phases/`, `.kiro/docs/`, `.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted, and `.kiro/agents/issue-work-orchestrator.json` is written without the `\\.gitignore` entry of its `toolsSettings.write.allowedPaths` |
 | PART 9: `.kiro/hooks/` and `git-workflow-shared.md` (9.4) | untracked only: 9.4's Step A holds the remedy below |
 | PART 9: the migration from `.clinerules/workflows/` | untracked only: the hooks are written under `.kiro/hooks/`; `.clinerules/workflows/` is not deleted, and "Files preserved (existing)" lists it |
 | PARTS 10, 11: `.kiro/specs/templates/`, `.vscode/settings.json`, `.kiro/settings.json` | untracked only |
@@ -424,7 +424,7 @@ clone, a `core.hooksPath` that no longer names the framework hook directory, or 
 by an unanchored or glob line, such as `scripts/__pycache__/`.
 
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each
-as not yet available: the Kiro work session (#196) and the update of this install (#195).
+as not yet available: the update of this install (#195).
 
 **The disclosure question**, in the five-line shape of `continuous-work.md` (Part 8.33), goes in the
 one message of Rule 7 when Rule 7 asks the install-mode question, and applies only to a `no-commit`
@@ -3340,9 +3340,10 @@ check/test reports written by `scripts/run_checks.py` and `scripts/run_tests.py`
 (`reports/`), venvs (`venv/`, `.venv/`), editor/OS cruft, secrets/credentials, anything
 under `tmp/`, generated version files (`src/_version.py`), and per-run agent state
 (`.kiro/agent-state/`, `.kiro/worktrees/`). If a never-commit file is not already
-ignored, ADD it to `.gitignore` rather than leaving it untracked. Never `git add -A`
-blindly — committing often (`ci-owns-the-test-suite.md`) is encouraged and is NOT a
-licence to skip this classification.
+ignored, ADD it to `.gitignore` rather than leaving it untracked; in a no-commit install,
+an anchored entry in the clone's exclude file (`python scripts/install_mode.py exclude <entry>`)
+instead. Never `git add -A` blindly — committing often (`ci-owns-the-test-suite.md`) is
+encouraged and is NOT a licence to skip this classification.
 
 ## Worktrees and branches
 - Per-issue/per-task worktrees and branches are EPHEMERAL: when work reaches a
@@ -3351,6 +3352,10 @@ licence to skip this classification.
   nothing is unpushed (`git log origin/<branch>..<branch>` empty); a queued PR's
   REMOTE branch stays until it lands (deleting it would close the PR — `delivery.md`
   §3), and under the merge steward only the steward writes the trunk. The clean end-state is **per run**.
+  A no-commit issue keeps its worktree, local branch, remote branch where one exists and
+  local lock at its close-out, a disclosure stop and an escalation included, and pushes
+  nothing, but for PREPARE's failure path, which removes a worktree the step could not
+  install and its branch, and keeps the local lock.
 - **Do NOT move the shared local `main` branch.** When multiple runs may share one
   clone, a run NEVER `git checkout main`s or fast-forwards local `main`. Fetch and
   base new worktrees on `origin/<main>`, and verify merges with
@@ -3400,7 +3405,9 @@ work are kept ON THE ISSUE, updated at every phase transition.
 
 **Best-effort + graceful degradation:** trackers differ (GitHub, GitLab, …); use
 whatever the wrapper/host supports and skip absent optional fields cleanly (note it in
-the log) — never treat a missing optional field as a blocker.
+the log) — never treat a missing optional field as a blocker; in a no-commit install the
+target's tracker takes no write: the claim is the local lock, and the notes, questions and
+answers go to the spec's `qa_log.md` and the run's `resume_state.md`.
 
 - **Checklists:** when filing an issue whose work decomposes, INCLUDE a structured
   task-list checklist; during implementation, tick items off via the wrapper as each
@@ -3551,7 +3558,9 @@ existing issue instead of opening a sibling. **One observation → at most one i
 
 **Route every filing through the `issue-intake-agent`** rather than calling the tracker
 yourself; call the wrapper's `create-issue` / `issue create` directly only when intake is
-unavailable, and then produce the same body.
+unavailable, and then produce the same body. In a no-commit install the filing gate
+(`issue-filing-gate`, `gate_filing.HOOK`, run by `kiro_hooks.py`) refuses every create, and
+a ledger row stays uncommitted in the hidden ledger.
 
 **Mandatory provenance lines in every filed body** (the `preToolUse` gate
 `.kiro/hooks-bin/kiro-issue-filing-gate` blocks a create call without them):
@@ -4495,9 +4504,10 @@ terminal state, declaring void any instruction to interrupt, check in, summarize
 input. It is the bandaid for the behavior that the `continuous-work` steering rule (Part
 8.33) is meant to prevent — needing it often means that rule is not loaded or not honored.
 For a fully autonomous re-run the user can wrap it in Kiro's own loop:
-`/goal continue to work until the current issue is implemented and closed` (default 5
-iterations, `--max` to raise). `/goal` is recognized only at the start of user input, so it
-cannot be invoked from inside a prompt file.
+`/goal continue to work until the current issue is implemented and closed` (in a no-commit
+install, `/goal continue to work until the current issue is at pull request open — target CI green`
+in its place; default 5 iterations, `--max` to raise). `/goal` is recognized only at the start
+of user input, so it cannot be invoked from inside a prompt file.
 
 Then, with the `issue-work-orchestrator` agent active, type `@auto-work`. It runs the whole
 backlog with no questions and no intermediate reports: the five non-negotiables are
@@ -4507,7 +4517,9 @@ Sync at all six points, each sync also test-merging the issue branch with
 `git merge-tree --write-tree` against every other claimed issue's pushed branch, fresh
 issue list per iteration, every conflict to
 `code-merge-reviewer`), (5) one worktree per issue under `.kiro/worktrees/issue-<N>/` with
-full teardown. Non-negotiable #2 is enforced mechanically by `issue-loop-gate` (the CLI
+full teardown. In a no-commit install, the claim is the local lock, and each issue ends at
+`pull request open — target CI green`, the maintainers merging, in place of the merge and
+close. Non-negotiable #2 is enforced mechanically by `issue-loop-gate` (the CLI
 `stop` hook), which blocks turn-end while the run has claimed tracked work and has recorded
 no release — subject to its deliberate eight-block safety valve (`KIRO_STOP_BLOCK_CAP`),
 after which the run must be re-launched to continue.
@@ -4763,7 +4775,9 @@ IDE has no `@prompt` invocation, so a `userTriggered` hook is the button.
 - description: "Work the open-issue backlog fully autonomously and without
   stopping: claim each issue in-progress on pick, work it in its own git
   worktree off the latest origin/main, spec-review where needed, PR, CI,
-  merge, close, repeat."
+  merge, close, repeat. In a no-commit install, the claim is the local lock,
+  and each issue ends at pull request open — target CI green, the maintainers
+  merging, in place of the merge and close."
 - trigger: `userTriggered`
 - action: `askAgent`
 - prompt: "Switch to the `issue-work-orchestrator` agent. Read
@@ -4779,8 +4793,11 @@ IDE has no `@prompt` invocation, so a `userTriggered` hook is the button.
   against every other claimed issue's pushed branch, fresh issue list every
   iteration, every conflict delegated to `code-merge-reviewer`); one git
   worktree per issue under `.kiro/worktrees/issue-<N>/` with full
-  teardown and a clean local git. Do not stop when the context window
-  fills — compaction is automatic and you continue through it; your
+  teardown and a clean local git. In a no-commit install, the claim is the
+  local lock, and each issue ends at `pull request open — target CI green`,
+  the maintainers merging, in place of the merge and close. Do not stop
+  when the context window fills — compaction is automatic and you continue
+  through it; your
   obligation is to checkpoint `resume_state.md` and the issue itself
   after every step so nothing is lost, and to re-read that state
   immediately after a compaction. Stop only at DONE (no workable issue
@@ -4841,7 +4858,10 @@ a registered run its scope is simply the current working tree.
   standards (implemented, tested with the symptom-reproducing test passing and
   the suite green for the merged SHA from CI — or, under the merge steward, the
   PR LANDED, `check-handoff` passing and the hand-off note posted; a queued PR is not
-  done — documented)? (2) Is EVERY task
+  done — documented)? In a no-commit install, done is the end state
+  `pull request open — target CI green`, and the close-out keeps the worktree,
+  local branch, remote branch where one exists and local lock, and pushes
+  nothing. (2) Is EVERY task
   item on the issue done — counted mechanically from a fresh wrapper read of
   the issue, `- [ ]` vs `- [x]`, with every unticked item named? An unticked
   item is unfinished work unless the issue already recorded its deferral with a

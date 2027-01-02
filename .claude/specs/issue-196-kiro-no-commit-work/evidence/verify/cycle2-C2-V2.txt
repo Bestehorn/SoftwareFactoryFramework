@@ -1,0 +1,39 @@
+# cycle 2 C2-V2: missing opener; PR step 3's unasked bullet opens with 'When', its outcome unchanged (the case must fail, not pass)
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..fde433f 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -315,7 +315,7 @@ of it applies, and every phase reads as written.
+   - `not-required`: the push, then `create-pr` / `mr create`.
+   - `required`: no push and no pull request; the row `blocked: the target requires a disclosure`, with an
+     `AWAITING_USER` line naming the branch and the worktree.
+-  - `unasked`: no push and no pull request; the row `blocked: no disclosure answer recorded`, with an
++  - When `unasked`: no push and no pull request; the row `blocked: no disclosure answer recorded`, with an
+     `AWAITING_USER` line naming the branch, the worktree and the operator's command
+     `python scripts/install_mode.py set --mode no-commit --disclosure <required|not-required>`.
+   - Any other exit: no push and no pull request; the step stops, its standard error quoted in the `AWAITING_USER`
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [65 items]
+
+...............................................................F.        [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'unasked:'] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1056: in test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure
+    _assert_site(site=site, criteria=KT8_CRITERIA, claim="does not stop before the push as design C2 does")
+test\test_kiro_no_commit_work_texts.py:747: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT8, AC-5.2: clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'unasked:' does not stop before the push as design C2 does:
+E     0 sentences open with 'unasked:', expected exactly one
+E   assert not ["0 sentences open with 'unasked:', expected exactly one"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'unasked:']
+======================== 1 failed, 64 passed in 11.02s ========================
+tests_exit=1
+## restored (empty diff stat follows)

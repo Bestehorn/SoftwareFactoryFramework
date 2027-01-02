@@ -1,0 +1,44 @@
+# mutant W1-M4: worktree-install's --client defaults to kiro (UB-3, AC-1.5: claude is the default)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index fa745e1..a0dbf84 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2932,7 +2932,7 @@ def _parser() -> argparse.ArgumentParser:
+     worktree.add_argument(
+         OPTION_CLIENT,
+         choices=CLIENTS,
+-        default=CLIENT_CLAUDE,
++        default=CLIENT_KIRO,
+         help=f"the client whose install is carried: {CLIENT_CLAUDE} ({HOOKS_RELATIVE}/, the hidden scripts and "
+         f"{RULES_RELATIVE}/, the default) or {CLIENT_KIRO} ({KIRO_HOOKS_RELATIVE}/, the hidden scripts, "
+         f"{KIRO_STEERING_RELATIVE}/ and {KIRO_MARKER_RELATIVE}, no local settings file)",
+## unit module
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree_kiro.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [27 items]
+
+....................F......                                              [100%]
+================================== FAILURES ===================================
+________ test_the_client_option_takes_claude_by_default_or_kiro[none] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1504: in test_the_client_option_takes_claude_by_default_or_kiro
+    assert_status(outcome=outcome, code=case.code, module=module, names=case.names)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39663/popen-gw1/test_the_client_option_takes_c0/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39663/popen-gw1/test_the_client_option_takes_c0/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_client_option_takes_claude_by_default_or_kiro[none]
+================== 1 failed, 26 passed in 148.39s (0:02:28) ===================
+unit_exit=1
+## restored (empty diff stat follows)
+exit=done

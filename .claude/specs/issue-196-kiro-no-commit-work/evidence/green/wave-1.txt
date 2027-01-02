@@ -1,0 +1,82 @@
+# tasks: 1.3 (green)
+## command 1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_install_mode_worktree.py src/payload/test/test_install_mode_worktree_kiro.py src/payload/test/test_setup_hooks.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_run_checks_no_commit_e2e.py src/payload/test/test_github_wrapper_no_commit.py src/payload/test/test_github_wrapper_team_claims.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_team_claims.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1009 items]
+
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+====================== 1009 passed in 1371.29s (0:22:51) ======================
+exit=0
+## command 2
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_worktree_install_texts.py test/test_install_mode_agreement.py test/test_git_hooks.py test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py test/test_framework_install_layout.py test/test_framework_install_ci_job.py test/test_layout.py test/test_mypy_baseline.py src/hooks/tests/test_session_verdict.py src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_gate_filing.py src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1342 items]
+
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 96%]
+..............................................                           [100%]
+====================== 1342 passed in 818.70s (0:13:38) =======================
+exit=0
+## command 3
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 63 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [  7%]
+test\e2e_installer\e2e_companion.py .......                              [ 19%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 25%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [ 31%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 53%]
+test\e2e_installer\e2e_kiro_no_commit.py ......                          [ 63%]
+test\e2e_installer\e2e_kiro_worktree_install.py ....                     [ 69%]
+test\e2e_installer\e2e_no_commit_git_hooks.py ........                   [ 82%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [ 92%]
+test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+
+======================= 63 passed in 699.10s (0:11:39) ========================
+exit=0

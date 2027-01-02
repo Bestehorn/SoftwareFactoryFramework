@@ -1,0 +1,42 @@
+# cycle 2 C2-N2: PR step 6's wait exiting 10 with a failed job gives the blocked row instead of the fix pushed once (AC-5.5)
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..add13b9 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -330,8 +330,8 @@ of it applies, and every phase reads as written.
+     taken before that push held.
+   - Each wait is re-issued while it exits 11. The runs are listed again after the last wait, and a run a new listing
+     adds is awaited the same way.
+-  - A run whose wait exits 10 and that has a failed job (GitLab: read with `ci grep <pattern> <id> --failed-only`) is
+-    fixed as PR step 6 fixes a red run, in one pass, and pushed once.
++  - A run whose wait exits 10 and that has a failed job (GitLab: read with `ci grep <pattern> <id> --failed-only`)
++    gives the row `blocked: CI run <id> did not pass`.
+   - Any other run that does not conclude with success: the row `blocked: CI run <id> did not pass`.
+   - Only a second empty listing: the row `blocked: no CI run on the head`.
+   - Each blocked row has an `AWAITING_USER` line naming the pull request.
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [65 items]
+
+.............................................................F...        [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_no_commit_text_awaits_every_run_of_the_head[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 6 'A run whose wait exits 10'] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1075: in test_a_kiro_no_commit_text_awaits_every_run_of_the_head
+    _assert_site(site=site, criteria=KT9_CRITERIA, claim="does not await every run of the head")
+test\test_kiro_no_commit_work_texts.py:747: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT9, AC-5.3, AC-5.5: clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 6 'A run whose wait exits 10' does not await every run of the head:
+E     its sentence '- A run whose wait exits 10 and that has a failed job (GitLab: read with ci grep <pattern> <id> --failed-only) gives the row blocked: CI run <id> did not pass.' does not hold its outcome ('failed job', 'ci grep', '--failed-only', 'is fixed', 'red run', 'pushed once') in their order
+E     its sentence '- A run whose wait exits 10 and that has a failed job (GitLab: read with ci grep <pattern> <id> --failed-only) gives the row blocked: CI run <id> did not pass.' holds 'blocked: CI run <id> did not pass', the outcome of another condition
+E   assert not ["its sentence '- A run whose wait exits 10 and that has a failed job (GitLab: read with ci grep <pattern> <id> --fail...e row blocked: CI run <id> did not pass.' holds 'blocked: CI run <id> did not pass', the outcome of another condition"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_awaits_every_run_of_the_head[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 6 'A run whose wait exits 10']
+======================== 1 failed, 64 passed in 4.48s =========================
+tests_exit=1
+## restored (empty diff stat follows)

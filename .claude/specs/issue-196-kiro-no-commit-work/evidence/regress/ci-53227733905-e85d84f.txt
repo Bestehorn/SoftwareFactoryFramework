@@ -1,0 +1,26 @@
+$ python scripts/github_wrapper.py ci runs --sha e85d84f116c379cd485b22e63fba241eeb74c747
+run 53227733905, workflow ci, event pull_request, branch issue-196-kiro-no-commit-work
+
+$ python scripts/github_wrapper.py wait-run 53227733905 --timeout-seconds 540
+{"run_id": 53227733905, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53227733905"}
+exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53227733905
+164833257392   completed    success      forge-gitlab
+164833257569   completed    success      verify (tests)
+164833257620   completed    success      verify (types)
+164833257658   completed    success      verify (lint)
+164833257691   completed    success      installer-e2e (windows-latest)
+164833257711   completed    success      e2e
+164833257718   completed    success      verify (security)
+164833257797   completed    success      installer-e2e (ubuntu-latest)
+164833257805   completed    success      forge
+164837282184   completed    success      report
+
+$ python scripts/github_wrapper.py get-logs 53227733905   (lines quoted from the complete log)
+verify (tests):                   ====================== 12174 passed in 414.69s (0:06:54) =======================
+installer-e2e (ubuntu-latest):    test/e2e_installer/e2e_kiro_worktree_install.py ....                     [ 70%]
+installer-e2e (ubuntu-latest):    ============================= 64 passed in 37.90s ==============================
+installer-e2e (windows-latest):   test\e2e_installer\e2e_kiro_worktree_install.py ....                     [ 70%]
+installer-e2e (windows-latest):   ======================= 64 passed in 137.97s (0:02:17) ========================
+every CHECK SUMMARY line:         0 failed, 0 skipped

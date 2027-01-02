@@ -1,0 +1,218 @@
+# mutant W1-M1: the Kiro carried_roots drops .kiro/steering (KIRO_STEERING_RELATIVE)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index fa745e1..0144380 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2459,7 +2459,7 @@ def carried_roots(*, clone: Clone, client: str = CLIENT_CLAUDE) -> Tuple[str, ..
+     it), then `.claude/rules`. For `kiro` (issue #196 design C1): `.kiro/hooks-bin`, the same `scripts` entries
+     (`_hidden_scripts`), `.kiro/steering`, then `.kiro/FRAMEWORK_COMMIT`."""
+     if client == CLIENT_KIRO:
+-        return (KIRO_HOOKS_RELATIVE, *_hidden_scripts(clone=clone), KIRO_STEERING_RELATIVE, KIRO_MARKER_RELATIVE)
++        return (KIRO_HOOKS_RELATIVE, *_hidden_scripts(clone=clone), KIRO_MARKER_RELATIVE)
+     return (*_runtime_roots(clone=clone), RULES_RELATIVE)
+ 
+ 
+## unit module
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree_kiro.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [27 items]
+
+.F.F.F....F.FF.FF.........F                                              [100%]
+================================== FAILURES ===================================
+________ test_the_kiro_form_carries_every_hidden_file_and_nothing_else ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree_kiro.py:933: in test_the_kiro_form_carries_every_hidden_file_and_nothing_else
+    @hypothesis.given(layout=kiro_layouts())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_worktree_kiro.py:973: in test_the_kiro_form_carries_every_hidden_file_and_nothing_else
+    assert problems == [], f"{problems}: {layout}: {outcome}; placed {sorted(placed)}, expected {sorted(wanted)}"
+E   AssertionError: ['a placed line per carried path in plan order, then installed', "the worktree's untracked files are the carried set with its bytes"]: HiddenLayout(files=(('.kiro/hooks-bin/kiro_hooks.py', b''), ('.kiro/hooks-bin/CONTRACT_VERSION', b'# .kiro/hooks-bin/CONTRACT_VERSION\r\n'), ('.kiro/hooks-bin/hooklib.py', b'# .kiro/hooks-bin/hooklib.py\r\n'), ('.kiro/hooks-bin/hooks.py', b'# .kiro/hooks-bin/hooks.py\r\n'), ('.kiro/hooks-bin/tests/test_hooks.py', b'# .kiro/hooks-bin/tests/test_hooks.py\r\n'), ('.kiro/hooks-bin/gates/gate_claim.py', b'# .kiro/hooks-bin/gates/gate_claim.py\r\n'), ('.kiro/steering/coding-standards.md', b'# .kiro/steering/coding-standards.md\r\n'), ('.kiro/steering/no-guessing.md', b'# .kiro/steering/no-guessing.md\r\n'), ('.kiro/steering/topics/testing.md', b'# .kiro/steering/topics/testing.md\r\n'), ('.kiro/FRAMEWORK_COMMIT', b'# .kiro/FRAMEWORK_COMMIT\r\n'), ('scripts/install_mode.py', b'# scripts/install_mode.py\r\n'), ('scripts/framework_settings.py', b'# scripts/framework_settings.py\r\n'), ('scripts/run_tests.py', b'# scripts/run_tests.py\r\n'), ('scripts/github_api/__init__.py', b'# scripts/github_api/__init__.py\r\n'), ('scripts/github_api/commands/create_issue.py', b'# scripts/github_api/commands/create_issue.py\r\n'), ('scripts/local_helper.py', b'# scripts/local_helper.py\r\n'), ('.kiro/hooks-bin/__pycache__/hooks.cpython-39.pyc', b'# .kiro/hooks-bin/__pycache__/hooks.cpython-39.pyc\r\n'), ('.kiro/hooks-bin/tests/__pycache__/test_hooks.cpython-39.pyc', b'# .kiro/hooks-bin/tests/__pycache__/test_hooks.cpython-39.pyc\r\n'), ('scripts/__pycache__/install_mode.cpython-39.pyc', b'# scripts/__pycache__/install_mode.cpython-39.pyc\r\n'), ('scripts/github_api/__pycache__/__init__.cpython-39.pyc', b'# scripts/github_api/__pycache__/__init__.cpython-39.pyc\r\n'), ('.kiro/agents/issue-work-orchestrator.md', b'# the orchestrator of the install\n'), ('.kiro/prompts/auto-work.md', b'# the auto-work prompt\n'), ('.kiro/docs/run-identity.md', b'# the run identity\n'), ('.kiro/specs/feature-a/requirements.md', b'# Requirements of feature-a\n'), ('.kiro/agent-state/spec-conductor/resume_state.md', b'Phase: IMPLEMENT\n'), ('.kiro/settings/mcp.json', b'{"mcpServers": {}}\n'), ('.kiro/hooks/run-tests.kiro.hook', b'{"name": "run the tests"}\n'), ('.kiro/worktrees/notes-beside-the-worktrees.md', b'# a note beside the worktrees\n'), ('credentials/github-pat.txt', b'not-a-real-token\n'), ('config/framework.json', b'{"update": {"mode": "ask"}}\n')), script_entries=('scripts/run_tests.py', 'scripts/github_api', 'scripts/install_mode.py')): Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/gates/gate_claim.py\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bin/hooks.py\nplaced .kiro/hooks-bin/kiro_hooks.py\nplaced .kiro/hooks-bin/tests/test_hooks.py\nplaced scripts/run_tests.py\nplaced scripts/github_api/__init__.py\nplaced scripts/github_api/commands/create_issue.py\nplaced scripts/install_mode.py\nplaced .kiro/FRAMEWORK_COMMIT\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39650/popen-gw0/kiro-worktree-install-property0/target/.kiro/worktrees/issue-1\n', err='', logged=()); placed ['.kiro/FRAMEWORK_COMMIT', '.kiro/hooks-bin/CONTRACT_VERSION', '.kiro/hooks-bin/gates/gate_claim.py', '.kiro/hooks-bin/hooklib.py', '.kiro/hooks-bin/hooks.py', '.kiro/hooks-bin/kiro_hooks.py', '.kiro/hooks-bin/tests/test_hooks.py', 'scripts/github_api/__init__.py', 'scripts/github_api/commands/create_issue.py', 'scripts/install_mode.py', 'scripts/run_tests.py'], expected ['.kiro/FRAMEWORK_COMMIT', '.kiro/hooks-bin/CONTRACT_VERSION', '.kiro/hooks-bin/gates/gate_claim.py', '.kiro/hooks-bin/hooklib.py', '.kiro/hooks-bin/hooks.py', '.kiro/hooks-bin/kiro_hooks.py', '.kiro/hooks-bin/tests/test_hooks.py', '.kiro/steering/coding-standards.md', '.kiro/steering/no-guessing.md', '.kiro/steering/topics/testing.md', 'scripts/github_api/__init__.py', 'scripts/github_api/commands/create_issue.py', 'scripts/install_mode.py', 'scripts/run_tests.py']
+E   assert ['a placed li...th its bytes"] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33ma placed line per carried path in plan order, then installed[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   Failing explicit example: test_the_kiro_form_carries_every_hidden_file_and_nothing_else(
+E       property_world=<src.payload.test.test_install_mode_worktree_kiro.KiroStepWorld object at 0x000002CA53FFCD70>,
+E       layout=HiddenLayout(files=(('.kiro/hooks-bin/kiro_hooks.py', b''),
+E         ('.kiro/hooks-bin/CONTRACT_VERSION',
+E          b'# .kiro/hooks-bin/CONTRACT_VERSION\r\n'),
+E         ('.kiro/hooks-bin/hooklib.py', b'# .kiro/hooks-bin/hooklib.py\r\n'),
+E         ('.kiro/hooks-bin/hooks.py', b'# .kiro/hooks-bin/hooks.py\r\n'),
+E         ('.kiro/hooks-bin/tests/test_hooks.py',
+E          b'# .kiro/hooks-bin/tests/test_hooks.py\r\n'),
+E         ('.kiro/hooks-bin/gates/gate_claim.py',
+E          b'# .kiro/hooks-bin/gates/gate_claim.py\r\n'),
+E         ('.kiro/steering/coding-standards.md',
+E          b'# .kiro/steering/coding-standards.md\r\n'),
+E         ('.kiro/steering/no-guessing.md',
+E          b'# .kiro/steering/no-guessing.md\r\n'),
+E         ('.kiro/steering/topics/testing.md',
+E          b'# .kiro/steering/topics/testing.md\r\n'),
+E         ('.kiro/FRAMEWORK_COMMIT', b'# .kiro/FRAMEWORK_COMMIT\r\n'),
+E         ('scripts/install_mode.py', b'# scripts/install_mode.py\r\n'),
+E         ('scripts/framework_settings.py',
+E          b'# scripts/framework_settings.py\r\n'),
+E         ('scripts/run_tests.py', b'# scripts/run_tests.py\r\n'),
+E         ('scripts/github_api/__init__.py',
+E          b'# scripts/github_api/__init__.py\r\n'),
+E         ('scripts/github_api/commands/create_issue.py',
+E          b'# scripts/github_api/commands/create_issue.py\r\n'),
+E         ('scripts/local_helper.py', b'# scripts/local_helper.py\r\n'),
+E         ('.kiro/hooks-bin/__pycache__/hooks.cpython-39.pyc',
+E          b'# .kiro/hooks-bin/__pycache__/hooks.cpython-39.pyc\r\n'),
+E         ('.kiro/hooks-bin/tests/__pycache__/test_hooks.cpython-39.pyc',
+E          b'# .kiro/hooks-bin/tests/__pycache__/test_hooks.cpython-39.pyc\r\n'),
+E         ('scripts/__pycache__/install_mode.cpython-39.pyc',
+E          b'# scripts/__pycache__/install_mode.cpython-39.pyc\r\n'),
+E         ('scripts/github_api/__pycache__/__init__.cpython-39.pyc',
+E          b'# scripts/github_api/__pycache__/__init__.cpython-39.pyc\r\n'),
+E         ('.kiro/agents/issue-work-orchestrator.md',
+E          b'# the orchestrator of the install\n'),
+E         ('.kiro/prompts/auto-work.md', b'# the auto-work prompt\n'),
+E         ('.kiro/docs/run-identity.md', b'# the run identity\n'),
+E         ('.kiro/specs/feature-a/requirements.md',
+E          b'# Requirements of feature-a\n'),
+E         ('.kiro/agent-state/spec-conductor/resume_state.md',
+E          b'Phase: IMPLEMENT\n'),
+E         ('.kiro/settings/mcp.json', b'{"mcpServers": {}}\n'),
+E         ('.kiro/hooks/run-tests.kiro.hook', b'{"name": "run the tests"}\n'),
+E         ('.kiro/worktrees/notes-beside-the-worktrees.md',
+E          b'# a note beside the worktrees\n'),
+E         ('credentials/github-pat.txt', b'not-a-real-token\n'),
+E         ('config/framework.json', b'{"update": {"mode": "ask"}}\n')),
+E        script_entries=('scripts/run_tests.py',
+E         'scripts/github_api',
+E         'scripts/install_mode.py')),
+E   )
+_ test_the_kiro_form_prints_each_placed_path_then_installed[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1009: in test_the_kiro_form_prints_each_placed_path_then_installed
+    assert problems == [], f"{problems}: {outcome}"
+E   AssertionError: ['a placed line per path of the standard plan, in order, then installed with forward slashes']: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bin/hooks.py\nplaced .kiro/hooks-bin/kiro_hooks.py\nplaced .kiro/hooks-bin/tests/test_hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .kiro/FRAMEWORK_COMMIT\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39650/popen-gw0/test_the_kiro_form_prints_each0/target/.kiro/worktrees/issue-1\n', err='', logged=())
+E   assert ['a placed li...ward slashes'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma placed line per path of the standard plan, in order, then installed with forward slashes[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_kiro_form_prints_each_placed_path_then_installed[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1009: in test_the_kiro_form_prints_each_placed_path_then_installed
+    assert problems == [], f"{problems}: {outcome}"
+E   AssertionError: ['a placed line per path of the standard plan, in order, then installed with forward slashes']: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bin/hooks.py\nplaced .kiro/hooks-bin/kiro_hooks.py\nplaced .kiro/hooks-bin/tests/test_hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .kiro/FRAMEWORK_COMMIT\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39650/popen-gw0/test_the_kiro_form_prints_each1/target/.kiro/worktrees/issue-1\n', err='', logged=())
+E   assert ['a placed li...ward slashes'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma placed line per path of the standard plan, in order, then installed with forward slashes[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_kiro_refusal_names_its_path_and_writes_nothing[r5-a-steering-link-to-the-credentials] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1270: in test_a_kiro_refusal_names_its_path_and_writes_nothing
+    assert_status(outcome=outcome, code=EXIT_ERROR, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw0/test_a_kiro_refusal_names_its_1/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw0/test_a_kiro_refusal_names_its_1/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+_ test_a_kiro_refusal_names_its_path_and_writes_nothing[r5-a-steering-link-out-of-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1270: in test_a_kiro_refusal_names_its_path_and_writes_nothing
+    assert_status(outcome=outcome, code=EXIT_ERROR, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw0/test_a_kiro_refusal_names_its_2/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw0/test_a_kiro_refusal_names_its_2/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+_ test_a_kiro_refusal_names_its_path_and_writes_nothing[r6-steering-under-no-hidden-entry] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1270: in test_a_kiro_refusal_names_its_path_and_writes_nothing
+    assert_status(outcome=outcome, code=EXIT_ERROR, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw1/test_a_kiro_refusal_names_its_5/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw1/test_a_kiro_refusal_names_its_5/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+_ test_a_kiro_refusal_names_its_path_and_writes_nothing[r8-a-parent-that-is-a-file] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1270: in test_a_kiro_refusal_names_its_path_and_writes_nothing
+    assert_status(outcome=outcome, code=EXIT_ERROR, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw0/test_a_kiro_refusal_names_its_4/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw0/test_a_kiro_refusal_names_its_4/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+_ test_a_kiro_refusal_names_its_path_and_writes_nothing[r7-a-destination-the-worktree-tracks] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1270: in test_a_kiro_refusal_names_its_path_and_writes_nothing
+    assert_status(outcome=outcome, code=EXIT_ERROR, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:847: in assert_status
+    assert outcome.code == code, outcome
+E   AssertionError: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION
+E     placed .kiro/hooks-bin/hooklib.py
+E     placed .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw1/test_a_kiro_refusal_names_its_6/target/.kiro/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bi...-of-bestem/pytest-39650/popen-gw1/test_a_kiro_refusal_names_its_6/target/.kiro/worktrees/issue-1\n', err='', logged=()).code
+________ test_the_client_option_takes_claude_by_default_or_kiro[kiro] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\src\payload\test\test_install_mode_worktree_kiro.py:1506: in test_the_client_option_takes_claude_by_default_or_kiro
+    assert problems == [], f"{problems}: {outcome}"
+E   AssertionError: ['a placed line per path of the standard plan, in order, then installed', "the worktree's untracked files are the carried set with its bytes (['.kiro/FRAMEWORK_COMMIT', '.kiro/hooks-bin/CONTRACT_VERSION', '.kiro/hooks-bin/hooklib.py', '.kiro/hooks-bin/hooks.py', '.kiro/hooks-bin/kiro_hooks.py', '.kiro/hooks-bin/tests/test_hooks.py', 'scripts/framework_settings.py', 'scripts/install_mode.py'])"]: Outcome(code=0, out='placed .kiro/hooks-bin/CONTRACT_VERSION\nplaced .kiro/hooks-bin/hooklib.py\nplaced .kiro/hooks-bin/hooks.py\nplaced .kiro/hooks-bin/kiro_hooks.py\nplaced .kiro/hooks-bin/tests/test_hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .kiro/FRAMEWORK_COMMIT\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39650/popen-gw1/test_the_client_option_takes_c1/target/.kiro/worktrees/issue-1\n', err='', logged=())
+E   assert ['a placed li...l_mode.py'])"] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33ma placed line per path of the standard plan, in order, then installed[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_carries_every_hidden_file_and_nothing_else
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_prints_each_placed_path_then_installed[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_kiro_form_prints_each_placed_path_then_installed[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_kiro_refusal_names_its_path_and_writes_nothing[r5-a-steering-link-to-the-credentials]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_kiro_refusal_names_its_path_and_writes_nothing[r5-a-steering-link-out-of-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_kiro_refusal_names_its_path_and_writes_nothing[r6-steering-under-no-hidden-entry]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_kiro_refusal_names_its_path_and_writes_nothing[r8-a-parent-that-is-a-file]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_a_kiro_refusal_names_its_path_and_writes_nothing[r7-a-destination-the-worktree-tracks]
+FAILED src/payload/test/test_install_mode_worktree_kiro.py::test_the_client_option_takes_claude_by_default_or_kiro[kiro]
+================== 9 failed, 18 passed in 120.20s (0:02:00) ===================
+unit_exit=1
+## end-to-end check
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_kiro_worktree_install.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 4 items
+
+test\e2e_installer\e2e_kiro_worktree_install.py .F..                     [100%]
+
+================================== FAILURES ===================================
+__________________ test_the_kiro_form_places_a_clean_install __________________
+test\e2e_installer\e2e_kiro_worktree_install.py:558: in test_the_kiro_form_places_a_clean_install
+    assert failures == [], report(failures=failures)
+E   AssertionError: the step places 64 paths, not T's 66: extra [], missing ['.kiro/steering/git-workflow-shared.md', '.kiro/steering/native-tools-over-shell.md']
+E   assert ["the step pl...r-shell.md']"] == []
+E     
+E     Left contains one more item: "the step places 64 paths, not T's 66: extra [], missing ['.kiro/steering/git-workflow-shared.md', '.kiro/steering/native-tools-over-shell.md']"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_kiro_worktree_install.py::test_the_kiro_form_places_a_clean_install
+======================== 1 failed, 3 passed in 40.22s =========================
+e2e_exit=1
+## restored: git diff --stat of install_mode.py follows (empty = restored)
+exit=done
