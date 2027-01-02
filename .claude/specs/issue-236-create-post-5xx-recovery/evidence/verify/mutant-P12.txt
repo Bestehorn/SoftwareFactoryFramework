@@ -1,0 +1,27 @@
+# MUTANT P12 (AC-4 'raise GitHubAPIError holding the transport's failure text of the last answer'): pulls.py _server_errors_spent: '{error}; ' dropped (the raised error holds no failure text)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..fd1d27d 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -254,7 +254,7 @@ def _server_errors_spent(*, error: GitHubAPIError, creation: _PullRequestCreatio
+     answer's failure text, status and details, and that count."""
+     return GitHubAPIError(
+         message=(
+-            f"{error}; {CREATE_ATTEMPTS} POSTs of create-pr were answered a server error, each read back with no open "
++            f"{CREATE_ATTEMPTS} POSTs of create-pr were answered a server error, each read back with no open "  # MUTANT P12
+             f"pull request of {creation.read_back_head} into {creation.base}"
+         ),
+         status_code=error.status_code,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 47%]
+...................                                                      [100%]
+
+============================= 36 passed in 9.25s ==============================
+exit=0

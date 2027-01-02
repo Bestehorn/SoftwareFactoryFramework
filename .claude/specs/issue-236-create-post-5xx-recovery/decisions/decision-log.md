@@ -35,3 +35,12 @@
 **Evidence:** merge commit 7b219a1; `git diff origin/main -- test/forge/ephemeral.py` shows only #236's change; `test/test_forge_support.py`, `test/test_forge_suite_layout.py`, `test/test_e2e_layout.py` 121 passed.
 **Supersedes:** none
 **Artifacts touched:** test/forge/ephemeral.py
+
+## DL-005 — 2027-01-02T09:02:09Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof rejection, cycle 1 of 3: F-1 to F-4 are accepted as test gaps and closed by new rows in the recovery module only; no implementation or spec change.
+**Driver:** `evidence/verify/verifier-report.md` F-1 to F-4 (mutants P8, P11, P12, P13, P20, P21 survived 36/36).
+**Alternatives considered:** downgrading F-3 and F-4 as preamble detail — rejected, each is stated behaviour that a mutant removes unseen.
+**Evidence:** `evidence/verify/mutant-P8.txt`, `mutant-P11.txt` to `mutant-P13.txt`, `mutant-P20.txt`, `mutant-P21.txt`.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_github_api_create_pr_recovery.py

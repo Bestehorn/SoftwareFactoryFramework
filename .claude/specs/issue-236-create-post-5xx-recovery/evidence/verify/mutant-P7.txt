@@ -1,0 +1,44 @@
+# MUTANT P7 (UB-2 first 4xx raises at once): pulls.py _create_recovering: 'sent > 1 and' dropped from the 422 branch (a first 422 is read back)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..ac5a959 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -276,7 +276,7 @@ def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+         try:
+             return creation.post()
+         except GitHubAPIError as error:
+-            if sent > 1 and error.status_code == STATUS_UNPROCESSABLE:
++            if error.status_code == STATUS_UNPROCESSABLE:  # MUTANT P7: a first 422 is read back too
+                 logger.warning("create-pr: the resend was refused (%s); reading the pull request back once more", error)
+                 return creation.the_one(listed=creation.read_back())
+             if not _is_server_error(error=error):
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 47%]
+..................F                                                      [100%]
+
+================================== FAILURES ===================================
+______________ test_a_first_answer_422_raises_with_no_read_back _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:566: in test_a_first_answer_422_raises_with_no_read_back
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:344: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/UB-2/first-answer-422: exit code 0, the golden is 1; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_first_answer_422_raises_with_no_read_back
+======================== 1 failed, 35 passed in 10.66s ========================
+exit=1

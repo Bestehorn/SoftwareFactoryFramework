@@ -3,12 +3,15 @@
 
 Installed from ``src/payload/test/test_github_api_create_pr_recovery.py`` to
 ``test/test_github_api_create_pr_recovery.py``, beside ``scripts/github_wrapper.py`` and ``scripts/github_api/``. Each
-row runs ``create-pr --head issue-17-wrapper --title <title> --body <body>`` through the product entry script's
-``main(argv=...)`` with ``github_wrapper_fixtures.run_product_case`` (loaded by path), in the fixture project
-(``origin`` ``o/r``) against the fake GitHub host. The host answers ``pulls/create`` (``POST /repos/o/r/pulls``) and
-the read-back, ``pulls/list`` (``GET /repos/o/r/pulls``) with exactly ``head`` ``o:issue-17-wrapper``, ``base``
-``main``, ``state`` ``open`` and ``per_page`` ``100``, each from a static route whose replies come in turn, the last
-repeating, so a read-back can list none and then one. ``_NotedPauses`` stands in for the ``time`` of ``pulls.py``: its
+row runs ``create-pr --head issue-17-wrapper --title <title> --body <body>`` (one row: ``--head
+someone:issue-17-wrapper``) through the product entry script's ``main(argv=...)`` with
+``github_wrapper_fixtures.run_product_case`` (loaded by path), in the fixture project (``origin`` ``o/r``) against the
+fake GitHub host. The host answers ``pulls/create`` (``POST /repos/o/r/pulls``) and the read-back, ``pulls/list``
+(``GET /repos/o/r/pulls``) with exactly ``head`` ``o:issue-17-wrapper`` (``someone:issue-17-wrapper`` for that row),
+``base`` ``main``, ``state`` ``open`` and ``per_page`` ``100``, each from a static route whose replies come in turn, the
+last repeating, so a read-back can list none and then one; one row adds the read-back's second page, the same query
+with ``page`` ``2``, which its first page's ``link`` ``rel="next"`` names. ``_NotedPauses`` stands in for the ``time``
+of ``pulls.py``: its
 ``sleep`` notes each pause after the requests the host had received when it began, and returns at once. A row is
 judged on its exit code, its standard output exactly and its POSTs with their bodies (``run_product_case``), and on
 its timeline: every request in order with its method, path and decoded query, and each pause, of
@@ -16,13 +19,17 @@ its timeline: every request in order with its method, path and decoded query, an
 
 - AC-1, AC-2: a POST answered 5xx, then one pause and the read-back before any other request. The read-back listing
   one pull request: that record printed as a created one is, exit 0, nothing more sent. Listing two: exit 1, standard
-  error naming 2, nothing more sent. The read-back failing: exit 1, nothing more sent.
+  error naming 2, nothing more sent. The read-back failing: exit 1, nothing more sent. The read-back's first page
+  listing none and naming a next page that lists the one: both pages read, that record printed, exit 0 ("every
+  page"). A head that already holds ``:``: the read-back's ``head`` is it as given.
 - AC-3: the read-back listing none, the same POST resent, and the created record printed, exit 0. The resend answered
-  422: one more pause and read-back; listing one, it is printed, exit 0; listing none, exit 1 and nothing more sent.
+  422: one more pause and read-back; listing one, it is printed, exit 0; listing none, exit 1 and nothing more sent;
+  listing two, exit 1, nothing more sent, the raised error naming 2.
 - AC-4: every POST answered 5xx (the earlier ones ``EARLIER_SERVER_ERROR_STATUS``, the last the row's status) and every
   read-back listing none: ``CREATE_ATTEMPTS`` POSTs, each followed by a pause and a read-back, then exit 1 with nothing
-  more sent, standard error holding the transport's failure text of the last answer (``GitHub API POST "<url>"
-  failed: HTTP <status>``, ``transport._failed``) and, beside it, the count.
+  more sent, the raised error's line of standard error (``ERROR: ...``, never a warning's) holding the transport's
+  failure text of the last answer (``GitHub API POST "<url>" failed: HTTP <status>``, ``transport._failed``) and,
+  beside it, the count.
 - UB-2: a first answer of 422 raises at once: one POST, no pause, no read-back, exit 1.
 
 ``CREATE_ATTEMPTS`` and ``CREATE_RECOVERY_PAUSE_SECONDS`` are read from the loaded ``pulls.py`` in each test body.
@@ -30,7 +37,9 @@ While it defines neither, a row expects what a ``create-pr`` without the recover
 (``ATTEMPTS_WITHOUT_RECOVERY``, ``PAUSE_WITHOUT_RECOVERY``), so it fails on what the command sent, never on the missing
 name. Standard error is what the entry script's ``__main__`` writes there (``logging.basicConfig`` with level ``INFO``
 and its ``LOG_FORMAT``): each log record of level ``INFO`` or above as ``<LEVEL>: <message>``, read here from
-``caplog``. Every expected value is this module's own literal or the fixture module's. No test opens a connection.
+``caplog``; a raised ``GitHubAPIError`` is ``_run_command``'s ``ERROR: <message>`` line, then, when it carries details,
+an ``ERROR: Details: <JSON>`` record. Every expected value is this module's own literal or the fixture module's. No
+test opens a connection.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_github_api_create_pr_recovery.py`` (no network).
 """
@@ -46,6 +55,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from urllib.parse import urlencode
 
 import pytest
 
@@ -86,37 +96,59 @@ CREATE_PR = "create-pr"
 OPTION_HEAD = "--head"
 OPTION_TITLE = "--title"
 OPTION_BODY = "--body"
-ARGV = (CREATE_PR, OPTION_HEAD, fx.FEATURE_BRANCH, OPTION_TITLE, fx.PULL_TITLE, OPTION_BODY, fx.PULL_BODY)
 ROW_PREFIX = f"{CREATE_PR}/server-error-recovery"
 
-#: The body of every POST a row sends, the first and each resend alike (``--base`` not given: ``main``).
-POST_BODY: Dict[str, Any] = {
-    fx.FIELD_TITLE: fx.PULL_TITLE,
-    fx.FIELD_HEAD: fx.FEATURE_BRANCH,
-    fx.FIELD_BASE: fx.BRANCH_MAIN,
-    fx.FIELD_BODY: fx.PULL_BODY,
-}
-POST_SENT = fx.NonGetRequest(method=fx.METHOD_POST, path=fx.PULLS_PATH, body=POST_BODY)
+
+def _argv(*, head: str) -> Tuple[str, ...]:
+    """``create-pr --head <head> --title <title> --body <body>``, as a row runs it."""
+    return (CREATE_PR, OPTION_HEAD, head, OPTION_TITLE, fx.PULL_TITLE, OPTION_BODY, fx.PULL_BODY)
+
+
+def _post_sent(*, head: str) -> Any:
+    """The POST a row with ``head`` sends, the first and each resend alike (``--base`` not given: ``main``)."""
+    body: Dict[str, Any] = {
+        fx.FIELD_TITLE: fx.PULL_TITLE,
+        fx.FIELD_HEAD: head,
+        fx.FIELD_BASE: fx.BRANCH_MAIN,
+        fx.FIELD_BODY: fx.PULL_BODY,
+    }
+    return fx.NonGetRequest(method=fx.METHOD_POST, path=fx.PULLS_PATH, body=body)
+
 
 # The read-back's query (issue #236 § Acceptance criteria): ``head`` in GitHub's ``user:ref-name`` form with the
 # origin's owner, the command's base, open pull requests only, and GitHub's largest page.
 QUERY_HEAD = "head"
 QUERY_BASE = "base"
 GITHUB_MAX_PER_PAGE = 100
-HEAD_FILTER = f"{fx.OWNER}:{fx.FEATURE_BRANCH}"
-READ_BACK_VALUES: Dict[str, Any] = {
-    QUERY_HEAD: HEAD_FILTER,
-    QUERY_BASE: fx.BRANCH_MAIN,
-    fx.QUERY_STATE: fx.STATE_OPEN,
-    fx.QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
-}
+HEAD_SEPARATOR = ":"
+HEAD_FILTER = f"{fx.OWNER}{HEAD_SEPARATOR}{fx.FEATURE_BRANCH}"
+#: A head that already holds ``HEAD_SEPARATOR``, a fork's branch: the read-back's ``head`` is it as given (issue #236
+#: § Acceptance criteria), never ``<origin owner>:`` before it.
+FORK_OWNER = "someone"
+FORK_HEAD = f"{FORK_OWNER}{HEAD_SEPARATOR}{fx.FEATURE_BRANCH}"
+
+
+def _read_back_values(*, head: str) -> Dict[str, Any]:
+    """The read-back's query with ``head`` as its ``head``."""
+    return {
+        QUERY_HEAD: head,
+        QUERY_BASE: fx.BRANCH_MAIN,
+        fx.QUERY_STATE: fx.STATE_OPEN,
+        fx.QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
+    }
+
+
+READ_BACK_VALUES = _read_back_values(head=HEAD_FILTER)
+#: The read-back's second page: its query, as the first page's ``link`` ``rel="next"`` target names it.
+SECOND_PAGE = 2
+SECOND_PAGE_VALUES: Dict[str, Any] = {**READ_BACK_VALUES, fx.QUERY_PAGE: SECOND_PAGE}
 
 # The pull requests the host answers with: the one a read-back lists, a second one beside it, and the one a resend
 # creates; distinct numbers, so the standard output shows which was printed.
 LISTED_PULL = fx.pull_entry(number=77, title=fx.PULL_TITLE, body=fx.PULL_BODY)
 SECOND_LISTED_PULL = fx.pull_entry(number=78, title=fx.PULL_TITLE, body=fx.PULL_BODY)
 CREATED_PULL = fx.pull_entry(number=79, title=fx.PULL_TITLE, body=fx.PULL_BODY)
-#: How many pull requests the read-back of the two-listed row lists, which its error names.
+#: How many pull requests the read-back of a two-listed row lists, which its error names.
 TWO_LISTED = 2
 
 #: AC-1's 5xx range at its edges and the statuses between (``test/test_forge_support.py`` ``SERVER_ERROR_STATUSES``):
@@ -133,9 +165,17 @@ SERVER_ERROR_MESSAGE = "Server Error"
 
 #: The pulls URL as the transport's failure text names it (``transport.render_url``: quoted, no userinfo here).
 PULLS_URL = f"{fx.API_ORIGIN}{fx.PULLS_PATH}"
+#: The read-back's second page as the first page's ``link`` names it: a ``rel="next"`` target, which the transport's
+#: ``pages`` follows as given.
+SECOND_PAGE_URL = f"{PULLS_URL}?{urlencode(query=SECOND_PAGE_VALUES)}"
+NEXT_PAGE_LINK = f'<{SECOND_PAGE_URL}>; rel="next"'
 #: How the entry script's ``__main__`` writes a log record to standard error (its ``LOG_FORMAT``, level ``INFO``).
 STDERR_FORMAT = "%(levelname)s: %(message)s"
 STDERR_LEVEL = logging.INFO
+#: How a line of standard error that ``_run_command`` logs for a raised ``GitHubAPIError`` begins: the error as
+#: ``ERROR: <message>``, then, when it carries details, ``ERROR: Details: <indented JSON>``; a warning's line begins
+#: ``WARNING: ``.
+ERROR_LINE_PREFIX = f"{logging.getLevelName(level=logging.ERROR)}: "
 LINE_END = "\n"
 NOTHING_PRINTED = ""
 
@@ -178,6 +218,11 @@ Event = Union[Sent, Paused]
 
 POST = Sent(method=fx.METHOD_POST, path=fx.PULLS_PATH, query={})
 READ_BACK = Sent(method=fx.METHOD_GET, path=fx.PULLS_PATH, query=fx.query_of(values=READ_BACK_VALUES))
+READ_BACK_SECOND_PAGE = Sent(method=fx.METHOD_GET, path=fx.PULLS_PATH, query=fx.query_of(values=SECOND_PAGE_VALUES))
+#: The read-back of a row whose head is ``FORK_HEAD``: its ``head`` is ``FORK_HEAD`` exactly.
+FORK_READ_BACK = Sent(
+    method=fx.METHOD_GET, path=fx.PULLS_PATH, query=fx.query_of(values=_read_back_values(head=FORK_HEAD))
+)
 
 
 class _NotedPauses:
@@ -278,6 +323,9 @@ def _listing(*, pulls: Sequence[Mapping[str, Any]]) -> Any:
 
 NOTHING_LISTED = _listing(pulls=())
 ONE_LISTED = _listing(pulls=(LISTED_PULL,))
+TWO_LISTED_ANSWER = _listing(pulls=(LISTED_PULL, SECOND_LISTED_PULL))
+#: A read-back's first page listing none whose ``link`` names a next page, ``SECOND_PAGE_URL``.
+FIRST_PAGE_NAMING_THE_NEXT = fx.Reply(body=[], headers={fx.HEADER_LINK: NEXT_PAGE_LINK})
 CREATED = fx.Reply(status=fx.CREATED, body=CREATED_PULL)
 
 
@@ -289,8 +337,9 @@ def _transport_failure(*, status: int) -> str:
 
 @dataclass(frozen=True)
 class RecoveryRow:
-    """One row: the POSTs answered ``creations`` in turn, the read-backs ``read_backs`` in turn (the last of each
-    repeating); the exit code, the standard output exactly and the timeline the run is to have."""
+    """One row: ``create-pr --head <head>``, the POSTs answered ``creations`` in turn, the read-backs (their ``head``
+    ``read_back_head``) ``read_backs`` in turn (the last of each repeating), and any ``further_routes``, such as a
+    read-back's next page; the exit code, the standard output exactly and the timeline the run is to have."""
 
     name: str
     creations: Tuple[Any, ...]
@@ -298,23 +347,31 @@ class RecoveryRow:
     exit_code: int
     stdout: str
     timeline: Tuple[Event, ...]
+    head: str = fx.FEATURE_BRANCH
+    read_back_head: str = HEAD_FILTER
+    further_routes: Tuple[Any, ...] = ()
 
     def case(self, *, pauses: _NotedPauses) -> Any:
-        """The row as ``run_product_case`` runs it: its POSTs, each with ``POST_BODY``, are the case's ``writes``."""
+        """The row as ``run_product_case`` runs it: its POSTs, each ``_post_sent`` of ``head``, are the case's
+        ``writes``."""
         posts = sum(1 for event in self.timeline if event == POST)
         return fx.GoldenCase(
             name=self.name,
-            argv=ARGV,
+            argv=_argv(head=self.head),
             stdout=self.stdout,
             exit_code=self.exit_code,
             routes=(
                 fx.StaticRouteSpec(method=fx.METHOD_POST, url=fx.PULLS_PATH, replies=self.creations),
                 fx.StaticRouteSpec(
-                    method=fx.METHOD_GET, url=fx.PULLS_PATH, replies=self.read_backs, query=READ_BACK_VALUES
+                    method=fx.METHOD_GET,
+                    url=fx.PULLS_PATH,
+                    replies=self.read_backs,
+                    query=_read_back_values(head=self.read_back_head),
                 ),
+                *self.further_routes,
                 _HostHandingRouteSpec(pauses=pauses),
             ),
-            writes=(POST_SENT,) * posts,
+            writes=(_post_sent(head=self.head),) * posts,
         )
 
 
@@ -352,6 +409,12 @@ def _run(
 def _lines_naming(*, stderr: str, number: int) -> List[str]:
     """The lines of ``stderr`` that name ``number`` as a whole number."""
     return [line for line in stderr.splitlines() if re.search(pattern=rf"\b{number}\b", string=line)]
+
+
+def _error_lines(*, stderr: str) -> List[str]:
+    """The lines of ``stderr`` that the entry script logs for the raised ``GitHubAPIError``, each beginning
+    ``ERROR_LINE_PREFIX``: the error's own line and its details' first line, never a warning's."""
+    return [line for line in stderr.splitlines() if line.startswith(ERROR_LINE_PREFIX)]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -430,6 +493,65 @@ def test_a_failed_read_back_exits_1(
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# The read-back's pages and its head (issue #236 § Acceptance criteria: "every page"; "a head that already holds
+# ``:`` is sent as given")
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+@ON_EACH_SERVER_ERROR
+def test_the_read_back_reads_every_page(
+    status: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1, AC-2 and "every page": a read-back whose first page lists none and names a next page (a ``link``
+    ``rel="next"`` to ``SECOND_PAGE_URL``), and whose second page lists the one pull request, reads both pages in turn
+    and prints that record, exit 0, nothing more sent."""
+    recovery = _recovery()
+    row = RecoveryRow(
+        name=f"{ROW_PREFIX}/AC-2/one-listed-on-the-second-page/HTTP-{status}",
+        creations=(_server_error(status=status),),
+        read_backs=(FIRST_PAGE_NAMING_THE_NEXT,),
+        exit_code=fx.EXIT_OK,
+        stdout=fx.printed_json(value=LISTED_PULL),
+        timeline=(POST, *recovery.read_back, READ_BACK_SECOND_PAGE),
+        further_routes=(
+            fx.StaticRouteSpec(
+                method=fx.METHOD_GET, url=fx.PULLS_PATH, replies=(ONE_LISTED,), query=SECOND_PAGE_VALUES
+            ),
+        ),
+    )
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+
+
+@ON_EACH_SERVER_ERROR
+def test_a_head_holding_the_separator_is_read_back_as_given(
+    status: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1, AC-2: ``create-pr --head someone:issue-17-wrapper``, a head that already holds ``:``, has its read-back's
+    ``head`` sent as given, ``FORK_HEAD`` exactly, not with the origin's owner before it; the one listed is printed,
+    exit 0, nothing more sent."""
+    recovery = _recovery()
+    row = RecoveryRow(
+        name=f"{ROW_PREFIX}/AC-2/head-holding-the-separator/HTTP-{status}",
+        creations=(_server_error(status=status),),
+        read_backs=(ONE_LISTED,),
+        exit_code=fx.EXIT_OK,
+        stdout=fx.printed_json(value=LISTED_PULL),
+        timeline=(POST, Paused(seconds=recovery.pause_seconds), FORK_READ_BACK),
+        head=FORK_HEAD,
+        read_back_head=FORK_HEAD,
+    )
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # AC-3: the resend after a read-back listing none
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -500,6 +622,33 @@ def test_a_resend_answered_422_and_read_back_empty_raises(
     _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
 
 
+@ON_EACH_SERVER_ERROR
+def test_a_resend_answered_422_and_read_back_two_raises_naming_the_count(
+    status: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-3: a resend answered 422 whose read-back lists two pull requests raises ``GitHubAPIError`` naming the
+    count, rather than printing one of them: exit 1, nothing on standard output, two POSTs, two read-backs, no request
+    after the second, and the raised error's line of standard error naming 2."""
+    recovery = _recovery()
+    row = RecoveryRow(
+        name=f"{ROW_PREFIX}/AC-3/resend-422-then-two-listed/HTTP-{status}",
+        creations=(_server_error(status=status), fx.PULL_EXISTS),
+        read_backs=(NOTHING_LISTED, TWO_LISTED_ANSWER),
+        exit_code=fx.EXIT_API_ERROR,
+        stdout=NOTHING_PRINTED,
+        timeline=(POST, *recovery.read_back, POST, *recovery.read_back),
+    )
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+    reported = _error_lines(stderr=stderr)
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+        f"{row.name}: no line of the raised error names the {TWO_LISTED} pull requests listed: {reported!r}"
+    )
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # AC-4: the bound
 # ---------------------------------------------------------------------------------------------------------------------
@@ -514,7 +663,8 @@ def test_every_post_a_server_error_raises_at_the_bound(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """AC-4: every POST answered 5xx and every read-back listing none, ``create-pr`` sends ``CREATE_ATTEMPTS`` POSTs,
-    each followed by a pause and a read-back, then nothing more, and exits 1; a line of standard error holds the
+    each followed by a pause and a read-back, then nothing more, and exits 1; the raised error's line of standard error
+    (``ERROR: ...``; each POST's warning line holds the failure text and a count too, so no warning is read) holds the
     transport's failure text of the last answer (``POST``, the pulls URL, ``HTTP <status>``) and names the count."""
     recovery = _recovery()
     earlier = tuple(_server_error(status=EARLIER_SERVER_ERROR_STATUS) for _ in range(recovery.attempts - 1))
@@ -529,8 +679,9 @@ def test_every_post_a_server_error_raises_at_the_bound(
     )
     stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
     failure = _transport_failure(status=status)
-    holding = [line for line in stderr.splitlines() if failure in line]
-    assert holding, f"{row.name}: no line of standard error holds the last answer's {failure!r}: {stderr!r}"
+    reported = _error_lines(stderr=stderr)
+    holding = [line for line in reported if failure in line]
+    assert holding, f"{row.name}: no line of the raised error holds the last answer's {failure!r}: {reported!r}"
     counted = [
         line
         for line in holding

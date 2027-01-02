@@ -1,0 +1,95 @@
+# MUTANT E5 (AC-5 read back by call repos/list-for-org --path org=<TEST_ORGANIZATION>): ephemeral.py create_ephemeral: read_back=_listing_arguments()[:2]
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index 4a78e6d..54b1efa 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -1020,7 +1020,7 @@ def create_ephemeral(*, wrapper: WrapperRunner, name: str) -> CreatedRepository:
+     answer = _create_recovering(
+         wrapper=wrapper,
+         creation=_creation_arguments(name=name),
+-        read_back=_listing_arguments(),
++        read_back=_listing_arguments()[:2],  # MUTANT E5: the listing without --path org=<TEST_ORGANIZATION>
+         keep=functools.partial(_named, name=name),
+         subject=f"this run's repository {target}",
+         duplicate_answer=VALIDATION_ANSWER,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_forge_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 76 items
+
+test\test_forge_support.py ............................................. [ 59%]
+.........................FFFFF.                                          [100%]
+
+================================== FAILURES ===================================
+_ test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered _
+test\test_forge_support.py:3090: in test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered
+    _assert_sent(
+test\test_forge_support.py:2547: in _assert_sent
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+E   AssertionError: the call sent [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085629-5ab2e0bc9ace49258d4b4b7425bdacb5', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1)], not [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085629-5ab2e0bc9ace49258d4b4b7425bdacb5', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)]
+E   assert [_Sent(argume...ses_before=1)] == [_Sent(argume...ses_before=1)]
+E     
+E     At index 1 diff: _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1) != _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085629-5ab2e0bc9ace49258d4b4b7425bdacb5 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+____ test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent _____
+test\test_forge_support.py:3121: in test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent
+    _assert_sent(
+test\test_forge_support.py:2547: in _assert_sent
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+E   AssertionError: the call sent [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-e0d7a74bbf3d40eeb6d41a3fea05bc85', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1), _Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-e0d7a74bbf3d40eeb6d41a3fea05bc85', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=1)], not [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-e0d7a74bbf3d40eeb6d41a3fea05bc85', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1), _Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-e0d7a74bbf3d40eeb6d41a3fea05bc85', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=1)]
+E   assert [_Sent(argume...ses_before=1)] == [_Sent(argume...ses_before=1)]
+E     
+E     At index 1 diff: _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1) != _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085630-e0d7a74bbf3d40eeb6d41a3fea05bc85 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+____ test_a_repository_creation_resend_answered_422_is_read_back_once_more ____
+test\test_forge_support.py:3153: in test_a_repository_creation_resend_answered_422_is_read_back_once_more
+    _assert_sent(
+test\test_forge_support.py:2547: in _assert_sent
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+E   AssertionError: the call sent [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-36be8f39ae3048d5b45be950f9a2d544', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1), _Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-36be8f39ae3048d5b45be950f9a2d544', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=1), _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=2)], not [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-36be8f39ae3048d5b45be950f9a2d544', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1), _Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-36be8f39ae3048d5b45be950f9a2d544', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=1), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=2)]
+E   assert [_Sent(argume...ses_before=2)] == [_Sent(argume...ses_before=2)]
+E     
+E     At index 1 diff: _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1) != _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085630-36be8f39ae3048d5b45be950f9a2d544 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+WARNING  forge_ephemeral:ephemeral.py:1416 Creating this run's repository bestehorn-sff-test/sff-test-20270102085630-36be8f39ae3048d5b45be950f9a2d544: the resend was refused as a duplicate; reading it back once more
+_ test_a_listed_repository_not_private_is_refused_keeping_its_record[private-false] _
+test\test_forge_support.py:3198: in test_a_listed_repository_not_private_is_refused_keeping_its_record
+    _assert_sent(
+test\test_forge_support.py:2547: in _assert_sent
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+E   AssertionError: the call sent [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-93b3905c563443d2870dee57e8da9332', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1)], not [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085630-93b3905c563443d2870dee57e8da9332', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)]
+E   assert [_Sent(argume...ses_before=1)] == [_Sent(argume...ses_before=1)]
+E     
+E     At index 1 diff: _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1) != _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085630-93b3905c563443d2870dee57e8da9332 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+_ test_a_listed_repository_not_private_is_refused_keeping_its_record[private-null] _
+test\test_forge_support.py:3198: in test_a_listed_repository_not_private_is_refused_keeping_its_record
+    _assert_sent(
+test\test_forge_support.py:2547: in _assert_sent
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+E   AssertionError: the call sent [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085631-dfd0614cd5ce42e9b18b6dbd47b5647d', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1)], not [_Sent(arguments=('call', 'repos/create-in-org', '--path', 'org=bestehorn-sff-test', '-f', 'name=sff-test-20270102085631-dfd0614cd5ce42e9b18b6dbd47b5647d', '-F', 'private=true', '-F', 'auto_init=true'), pauses_before=0), _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)]
+E   assert [_Sent(argume...ses_before=1)] == [_Sent(argume...ses_before=1)]
+E     
+E     At index 1 diff: _Sent(arguments=('call', 'repos/list-for-org'), pauses_before=1) != _Sent(arguments=('call', 'repos/list-for-org', '--path', 'org=bestehorn-sff-test'), pauses_before=1)
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085631-dfd0614cd5ce42e9b18b6dbd47b5647d was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_repository_creation_answered_5xx_is_read_back_and_the_listed_one_answered
+FAILED test/test_forge_support.py::test_a_repository_creation_answered_5xx_and_listed_nowhere_is_resent
+FAILED test/test_forge_support.py::test_a_repository_creation_resend_answered_422_is_read_back_once_more
+FAILED test/test_forge_support.py::test_a_listed_repository_not_private_is_refused_keeping_its_record[private-false]
+FAILED test/test_forge_support.py::test_a_listed_repository_not_private_is_refused_keeping_its_record[private-null]
+======================== 5 failed, 71 passed in 39.08s ========================
+exit=1

@@ -1,0 +1,61 @@
+# MUTANT E6 (AC-5/UB-4 the private check applies to whichever record it answers): ephemeral.py create_ephemeral: private = True
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index 4a78e6d..bf779fd 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -1027,7 +1027,7 @@ def create_ephemeral(*, wrapper: WrapperRunner, name: str) -> CreatedRepository:
+     )
+     created = _created_record(answer=answer, requested=name)
+     logger.info("Created this run's repository %s", created.owner + FULL_NAME_SEPARATOR + created.name)
+-    private = answer.get(FIELD_PRIVATE)
++    private = True  # MUTANT E6: the private check never refuses
+     if private is not True:
+         raise ForgeSetupError(
+             message=(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_forge_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 76 items
+
+test\test_forge_support.py .................FF.......................... [ 59%]
+............................FF.                                          [100%]
+
+================================== FAILURES ===================================
+_ test_a_repository_created_other_than_private_is_refused_and_deleted[private-false] _
+test\test_forge_support.py:1459: in test_a_repository_created_other_than_private_is_refused_and_deleted
+    with pytest.raises(expected_exception=forge.ForgeSetupError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForgeSetupError
+_ test_a_repository_created_other_than_private_is_refused_and_deleted[private-null] _
+test\test_forge_support.py:1459: in test_a_repository_created_other_than_private_is_refused_and_deleted
+    with pytest.raises(expected_exception=forge.ForgeSetupError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForgeSetupError
+_ test_a_listed_repository_not_private_is_refused_keeping_its_record[private-false] _
+test\test_forge_support.py:3191: in test_a_listed_repository_not_private_is_refused_keeping_its_record
+    assert isinstance(raised, forge.ForgeSetupError), (
+E   AssertionError: create_ephemeral whose read-back listed its repository with private False raised None, not ForgeSetupError
+E   assert False
+E    +  where False = isinstance(None, <class 'forge_ephemeral.ForgeSetupError'>)
+E    +    where <class 'forge_ephemeral.ForgeSetupError'> = <module 'forge_ephemeral' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-236\\test\\forge\\ephemeral.py'>.ForgeSetupError
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085730-335a72b829364a019d3a55804fec0322 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+_ test_a_listed_repository_not_private_is_refused_keeping_its_record[private-null] _
+test\test_forge_support.py:3191: in test_a_listed_repository_not_private_is_refused_keeping_its_record
+    assert isinstance(raised, forge.ForgeSetupError), (
+E   AssertionError: create_ephemeral whose read-back listed its repository with private None raised None, not ForgeSetupError
+E   assert False
+E    +  where False = isinstance(None, <class 'forge_ephemeral.ForgeSetupError'>)
+E    +    where <class 'forge_ephemeral.ForgeSetupError'> = <module 'forge_ephemeral' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-236\\test\\forge\\ephemeral.py'>.ForgeSetupError
+------------------------------ Captured log call ------------------------------
+WARNING  forge_ephemeral:ephemeral.py:738 Creating this run's repository bestehorn-sff-test/sff-test-20270102085730-f054d5ac5cfd4286ad86a133eb0b09a3 was answered a server error, invocation 1 of at most 3: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_repository_created_other_than_private_is_refused_and_deleted[private-false]
+FAILED test/test_forge_support.py::test_a_repository_created_other_than_private_is_refused_and_deleted[private-null]
+FAILED test/test_forge_support.py::test_a_listed_repository_not_private_is_refused_keeping_its_record[private-false]
+FAILED test/test_forge_support.py::test_a_listed_repository_not_private_is_refused_keeping_its_record[private-null]
+======================== 4 failed, 72 passed in 38.53s ========================
+exit=1

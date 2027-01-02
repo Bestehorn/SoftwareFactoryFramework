@@ -1,0 +1,414 @@
+# MUTANT P19 (read-back query state=open): pulls.py read_back: QUERY_STATE dropped from the query
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..62faa68 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -226,7 +226,7 @@ class _PullRequestCreation:
+                 query={
+                     QUERY_HEAD: self.read_back_head,
+                     QUERY_BASE: self.base,
+-                    QUERY_STATE: STATE_OPEN,
++                    # MUTANT P19: no state in the read-back query
+                     QUERY_PER_PAGE: GITHUB_MAX_PER_PAGE,
+                 },
+             )
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py FFFFFFFFFFFFFFFFF [ 47%]
+FFFFFFFFFFFFFFFFFF.                                                      [100%]
+
+================================== FAILURES ===================================
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-500] ____
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-502] ____
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-503] ____
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-504] ____
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+____ test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-599] ____
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-500] ________
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-502] ________
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-503] ________
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-504] ________
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+_______ test_a_read_back_listing_two_raises_naming_the_count[HTTP-599] ________
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+__________________ test_a_failed_read_back_exits_1[HTTP-500] __________________
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+__________________ test_a_failed_read_back_exits_1[HTTP-502] __________________
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+__________________ test_a_failed_read_back_exits_1[HTTP-503] __________________
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+__________________ test_a_failed_read_back_exits_1[HTTP-504] __________________
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+__________________ test_a_failed_read_back_exits_1[HTTP-599] __________________
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-500] ___________
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-502] ___________
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-503] ___________
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-504] ___________
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+___________ test_an_empty_read_back_resends_the_same_post[HTTP-599] ___________
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-500] _________
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-502] _________
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-503] _________
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-504] _________
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+_________ test_a_resend_answered_422_is_read_back_once_more[HTTP-599] _________
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-500] _______
+HTTP Error 500: Internal Server Error
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-502] _______
+HTTP Error 502: Bad Gateway
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-503] _______
+HTTP Error 503: Service Unavailable
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-504] _______
+HTTP Error 504: Gateway Timeout
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+_______ test_a_resend_answered_422_and_read_back_empty_raises[HTTP-599] _______
+HTTP Error 599: 
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-500] _________
+HTTP Error 501: Not Implemented
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-502] _________
+HTTP Error 501: Not Implemented
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-503] _________
+HTTP Error 501: Not Implemented
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-504] _________
+HTTP Error 501: Not Implemented
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-599] _________
+HTTP Error 501: Not Implemented
+
+The above exception was the direct cause of the following exception:
+GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501
+
+During handling of the above exception, another exception occurred:
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=o%3Aissue-17-wrapper&base=main&per_page=100
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_server_error_is_read_back_and_the_one_listed_printed[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_read_back_listing_two_raises_naming_the_count[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_failed_read_back_exits_1[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_an_empty_read_back_resends_the_same_post[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_is_read_back_once_more[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_empty_raises[HTTP-599]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-599]
+======================== 35 failed, 1 passed in 8.38s =========================
+exit=1

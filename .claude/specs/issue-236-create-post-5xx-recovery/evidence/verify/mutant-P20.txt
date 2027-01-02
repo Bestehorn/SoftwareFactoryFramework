@@ -1,0 +1,27 @@
+# MUTANT P20 (read-back 'pulls/list, every page'): pulls.py read_back: registry.pages -> registry.call (the first page only, no Link follow)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..6e898e3 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -219,7 +219,7 @@ class _PullRequestCreation:
+         requests of ``read_back_head`` into ``base``, in page order; a failed request raises ``GitHubAPIError``."""
+         time.sleep(CREATE_RECOVERY_PAUSE_SECONDS)  # positional: time.sleep takes its seconds positional-only
+         return list(
+-            registry.pages(
++            registry.call(  # MUTANT P20: the first page only
+                 transport=self.transport,
+                 operation_id=OP_PULLS_LIST,
+                 path_params=_repository_params(owner=self.owner, repo=self.repo),
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 36 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 47%]
+...................                                                      [100%]
+
+============================= 36 passed in 7.92s ==============================
+exit=0
