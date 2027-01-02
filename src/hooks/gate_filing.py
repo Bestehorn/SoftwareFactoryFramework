@@ -29,8 +29,12 @@ before this lexer: a create word anywhere, the body file by pattern, provenance 
 In a no-commit install (issue #172 AC-1.3: `hooklib.no_commit_install` of the project directory) nothing is filed on
 the target's tracker: every create call found above is blocked whatever its body, and so is a command that cannot be
 split whose raw text holds a create word outside a leading text tool; the refusal names the two routes left, fixing
-the defect now or one findings-ledger row through `memory_compile.py ledger add`. With no mode record, or one that
-records `committed`, every judgement above is unchanged (UB-1).
+the defect now or one findings-ledger row through `memory_compile.py ledger add`. In companion mode (issue #186:
+`hooklib.companion_mode`, a no-commit install whose root record binds a companion checkout) the wrapper files on the
+companion's tracker, so a command whose every create call is a wrapper script's is judged by its provenance lines as in
+a committed install; a `gh` or `glab` create call, which files on the clone's remote, the target, and a command that
+cannot be split whose raw text holds a create word, whose program is unknown, keep the no-commit refusal. With no mode
+record, or one that records `committed`, every judgement above is unchanged (UB-1).
 Declared residuals: bodies assembled indirectly; create calls from inside `python -c` or `python -m` code, an
 `env -S` string or a heredoc body, and `gh`/`glab` behind any other launcher; the wrapper's `call` verb; API calls via
 `gh api` or curl; PowerShell quoting (read as POSIX); and untruthful lines are RULE-only by design.
@@ -647,13 +651,19 @@ def _after_create_words(*, words: Sequence[Word]) -> Optional[Sequence[Word]]:
     return None
 
 
+def _forge_cli_program(*, words: Sequence[Word]) -> bool:
+    """Whether a simple command's program, after its leading assignments, reserved words and prefix commands, is `gh`
+    or `glab`."""
+    argv = _argv(words=words)
+    return bool(argv) and _program(word=argv[0]) in FORGE_CLIS
+
+
 def _create_arguments(*, words: Sequence[Word]) -> Optional[Sequence[Word]]:
     """A create call's arguments after its create words, or None when the simple command is no create call: `gh` or
     `glab` as its program, or a wrapper script wherever it stands (as `gate_merge_steward.script_call` finds the
     wrapper), so `timeout 60 python ...` and `py -3 ...` are create calls too."""
-    argv = _argv(words=words)
-    if argv and _program(word=argv[0]) in FORGE_CLIS:
-        return _after_create_words(words=argv[1:])
+    if _forge_cli_program(words=words):
+        return _after_create_words(words=_argv(words=words)[1:])
     after_interpreter = False
     for index, word in enumerate(words):
         if _is_wrapper_script(word=word, after_interpreter=after_interpreter):
@@ -732,10 +742,13 @@ def _body_of(*, arguments: Sequence[Word]) -> Body:
 
 @dataclass(frozen=True)
 class CreateCall:
-    """One create call: its body and the directories a relative body file resolves in (None: unknown)."""
+    """One create call: its body, the directories a relative body file resolves in (None: unknown), and whether its
+    program is a wrapper script (`WRAPPER_SCRIPTS`) rather than `gh` or `glab` (`FORGE_CLIS`), which companion mode
+    tells apart (issue #186 design C6)."""
 
     body: Body
     directories: Optional[Tuple[Path, ...]]
+    wrapper: bool
 
 
 def _nested_commands(*, simple: SimpleCommand) -> List[str]:
@@ -755,7 +768,9 @@ def _create_calls(*, command: str, directories: Optional[Tuple[Path, ...]], dept
     for simple in _simple_commands(tokens=tokens, directories=directories):
         arguments = _create_arguments(words=simple.words)
         if arguments is not None:
-            calls.append(CreateCall(body=_body_of(arguments=arguments), directories=simple.directories))
+            body = _body_of(arguments=arguments)
+            wrapper = not _forge_cli_program(words=simple.words)
+            calls.append(CreateCall(body=body, directories=simple.directories, wrapper=wrapper))
         for nested in _nested_commands(simple=simple):
             if depth >= MAX_NESTING:
                 raise UnsplittableCommandError("commands nested deeper than this gate follows", details=nested)
@@ -855,7 +870,9 @@ def _refusal(*, missing: Sequence[str], rule: str) -> lib.Decision:
 
 
 def _no_commit_refusal(*, rule: str) -> lib.Decision:
-    """The block of every create call in a no-commit install, whatever its provenance lines (issue #172 AC-1.3)."""
+    """The block of every create call in a no-commit install, whatever its provenance lines (issue #172 AC-1.3); `run`
+    does not return it for a command whose create calls all file on the companion (`_files_on_the_companion`, issue
+    #186 AC-4.2)."""
     return lib.block(
         f"BLOCKED by {HOOK}: this clone is a no-commit install, so nothing is filed on the target's tracker.\n"
         f"Of the fix-first evaluation ({rule}) two routes are left:\n"
@@ -863,6 +880,13 @@ def _no_commit_refusal(*, rule: str) -> lib.Decision:
         "  - anything else: one findings-ledger row, written with\n"
         "      python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W"
     )
+
+
+def _files_on_the_companion(*, ctx: lib.Context, calls: Sequence[CreateCall]) -> bool:
+    """Whether these create calls file on the companion (issue #186 design C6): every one is a wrapper script's and
+    the project directory is in companion mode, where the wrapper sends a create to the companion. A `gh` or `glab`
+    create call files on the clone's remote, the target, so one among them keeps the no-commit refusal."""
+    return all(call.wrapper for call in calls) and lib.companion_mode(project_dir=ctx.project_dir, host=ctx.host)
 
 
 def _judge_call(*, call: CreateCall, rule: str) -> Optional[lib.Decision]:
@@ -928,7 +952,11 @@ def run(ctx: lib.Context) -> lib.Decision:
         if _raw_text_creates(command=command) and lib.no_commit_install(project_dir=ctx.project_dir):
             return _no_commit_refusal(rule=rule)
         return _raw_text_decision(ctx=ctx, command=command, rule=rule)
-    if calls and lib.no_commit_install(project_dir=ctx.project_dir):
+    if (
+        calls
+        and lib.no_commit_install(project_dir=ctx.project_dir)
+        and not _files_on_the_companion(ctx=ctx, calls=calls)
+    ):
         return _no_commit_refusal(rule=rule)
     judged = [decision for decision in (_judge_call(call=call, rule=rule) for call in calls) if decision is not None]
     refusal = next((decision for decision in judged if decision.blocked), None)

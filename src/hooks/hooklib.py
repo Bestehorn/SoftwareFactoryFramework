@@ -6,10 +6,11 @@ Standard library only, Python 3.9+. Installed as `.claude/hooks/hooklib.py` (Cla
 Two records of the clone's git common directory are read here for the gates, each without starting a process and
 never raising: the root record (`framework_root`, issue #182) and the install-mode record (`recorded_install_mode`
 and `no_commit_install`, issue #172 design C1; `recorded_claims_place`, the team's claims place, issue #191 design
-C2). Each record has readers outside the hook runtime that carry their own
-copy of its reading; the section of each names them and the test that holds this copy to their answers. In a
-no-commit install the SESSION verdict also closes an issue row at `NO_COMMIT_END_STATE` (`session_verdict_problems`
-with `no_commit`, design C4).
+C2). Together they tell companion mode (`companion_mode`, issue #186 design C2): a no-commit install whose root
+record names a usable root, the companion checkout `install_mode.py companion bind` recorded. Each record has readers
+outside the hook runtime that carry their own copy of its reading; the section of each names them and the test that
+holds this copy to their answers. In a no-commit install the SESSION verdict also closes an issue row at
+`NO_COMMIT_END_STATE` (`session_verdict_problems` with `no_commit`, design C4).
 
 WHY PYTHON. The hooks were bash. Registered in exec form (`"command": "bash"`), the harness resolved `bash`
 on the Windows PATH and found the WSL launcher alias, so on hosts without a WSL distribution every hook
@@ -1370,23 +1371,34 @@ def _is_usable_root(value: str) -> bool:
 
 def framework_root(project_dir: Path, host: Host = CLAUDE) -> Path:
     """The framework root of `project_dir` (design D4): the directory the root record names when the record is usable
-    by design D1, else `project_dir`; for `KIRO`, `project_dir`, with nothing read (UB-4). The record is
-    `ROOT_RECORD_FILENAME` in the common directory `_git_common_dir_noexec` finds, so a directory that is not the top
-    of a checkout is not configured. Starts no process and never raises: a record that is absent, unreadable, a
-    directory or not usable reads as no record (AC-3.3), so no gate blocks because of it."""
+    by design D1 (`_recorded_root`), else `project_dir`; for `KIRO`, `project_dir`, with nothing read (UB-4). The
+    record is `ROOT_RECORD_FILENAME` in the common directory `_git_common_dir_noexec` finds, so a directory that is
+    not the top of a checkout is not configured. Starts no process and never raises: a record that is absent,
+    unreadable, a directory or not usable reads as no record (AC-3.3), so no gate blocks because of it."""
     if host == KIRO:
         return project_dir
+    recorded = _recorded_root(project_dir=project_dir)
+    return project_dir if recorded is None else recorded
+
+
+def _recorded_root(project_dir: Path) -> Optional[Path]:
+    """The root the root record of the clone of `project_dir` names, where the record is usable by design D1; None
+    where it reads as no record (AC-3.3). The record is `ROOT_RECORD_FILENAME` in the common directory
+    `_git_common_dir_noexec` finds, so a directory that is not the top of a checkout has none; a record that is absent,
+    unreadable, a directory, outside `_root_record_value`'s grammar or naming no usable root (`_is_usable_root`) reads
+    as none. It is the reading `framework_root` does, and `companion_mode` reads it too (issue #186 design C2). Starts
+    no process and never raises."""
     try:
         common = _git_common_dir_noexec(project_dir=project_dir)
         record = common / ROOT_RECORD_FILENAME if common is not None else None
         if record is None or not record.is_file():
-            return project_dir
+            return None
         value = _root_record_value(data=record.read_bytes())
         if value is None or not _is_usable_root(value=value):
-            return project_dir
+            return None
         return Path(value)
     except (OSError, ValueError):
-        return project_dir
+        return None
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1486,6 +1498,26 @@ def recorded_claims_place(project_dir: Path) -> Optional[str]:
     if not isinstance(place, str) or INSTALL_MODE_CLAIMS_RE.fullmatch(string=place) is None:
         return None
     return place
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Companion mode (issue #186, design C2). A no-commit install whose root record names a usable root is bound to the
+# companion checkout that record names (`install_mode.py companion bind`, issue #174), and its tracker verbs run on
+# the companion. The twin of `companion_mode` is `install_mode.bound_companion` (design C1), which answers the
+# companion's path where this answers True; `test/test_install_mode_agreement.py` holds the two equal.
+# ---------------------------------------------------------------------------------------------------------
+
+
+def companion_mode(project_dir: Path, host: Host = CLAUDE) -> bool:
+    """Whether the clone of `project_dir` is in companion mode (issue #186, design C2): a no-commit install
+    (`no_commit_install`) whose root record names a usable root (`_recorded_root`); False for `KIRO`, with nothing
+    read, since the companion route is Claude Code's. It is `install_mode.bound_companion`'s answer with every raise
+    turned into False: False where `project_dir` is not the top of a checkout, where either record is absent or cannot
+    be read, where the mode record reads as no mode or `committed`, and where the root record names no usable root.
+    Starts no process and never raises, so no gate blocks because of either record."""
+    if host == KIRO:
+        return False
+    return no_commit_install(project_dir=project_dir) and _recorded_root(project_dir=project_dir) is not None
 
 
 def _local_settings_root(project_dir: Path) -> Path:

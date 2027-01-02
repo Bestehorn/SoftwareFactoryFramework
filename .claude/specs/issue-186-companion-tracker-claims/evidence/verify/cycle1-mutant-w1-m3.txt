@@ -1,0 +1,46 @@
+# mutant W1-M3: install_mode.companion_location drops the top-of-checkout check
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index 65f5375..bf1b3ae 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1942,8 +1942,6 @@ def companion_location(*, checkout: Path) -> RemoteLocation:
+     `ORIGIN_PROBLEM_NO_ORIGIN`; then `remote_location` of its first line, a URL the grammar refuses the problem
+     `ORIGIN_PROBLEM_NO_REPOSITORY`. Each raises `CompanionOriginError`; the URL is never printed, logged or held by
+     an error."""
+-    if _named_directory(directory=checkout, args=SHOW_TOPLEVEL) != _resolved(path=checkout):
+-        raise _origin_error(checkout=checkout, problem=ORIGIN_PROBLEM_NOT_THE_TOP)
+     asked = run_git(directory=checkout, args=GET_ORIGIN_URL)
+     url = asked.first_line()
+     if not asked.succeeded or not url:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k companion_location_refuses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 74 items / 69 deselected / 5 selected
+
+src\payload\test\test_install_mode_companion.py FF...                    [100%]
+
+================================== FAILURES ===================================
+_ test_companion_location_refuses_a_checkout_without_origin[a-subdirectory-of-a-checkout] _
+src\payload\test\test_install_mode_companion.py:2951: in test_companion_location_refuses_a_checkout_without_origin
+    assert problems == [], f"{problems}: {case}; told {told!r}"
+E   AssertionError: ["the message names 'it is not the top of a git checkout' and neither other problem"]: OriginCase(checkout=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse0/target-companion/sub'), url='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse0/companion-origin.git'); told 'the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse0/target-companion/sub cannot be named: its origin names no repository\nthe companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse0/target-companion/sub cannot be named: its origin names no repository\nthe companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse0/target-companion/sub cannot be named: its origin names no repository\n\n\n'
+E   assert ['the message...ther problem'] == []
+E     
+E     Left contains one more item: "the message names 'it is not the top of a git checkout' and neither other problem"
+E     Use -v to get more diff
+_ test_companion_location_refuses_a_checkout_without_origin[a-directory-of-no-checkout] _
+src\payload\test\test_install_mode_companion.py:2951: in test_companion_location_refuses_a_checkout_without_origin
+    assert problems == [], f"{problems}: {case}; told {told!r}"
+E   AssertionError: ["the message names 'it is not the top of a git checkout' and neither other problem"]: OriginCase(checkout=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse1/plain-directory'), url=None); told 'the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse1/plain-directory cannot be named: it has no origin\nthe companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse1/plain-directory cannot be named: it has no origin\nthe companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39745/test_companion_location_refuse1/plain-directory cannot be named: it has no origin\n\n\n'
+E   assert ['the message...ther problem'] == []
+E     
+E     Left contains one more item: "the message names 'it is not the top of a git checkout' and neither other problem"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_companion_location_refuses_a_checkout_without_origin[a-subdirectory-of-a-checkout]
+FAILED src/payload/test/test_install_mode_companion.py::test_companion_location_refuses_a_checkout_without_origin[a-directory-of-no-checkout]
+================= 2 failed, 3 passed, 69 deselected in 9.53s ==================
+exit=1

@@ -1,0 +1,100 @@
+# mutant W2-M6: github_wrapper._refuse_an_untested_companion always returns (AC-8.1 marker check removed)
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..1a2b750 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -987,7 +987,7 @@ def _refuse_an_untested_companion(*, verb: str, companion: Route) -> None:
+     """Issue #186 design C3 step 4 (AC-8.1): with the test marker set, raise `GitHubAPIError`
+     (`COMPANION_MARKER_REFUSAL`) where the companion's repository does not start with `EPHEMERAL_REPOSITORY_PREFIX`;
+     nothing has been sent."""
+-    if not _test_marker_set() or companion.repo.startswith(EPHEMERAL_REPOSITORY_PREFIX):
++    if True:
+         return
+     raise GitHubAPIError(
+         message=COMPANION_MARKER_REFUSAL.format(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k marker_refuses_a_companion
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 260 deselected / 6 selected
+
+src\payload\test\test_github_wrapper_companion.py FFFFFF                 [100%]
+
+================================== FAILURES ===================================
+____ test_the_marker_refuses_a_companion_that_is_not_a_test_one[get-issue] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1503: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": "- [ ] transport\\n- [x] design",\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5"\n}\n'; requests ['GET https://api.github.com/repos/owner/real', 'GET https://api.github.com/repos/upstream/sff-test-target', 'GET https://api.github.com/repos/owner/real/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39753/test_the_marker_refuses_a_comp0...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[comment-issue] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1503: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['GET https://api.github.com/repos/owner/real', 'GET https://api.github.com/repos/upstream/sff-test-target', 'POST https://api.github.com/repos/owner/real/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39753/test_the_marker_refuses_a_comp1...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[start-issue] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1503: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/owner/real', 'GET https://api.github.com/repos/upstream/sff-test-target', 'GET https://api.github.com/repos/owner/real/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/owner/real/labels/sff-claim-5', 'POST https://api.github.com/repos/owner/real/labels', 'POST https://api.github.com/repos/owner/real/issues/5/comments', 'POST https://api.github.com/repos/owner/real/issues/5/labels', 'POST https://api.github.com/repos/owner/real/issues/5/assignees', 'GET https://api.github.com/repos/owner/real/issues/5', 'GET https://api.github.com/repos/owner/real/labels/sff-claim-5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39753/test_the_marker_refuses_a_comp2...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[claim-check] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1503: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/owner/real', 'GET https://api.github.com/repos/upstream/sff-test-target', 'GET https://api.github.com/repos/owner/real/issues/5', 'GET https://api.github.com/repos/owner/real/labels/sff-claim-5']; steward []; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39753/test_the_marker_refuses_a_comp3...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[list-claims] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1503: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '[\n  {\n    "number": 5,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  },\n  {\n    "number": 9,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  }\n]\n'; requests ['GET https://api.github.com/repos/owner/real', 'GET https://api.github.com/repos/upstream/sff-test-target', 'GET https://api.github.com/repos/owner/real/labels?per_page=100']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39753/test_the_marker_refuses_a_comp4...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_the_marker_refuses_a_companion_that_is_not_a_test_one[call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1503: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_sent_nothing(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:897: in assert_sent_nothing
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": null,\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5",\n  "assignees": []\n}\n'; requests ['GET https://api.github.com/repos/owner/real', 'GET https://api.github.com/repos/upstream/sff-test-target', 'GET https://api.github.com/repos/owner/real/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39753/test_the_marker_refuses_a_comp5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[call-issues-get]
+===================== 6 failed, 260 deselected in 12.03s ======================
+exit=1

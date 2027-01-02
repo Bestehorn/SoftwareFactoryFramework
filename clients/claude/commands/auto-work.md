@@ -38,6 +38,10 @@ issue, probably several, in less time than a human takes to answer one question.
    start verb, which takes the claim label on the claims place, and a refused start releases the
    lock; any other exit stops the claim step with its standard error quoted. A refused start or a
    stopped claim step leaves the issue not taken: select the next candidate.
+   **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is the
+   lock and then `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`)
+   on companion issue N, whatever `get --claims` prints, and the backlog is the companion's open
+   issues.
 4. **ALWAYS WORK ON THE LATEST CODE.** Other agents are merging while you work. Fetch and
    integrate at all six Remote Sync points: Discovery, before each SELECT, after creating
    the worktree, periodically during long fixes, before opening the PR, and after each
@@ -178,6 +182,8 @@ already achieves:
   ticks, Q&A on the issue), so the work is reconstructible from the issue alone. In a
   no-commit install the tracker takes none of it: the notes, questions and answers go to the
   spec's `qa_log.md` and the run's `resume_state.md` instead.
+  **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the notes,
+  questions and answers go on companion issue N.
 - Immediately after a compaction, re-read this run's `resume_state.md`,
   `workflow_state.md`, and the active spec's decision log before acting, and re-open any
   file you still need. Root `CLAUDE.md` and unscoped rules are re-injected from disk, but
@@ -210,7 +216,11 @@ already achieves:
    instead, with no comment on the issue. Where `python scripts/install_mode.py get --claims`
    prints `none` there is no release; where it prints a claims place, the team's claim is released
    with `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`)
-   right before the lock is dropped.
+   right before the lock is dropped. **Companion bound**
+   (`python scripts/install_mode.py companion show` exits 0): the specifics and the question are
+   commented on companion issue N, and the claim is released with
+   `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right
+   before the lock is dropped.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason in prose, then stop with the SESSION verdict,
    `SESSION: NOT DONE — <reason>`, so the gate sees the same conclusion the block does.

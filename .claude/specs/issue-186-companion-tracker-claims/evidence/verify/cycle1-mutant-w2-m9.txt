@@ -1,0 +1,172 @@
+# mutant W2-M9: github_wrapper._route's companion route carries _refuse_no_commit's claims place instead of None
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..92e9d7d 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -1084,7 +1084,7 @@ def _route(*, args: argparse.Namespace, owner: str, repo: str, token: str) -> Ro
+     _refuse_the_target_as_companion(
+         verb=verb, checkout=checkout, companion=companion, owner=owner, repo=repo, token=token
+     )
+-    return companion
++    return companion._replace(claims_place=_refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+ 
+ 
+ def _force_utf8_output() -> None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k claim_verbs_run_on_the_companion_whatever_claims_place
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 250 deselected / 16 selected
+
+src\payload\test\test_github_wrapper_companion.py FFFFFFFFF.F.F.F.       [100%]
+
+================================== FAILURES ===================================
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:875: in assert_run_on_the_companion
+    assert request_keys(requests=run.requests[2:]) == request_keys(requests=control.requests), (
+E   AssertionError: after the identity reads the run sent not the control's requests: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "claims": "team/claims",\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/team/claims/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; steward []; log []; the control: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert [('GET', 'htt...aim-5', None)] == [('GET', 'htt...ess"]}'), ...]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/team/claims', None) != ('GET', 'https://api.github.com/repos/o/r/issues/5', None)
+E     Right contains 3 more items, first extra item: ('POST', 'https://api.github.com/repos/o/r/issues/5/assignees', b'{"assignees": ["octocat"]}')
+E     Use -v to get more diff
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:875: in assert_run_on_the_companion
+    assert request_keys(requests=run.requests[2:]) == request_keys(requests=control.requests), (
+E   AssertionError: after the identity reads the run sent not the control's requests: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3,\n  "claims": "team/claims"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; steward []; log []; the control: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert [('GET', 'htt...aim-5', None)] == [('GET', 'htt...aim-5', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/team/claims', None) != ('GET', 'https://api.github.com/repos/o/r/issues/5', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/o/r/issues/5', None)
+E     Use -v to get more diff
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-release-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:875: in assert_run_on_the_companion
+    assert request_keys(requests=run.requests[2:]) == request_keys(requests=control.requests), (
+E   AssertionError: after the identity reads the run sent not the control's requests: exit 0; stdout '{\n  "number": 5,\n  "claims": "team/claims",\n  "claimed": false\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; steward []; log []; the control: exit 0; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement"\n  ],\n  "claimed": false,\n  "unassigned": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'DELETE https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'DELETE https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert [('GET', 'htt...aim-5', None)] == [('GET', 'htt..."octocat"]}')]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/team/claims', None) != ('GET', 'https://api.github.com/repos/o/r/labels/sff-claim-5', None)
+E     Right contains 2 more items, first extra item: ('DELETE', 'https://api.github.com/repos/o/r/issues/5/labels/in-progress', None)
+E     Use -v to get more diff
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:875: in assert_run_on_the_companion
+    assert request_keys(requests=run.requests[2:]) == request_keys(requests=control.requests), (
+E   AssertionError: after the identity reads the run sent not the control's requests: exit 0; stdout '[]\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/team/claims/labels?per_page=100']; steward []; log []; the control: exit 0; stdout '[\n  {\n    "number": 5,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  },\n  {\n    "number": 9,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  }\n]\n'; requests ['GET https://api.github.com/repos/o/r/labels?per_page=100']; steward []; log []
+E   assert [('GET', 'htt...e=100', None)] == [('GET', 'htt...e=100', None)]
+E     
+E     At index 0 diff: ('GET', 'https://api.github.com/repos/team/claims', None) != ('GET', 'https://api.github.com/repos/o/r/labels?per_page=100', None)
+E     Left contains 2 more items, first extra item: ('GET', 'https://api.github.com/repos/upstream/project', None)
+E     Use -v to get more diff
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['start-issue: the claims place 123 (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th4\\target\\.git\\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent']; the control: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th4...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th4...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 start-issue: the claims place 123 (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th4\target\.git\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['claim-check: the claims place 123 (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th5\\target\\.git\\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent']; the control: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 2 == 3
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th5...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 claim-check: the claims place 123 (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th5\target\.git\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-release-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['release-issue: the claims place 123 (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th6\\target\\.git\\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent']; the control: exit 0; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement"\n  ],\n  "claimed": false,\n  "unassigned": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'DELETE https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'DELETE https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th6...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 release-issue: the claims place 123 (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th6\target\.git\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['list-claims: the claims place 123 (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th7\\target\\.git\\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent']; the control: exit 0; stdout '[\n  {\n    "number": 5,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  },\n  {\n    "number": 9,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  }\n]\n'; requests ['GET https://api.github.com/repos/o/r/labels?per_page=100']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th7...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th7...-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'}),), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 list-claims: the claims place 123 (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th7\target\.git\framework-install-mode.json) is not a repository <owner>/<name>; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[none-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ["start-issue: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th8\\target\\.git\\framework-install-mode.json: claims must be a claims place, a path of two or more non-empty /-separated parts holding no whitespace, or ASCII digits, not 'none'; nothing was sent"]; the control: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th8...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th8...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 start-issue: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th8\target\.git\framework-install-mode.json: claims must be a claims place, a path of two or more non-empty /-separated parts holding no whitespace, or ASCII digits, not 'none'; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[none-release-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ["release-issue: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th10\\target\\.git\\framework-install-mode.json: claims must be a claims place, a path of two or more non-empty /-separated parts holding no whitespace, or ASCII digits, not 'none'; nothing was sent"]; the control: exit 0; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement"\n  ],\n  "claimed": false,\n  "unassigned": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'DELETE https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'DELETE https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th1...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th1...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 release-issue: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th10\target\.git\framework-install-mode.json: claims must be a claims place, a path of two or more non-empty /-separated parts holding no whitespace, or ASCII digits, not 'none'; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[absent-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ["start-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th12\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]; the control: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th1...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th1...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 start-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th12\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_ test_the_claim_verbs_run_on_the_companion_whatever_claims_place[absent-release-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1007: in test_the_claim_verbs_run_on_the_companion_whatever_claims_place
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project']; steward []; log ["release-issue: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39756\\test_the_claim_verbs_run_on_th14\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]; the control: exit 0; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement"\n  ],\n  "claimed": false,\n  "unassigned": [\n    "octocat"\n  ]\n}\n'; requests ['GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'DELETE https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'DELETE https://api.github.com/repos/o/r/issues/5/assignees']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th1...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1219, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39756/test_the_claim_verbs_run_on_th1...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 release-issue: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39756\test_the_claim_verbs_run_on_th14\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-release-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-claims-place-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-release-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[a-numeric-claims-place-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[none-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[none-release-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[absent-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_the_claim_verbs_run_on_the_companion_whatever_claims_place[absent-release-issue]
+================ 12 failed, 4 passed, 250 deselected in 42.49s ================
+exit=1

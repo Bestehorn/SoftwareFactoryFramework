@@ -1,0 +1,31 @@
+9d8cb187bdd4ae6dfc4c14469f45b378b5c7d822
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py test/test_no_commit_work_texts.py src/payload/test/test_gitlab_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 247 items
+
+test\test_companion_texts.py ........................................... [ 17%]
+....                                                                     [ 19%]
+test\test_no_commit_work_texts.py ...................................... [ 34%]
+....                                                                     [ 36%]
+src\payload\test\test_gitlab_wrapper_compat.py ......................... [ 46%]
+........................................................................ [ 75%]
+.............................................................            [100%]
+
+============================ 247 passed in 37.21s =============================
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py src/payload/test/test_gitlab_wrapper_companion.py -k outside_a_clone or unusable_root_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 636 items / 630 deselected / 6 selected
+
+src\payload\test\test_github_wrapper_companion.py ....                   [ 66%]
+src\payload\test\test_gitlab_wrapper_companion.py ..                     [100%]
+
+====================== 6 passed, 630 deselected in 6.43s ======================
+exit=0

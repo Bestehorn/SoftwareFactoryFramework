@@ -1,0 +1,54 @@
+# mutant W1-M2: install_mode._scp_form drops its drive-prefix refusal (a local drive path read as the scp form)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index 65f5375..4cefa1b 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1899,8 +1899,6 @@ def _scp_form(*, url: str) -> Optional[Tuple[str, str]]:
+     """ยง Data's scp form of a text with no scheme: the host, the text before the first `:` after its last `@`, and the
+     path, what follows that `:`; None where the text starts with a drive prefix (`<letter>:`), holds no `:`, or holds
+     a `/` before its first `:` (git: "only recognized if there are no slashes before the first colon")."""
+-    if DRIVE_PREFIX_RE.match(string=url) is not None:
+-        return None
+     before, colon, path = url.partition(SCP_PATH_START)
+     if not colon or PATH_SEPARATOR in before:
+         return None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k remote_location_reads_the_url_grammar or companion_location_refuses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 74 items / 68 deselected / 6 selected
+
+src\payload\test\test_install_mode_companion.py F...F.                   [100%]
+
+================================== FAILURES ===================================
+_________________ test_remote_location_reads_the_url_grammar __________________
+src\payload\test\test_install_mode_companion.py:2839: in test_remote_location_reads_the_url_grammar
+    the_grammar()
+src\payload\test\test_install_mode_companion.py:2802: in the_grammar
+    @hypothesis.given(case=REMOTE_TEXTS)
+               ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_companion.py:2837: in the_grammar
+    assert problems == [], f"{problems}: {case.url!r} answered {answer!r}; ง Data reads {wanted!r}"
+E   AssertionError: ["the answer is ง Data's reading"]: 'c:team/target' answered RemoteLocation(host='c', parts=('team', 'target')); ง Data reads None
+E   assert ["the answer ...ta's reading"] == []
+E     
+E     Left contains one more item: "the answer is ง Data's reading"
+E     Use -v to get more diff
+E   (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: the_grammar(
+E       case=GrammarCase(url='c:team/target', user_information=''),
+E   )
+_ test_companion_location_refuses_a_checkout_without_origin[an-origin-that-is-a-local-path] _
+src\payload\test\test_install_mode_companion.py:2930: in test_companion_location_refuses_a_checkout_without_origin
+    with pytest.raises(expected_exception=origin_error) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CompanionOriginError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_remote_location_reads_the_url_grammar
+FAILED src/payload/test/test_install_mode_companion.py::test_companion_location_refuses_a_checkout_without_origin[an-origin-that-is-a-local-path]
+================= 2 failed, 4 passed, 68 deselected in 11.10s =================
+exit=1

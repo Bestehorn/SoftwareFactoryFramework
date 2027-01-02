@@ -1,0 +1,22 @@
+check green: the six new F2 rows on the restored product (github_wrapper.py and gitlab_wrapper.py: git diff --quiet exit 0)
+9c93f0b3af078c5d27b9975a6b7cfd643789f92fc2e6ecd9a6ee4927e0812d05 *src/payload/scripts/github_wrapper.py
+df3953e590176de7d386c7f4c08857b27ac317741f0b30fe6e2fe5f38b085621 *src/payload/scripts/gitlab_wrapper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py src/payload/test/test_gitlab_wrapper_companion.py -k outside_a_clone_takes_the_target_route or unusable_root_record_refuses_a_tracker_read_and_write -v
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collecting ... collected 636 items / 630 deselected / 6 selected
+
+src/payload/test/test_github_wrapper_companion.py::test_a_tracker_verb_outside_a_clone_takes_the_target_route[get-issue] PASSED [ 16%]
+src/payload/test/test_github_wrapper_companion.py::test_a_tracker_verb_outside_a_clone_takes_the_target_route[comment-issue] PASSED [ 33%]
+src/payload/test/test_github_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[get-issue] PASSED [ 50%]
+src/payload/test/test_github_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[comment-issue] PASSED [ 66%]
+src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show] PASSED [ 83%]
+src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment] PASSED [100%]
+
+===================== 6 passed, 630 deselected in 10.31s ======================
+exit=0

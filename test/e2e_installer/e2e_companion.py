@@ -1,5 +1,6 @@
 """End-to-end check of the companion repository (issue #174, ``tasks.md`` task 3.2; AC-1.2, AC-1.3, AC-2.1, AC-2.3,
-AC-2.4, AC-3.1, AC-3.3, AC-4.1, AC-5.1, AC-6.1 and UB-4; design § End-to-end check and D12).
+AC-2.4, AC-3.1, AC-3.3, AC-4.1, AC-5.1, AC-6.1 and UB-4; design § End-to-end check and D12), and of the claim gate in
+companion mode (issue #186, ``tasks.md`` task 2.7; issue #186 AC-5.1, design C5).
 
 ``test/e2e_installer/pytest.ini`` collects this module beside ``e2e_install_mode.py``; the default collection never
 does. It follows ``e2e_install_mode.py``: ``src/payload/test/test_framework_update_check_e2e.py`` is loaded by path at
@@ -39,8 +40,12 @@ The world (``World``), built once per module by the first row that asks for it (
    --spec issue-2-b --target <worktree> --message-file <file outside the target>`` from ``target``.
 5. One ``PreToolUse`` event through the launcher from ``target``, as ``e2e_framework_root.py`` step 3 starts it: the
    args of the block the companion's ``.claude/hooks/hooks.py registration`` prints, ``CLAUDE_PROJECT_DIR`` the target
-   in the child's environment only, a Bash payload of ``git worktree add ../x -b issue-7-x``; the target is no-commit,
-   so the claim gate allows it without a tracker claim (issue #172 AC-2.1).
+   in the child's environment only, a Bash payload of ``git worktree add ../x -b issue-7-x``. The bind left the target
+   in companion mode, so the claim gate runs its one claim check whatever claims place the mode record holds (issue
+   #186 AC-5.1, design C5): the companion's ``scripts/github_wrapper.py issue claim-check 7`` in the target, which
+   refuses the placeholder credential the bind moved into the companion with exit 2 before any request
+   (``github_wrapper._load_token``). That is no verdict: the gate exits 0 with its no-verdict note and logs a
+   ``NO_VERDICT`` line for ``issue=7`` under the companion's agent state.
 6. In the ``issue-2-b`` worktree a code file, ``.claude/specs/issue-2-b/stray.md`` and ``docs/findings-ledger.md``;
    ``git add --all``, a commit, a push of ``issue-2-b``; ``git log --branches --name-only`` of ``target-origin.git``.
 7. ``target-b`` cloned from ``target-origin.git``, ``target-b-companion`` from ``companion-origin.git``; stage 1 in
@@ -69,7 +74,7 @@ Rows:
 * ``test_stage_one_hides_every_work_product_in_the_target`` (steps 1, 2; AC-6.1).
 * ``test_the_bind_moves_the_work_products_into_the_companion`` (step 3; AC-1.2, AC-1.3, AC-3.1, AC-4.1, AC-5.1).
 * ``test_bound_work_is_written_and_committed_in_the_companion`` (step 4; AC-2.1, AC-2.3, AC-3.1, AC-4.1).
-* ``test_a_gate_started_from_the_target_logs_under_the_companion`` (step 5; AC-2.1).
+* ``test_a_gate_started_from_the_target_logs_under_the_companion`` (step 5; AC-2.1, issue #186 AC-5.1).
 * ``test_no_target_branch_carries_a_work_product`` (step 6; AC-3.3, UB-4).
 * ``test_a_teammate_binds_a_second_checkout_and_both_contributions_merge`` (step 7; AC-3.1, AC-4.1).
 * ``test_every_checkout_is_clean_after_the_work`` (step 8; AC-2.4).
@@ -386,11 +391,15 @@ SHELL_TOOL = "Bash"
 ISSUE_NUMBER = 7
 WORKTREE_COMMAND = f"git worktree add ../x -b issue-{ISSUE_NUMBER}-x"
 CLAIM_GATE = "claim-before-worktree"
-#: Issue #172 AC-2.1: in the no-commit target stage 1 records, the claim gate allows the worktree without a tracker
-#: claim (`gate_claim.DECISION_ALLOW`, its detail naming the no-commit install) and runs no wrapper.
-ALLOW = "ALLOW"
-NO_COMMIT_DETAIL = "no-commit install: no tracker claim"
+#: Issue #186 AC-5.1 (design C5): in the companion mode the bind leaves the target in, the claim gate runs its one
+#: claim check, the companion's wrapper; the wrapper refuses the placeholder credential (`github_wrapper._load_token`)
+#: with `github_wrapper.EXIT_REFUSED` before any request, which is no verdict: the gate allows, says so on standard
+#: error and logs `NO_VERDICT` with the detail `issue=<N> claim-check exited <status>: …` (`gate_claim._no_verdict`).
+NO_VERDICT = "NO_VERDICT"
+WRAPPER_REFUSED = 2
 ISSUE_DETAIL = f"issue={ISSUE_NUMBER}"
+NO_VERDICT_DETAIL = f"{ISSUE_DETAIL} claim-check exited {WRAPPER_REFUSED}:"
+NO_VERDICT_NOTICE = f"{CLAIM_GATE}: no verdict for issue #{ISSUE_NUMBER}"
 #: The hook decision log under a framework root (`hooklib.decision_log`): one `<date>.log` per UTC day, each line the
 #: stamp, the gate, the decision and the detail, TAB-separated.
 DECISIONS_RELATIVE = f"{CLAUDE_DIR_NAME}/agent-state/issue-work-orchestrator/.hook-decisions"
@@ -1522,35 +1531,62 @@ def test_bound_work_is_written_and_committed_in_the_companion(world: LazyWorld) 
 # --- Step 5: a gate -------------------------------------------------------------------------------------------------
 
 
-def is_claim_no_commit_allow(*, line: str) -> bool:
-    """`line` is the claim gate's no-commit `ALLOW` decision for issue 7 (issue #172 AC-2.1)."""
+def claim_fields(*, line: str) -> Optional[List[str]]:
+    """The four fields of `line` where it is a decision of the claim gate for issue 7, whatever the decision; None for
+    any other line."""
     fields = line.split(sep=TAB, maxsplit=DECISION_FIELDS - 1)
+    if len(fields) != DECISION_FIELDS or fields[GATE_FIELD] != CLAIM_GATE:
+        return None
+    return fields if fields[DETAIL_FIELD].split()[:1] == [ISSUE_DETAIL] else None
+
+
+def is_claim_no_verdict(*, line: str) -> bool:
+    """`line` is the claim gate's `NO_VERDICT` decision for issue 7 whose detail names the wrapper's exit 2 (issue #186
+    AC-5.1)."""
+    fields = claim_fields(line=line)
     return (
-        len(fields) == DECISION_FIELDS
-        and fields[GATE_FIELD] == CLAIM_GATE
-        and fields[DECISION_FIELD] == ALLOW
-        and fields[DETAIL_FIELD].split()[:1] == [ISSUE_DETAIL]
-        and NO_COMMIT_DETAIL in fields[DETAIL_FIELD]
+        fields is not None
+        and fields[DECISION_FIELD] == NO_VERDICT
+        and fields[DETAIL_FIELD].startswith(NO_VERDICT_DETAIL)
     )
 
 
-def test_a_gate_started_from_the_target_logs_under_the_companion(world: LazyWorld) -> None:
-    """Step 5 (AC-2.1): the PreToolUse hook started from `target` runs the companion's dispatcher, whose claim gate
-    reads the no-commit record of the target stage 1 wrote and allows the worktree without a tracker claim (issue #172
-    AC-2.1): exit 0, and its no-commit `ALLOW` line under `<target-companion>/.claude/agent-state/`, none under the
-    target's."""
-    built = world.result()
-    failures = exit_failures(world=built, key=STEP_GATE)
-    lines = built.decisions.get(PLACE_COMPANION)
-    if lines is None:
-        failures.append(missing(world=built, what="the companion's decision log"))
-    elif not any(is_claim_no_commit_allow(line=line) for line in lines):
+def gate_failures(*, world: World) -> List[str]:
+    """Step 5: the gate exits 0 with its no-verdict note on standard error; the companion's decision log holds its
+    `NO_VERDICT` line for issue 7 naming the wrapper's exit 2; the target's holds no line of the claim gate for issue
+    7."""
+    failures = exit_failures(world=world, key=STEP_GATE)
+    step = world.steps.get(STEP_GATE)
+    if step is not None and NO_VERDICT_NOTICE not in step.log:
         failures.append(
-            f"{built.places.companion / DECISIONS_RELATIVE} holds no {ALLOW} line of {CLAIM_GATE} naming "
-            f"{NO_COMMIT_DETAIL!r}"
+            f"the gate's standard error holds no {NO_VERDICT_NOTICE!r}: its claim gate ran no claim check; "
+            f"{step.described()}"
         )
-    if any(is_claim_no_commit_allow(line=line) for line in built.decisions.get(PLACE_TARGET, [])):
-        failures.append(f"{built.places.target / DECISIONS_RELATIVE} holds the gate's line: it ran from the target")
+    lines = world.decisions.get(PLACE_COMPANION)
+    if lines is None:
+        failures.append(missing(world=world, what="the companion's decision log"))
+    elif not any(is_claim_no_verdict(line=line) for line in lines):
+        failures.append(
+            f"{world.places.companion / DECISIONS_RELATIVE} holds no {NO_VERDICT} line of {CLAIM_GATE} whose detail "
+            f"starts {NO_VERDICT_DETAIL!r}: its lines: {lines}"
+        )
+    in_target = [line for line in world.decisions.get(PLACE_TARGET, []) if claim_fields(line=line) is not None]
+    if in_target:
+        failures.append(
+            f"{world.places.target / DECISIONS_RELATIVE} holds the gate's lines {in_target}: it ran from the target"
+        )
+    return failures
+
+
+def test_a_gate_started_from_the_target_logs_under_the_companion(world: LazyWorld) -> None:
+    """Step 5 (AC-2.1, issue #186 AC-5.1): the PreToolUse hook started from `target` runs the companion's dispatcher,
+    whose claim gate, the target being in companion mode, runs its one claim check whatever claims place the mode
+    record holds: the companion's wrapper, which refuses the placeholder credential with exit 2 before any request
+    (`github_wrapper._load_token`). So the gate exits 0 with `claim-before-worktree: no verdict for issue #7` on
+    standard error, its `NO_VERDICT` line for `issue=7` naming that exit is under
+    `<target-companion>/.claude/agent-state/`, and no line of the claim gate for `issue=7` is under the target's."""
+    built = world.result()
+    failures = gate_failures(world=built)
     assert failures == [], report(failures=failures)
 
 

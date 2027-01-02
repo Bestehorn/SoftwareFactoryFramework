@@ -2,10 +2,10 @@
 
 ``GitLabAPIError(message, status_code=0, details=None)`` keeps the signature of the skeleton wrapper's exception, so
 ``gitlab_wrapper.py`` still maps each of them to exit code 1, except ``GitLabProjectRefusedError`` and its subclass
-``GitLabNoCommitRefusedError`` (issue #172 design C3, issue #191 design C4), which it maps to 2, the latter also when a
-claim handler raises it after its read of the claims project. ``status_code`` is the HTTP status of the
-response that caused the error, 0 when no response did (a refused value, a connection failure); ``details`` carries the
-raw response body, never the request or its credential.
+``GitLabNoCommitRefusedError`` (issue #172 design C3, issue #191 design C4, issue #186 design C4), which it maps to 2,
+the latter also when a claim handler raises it after its read of the claims project. ``status_code`` is the HTTP status
+of the response that caused the error, 0 when no response did (a refused value, a connection failure); ``details``
+carries the raw response body, never the request or its credential.
 """
 
 from __future__ import annotations
@@ -49,4 +49,12 @@ class GitLabNoCommitRefusedError(GitLabProjectRefusedError):
     place the test marker refuses (no ``<namespace>/sff-test-*`` path) or whose text names the target, raised by the
     entry script before any request; and, where exactly one of the claims place and the target is a numeric ID, one
     whose read of the claims project (``tenant-scale#retrieve-a-project``) answers the target, or no integer ``id`` or
-    string ``path_with_namespace`` to compare, raised by the claim handler after that one read and before any write."""
+    string ``path_with_namespace`` to compare, raised by the claim handler after that one read and before any write.
+
+    It is also each refusal of the companion route (issue #186 design C4, § Error handling), raised by the entry
+    script for a tracker verb in companion mode: before any request, a companion checkout that cannot be named (not
+    the top of a git checkout, no ``origin``, or an ``origin`` naming no project on ``gitlab.hostname``'s host or the
+    target ``origin``'s), a companion the test marker refuses (no ``<namespace>/sff-test-*`` path), a tracker-write
+    ``call`` naming another project than the companion, and a configured ``project_id`` that is the companion's path;
+    after the two identity reads and before any write, a companion whose ``id`` is the target's, and one whose reads
+    fail, answer no integer ``id``, or answer a ``path_with_namespace`` its ``origin`` does not hold."""

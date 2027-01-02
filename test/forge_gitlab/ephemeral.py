@@ -25,6 +25,16 @@ clone's configuration does not name), yields its ``CreatedProject`` and always d
 ``_delete_owned``, which refuses any record but the test group's project of the path it owns: ``delete_ephemeral``
 owns ``ephemeral_path``, the claims teardown ``claims_path``.
 
+Issue #186 (design C8): the companion session's companion, a third project of the test group. ``companion_path`` is its
+path, the run's project path then ``-companion``, so a leftover one is swept as a leftover target is.
+``companion_project`` creates, serves, yields and always deletes it as ``claims_project`` does its claims place, both
+through ``_run_project``, the teardown owning ``companion_path``. ``prepare_companion_checkout`` prepares the checkout
+a no-commit clone is bound to: its ``origin`` the companion, its ``config/gitlab.json`` and exclude line naming the
+run's project as ``prepare_clone`` writes them, left on the companion's default branch at its seed (``fetch_seed``),
+and git's token helper and the suite's commit identity in its local git config, since ``companion bind`` commits and
+pushes there with no ``-c`` (DL-024). ``target_path_arguments`` is the ``--path id=`` of the run's project, so no test
+module gives one.
+
 What issue #10 settled is reused, not copied (design.md Overview): ``test/forge/ephemeral.py`` is loaded by path under
 its own ``sys.modules`` key ``forge_ephemeral``, with the reuse rule of ``test/forge/conftest.py`` ``_load_ephemeral``,
 and its symbols are bound here under their own names. Its keyword-only parameters are given this suite's constants:
@@ -110,6 +120,8 @@ remove_tree = _REUSED.remove_tree
 find_test_credential = _REUSED.find_test_credential
 write_test_credential = _REUSED.write_test_credential
 COMMIT_IDENTITY = _REUSED.COMMIT_IDENTITY
+CONFIG_OPTION = _REUSED.CONFIG_OPTION
+CONFIG_ASSIGNMENT = _REUSED.CONFIG_ASSIGNMENT
 CONTROLLER_WORKER_ID = _REUSED.CONTROLLER_WORKER_ID
 LEFTOVER_AGE = _REUSED.LEFTOVER_AGE
 SUBPROCESS_TIMEOUT_SECONDS = _REUSED.SUBPROCESS_TIMEOUT_SECONDS
@@ -131,6 +143,8 @@ TEST_GROUP = "bestehorn-sff-test"
 PROJECT_PATH_SEPARATOR = "/"
 # Issue #191 design C8: what follows the run's project path in the path of its claims place.
 CLAIMS_PATH_SUFFIX = "-claims"
+# Issue #186 design C8: what follows the run's project path in the path of its companion.
+COMPANION_PATH_SUFFIX = "-companion"
 
 # D8: the credential file, relative to a working tree, and the secret the CI step writes it from.
 CREDENTIALS_DIRECTORY = Path("credentials")
@@ -232,6 +246,10 @@ PROJECT_NOT_FOUND_ANSWER = "The project you were looking for could not be found"
 REPOSITORY_NOT_CREATED_ANSWERS = (REPOSITORY_NOT_CREATED_ANSWER, PROJECT_NOT_FOUND_ANSWER)
 SEED_FETCH_PAUSE_SECONDS = 2.0
 SEED_FETCH_DEADLINE_SECONDS = 60.0
+# Issue #186 design C8, ``prepare_companion_checkout``: the git command that writes one setting into the companion
+# checkout's own configuration, ``git config --local <key> <value>``.
+GIT_CONFIG = "config"
+GIT_LOCAL_OPTION = "--local"
 
 # D9 steps 5 and 6: the group read (docs.gitlab.com/api/groups/, "Get a single group"; ``with_projects=false`` keeps
 # its answer free of the projects' details on API v4, where GitLab has deprecated the parameter for removal in v5) and
@@ -344,6 +362,13 @@ def claims_path(*, run_id: str) -> str:
     ``TEST_GROUP`` it is a ``<namespace>/sff-test-*`` path, the only claims place the product wrapper serves while the
     test marker is set (AC-5.1)."""
     return ephemeral_path(run_id=run_id) + CLAIMS_PATH_SUFFIX
+
+
+def companion_path(*, run_id: str) -> str:
+    """Issue #186 design C8: the path of the run's companion, ``ephemeral_path(run_id=run_id)`` then ``-companion``; in
+    ``TEST_GROUP`` it is a ``<namespace>/sff-test-*`` path the product wrapper serves while the test marker is set, and
+    a leftover one matches ``is_leftover``'s prefix."""
+    return ephemeral_path(run_id=run_id) + COMPANION_PATH_SUFFIX
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -515,7 +540,8 @@ def _failure(*, action: str, invocation: Invocation) -> ForgeCommandError:
 
 def _delete_owned(*, wrapper: WrapperRunner, created: Optional[CreatedProject], own: str) -> None:
     """D9 step 8, the teardown guard, for the test group's project of the path ``own`` (issue #191 design C8: the
-    run's project or its claims place): deletes the project ``created`` records, and only that one.
+    run's project or its claims place; issue #186 design C8: its companion): deletes the project ``created`` records,
+    and only that one.
 
     ``created`` is ``None`` when the creation never succeeded: nothing is sent (AC-2.3). A record whose
     ``(namespace, path)`` is not ``(TEST_GROUP, own)`` raises ``ForgeTeardownRefusedError`` naming it and the project
@@ -782,17 +808,25 @@ def _exclude_config(*, clone: Path) -> None:
     exclude.write_bytes(data=existing + separator + EXCLUDED_CONFIG.encode(encoding=TEXT_ENCODING) + line_end)
 
 
+def _prepare_working_tree(*, clone: Path, token: str, configured: str, origin: str, git: GitRunner) -> None:
+    """D3 "The clone": creates ``clone`` with ``Path.mkdir`` and runs ``git init`` in it, writes its
+    ``config/gitlab.json`` naming the test group's project ``configured`` and its ``.git/sff-forge-token`` (the token
+    and ``\\n``) and the exclude line (D8), then ``git remote add origin <origin>``. ``git`` is bound to ``clone``; its
+    commands run unauthenticated, and a failure raises ``ForgeCommandError``."""
+    clone.mkdir()
+    _run_git(git=git, arguments=[GIT_INIT])
+    _write_clone_config(clone=clone, token=token, path=configured)
+    _write_owner_only(path=clone / CLONE_GIT_TOKEN_FILE, data=(token + LINE_END).encode(encoding=TEXT_ENCODING))
+    _exclude_config(clone=clone)
+    _run_git(git=git, arguments=[GIT_REMOTE, GIT_REMOTE_ADD, ORIGIN_REMOTE, origin])
+
+
 def prepare_clone(*, clone: Path, token: str, path: str, git: GitRunner) -> None:
     """D9 step 3 (D3 "The clone"): creates ``clone`` with ``Path.mkdir`` and runs ``git init`` in it, writes its
     ``config/gitlab.json`` and its ``.git/sff-forge-token`` (the token and ``\\n``) and the exclude line (D8), then
-    ``git remote add origin`` of the test group's project ``path``. ``git`` is bound to ``clone``; its commands run
-    unauthenticated, and a failure raises ``ForgeCommandError``."""
-    clone.mkdir()
-    _run_git(git=git, arguments=[GIT_INIT])
-    _write_clone_config(clone=clone, token=token, path=path)
-    _write_owner_only(path=clone / CLONE_GIT_TOKEN_FILE, data=(token + LINE_END).encode(encoding=TEXT_ENCODING))
-    _exclude_config(clone=clone)
-    _run_git(git=git, arguments=[GIT_REMOTE, GIT_REMOTE_ADD, ORIGIN_REMOTE, _origin_url(path=path)])
+    ``git remote add origin`` of the test group's project ``path`` (``_prepare_working_tree``). ``git`` is bound to
+    ``clone``; its commands run unauthenticated, and a failure raises ``ForgeCommandError``."""
+    _prepare_working_tree(clone=clone, token=token, configured=path, origin=_origin_url(path=path), git=git)
 
 
 def _assignment(*, name: str, value: str) -> str:
@@ -1179,30 +1213,29 @@ def wait_until_served(*, wrapper: WrapperRunner, full_path: str, project: Option
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The claims place of a run (issue #191 design C8)
+# The claims place of a run (issue #191 design C8) and its companion (issue #186 design C8)
 # ---------------------------------------------------------------------------------------------------------------------
 
 
 @contextmanager
-def claims_project(*, project: EphemeralProject) -> Iterator[CreatedProject]:
-    """Issue #191 design C8: the run's claims place around the ``with`` body, the test group's second project
-    ``TEST_GROUP/claims_path(run_id=project.run_id)``, created and deleted through the fixture's committed clone
-    (``project.wrapper``); ``project`` is the session's ``EphemeralProject``.
+def _run_project(*, project: EphemeralProject, path: str) -> Iterator[CreatedProject]:
+    """A further project of the run around the ``with`` body, the test group's project ``TEST_GROUP/<path>``, created
+    and deleted through the fixture's committed clone (``project.wrapper``); ``project`` is the session's
+    ``EphemeralProject`` and ``path`` the one the teardown owns (``claims_path`` or ``companion_path`` of its run id).
 
-    Inside the ``try``: ``read_test_group``; ``create_ephemeral`` of ``claims_path``, private and seeded with a
-    ``README.md`` as the run's project is, a refused creation's kept record (``_kept_record``) taken as the record, so
-    the teardown still deletes it; ``wait_until_served`` of the created project, read by ``--path id=<its full path>``;
-    then the yield of its ``CreatedProject``. In the ``finally``, whether a step or the body returned or raised:
-    ``_delete_owned`` of the record, the path it owns ``claims_path``, ``None`` (the creation never succeeded) deleting
-    nothing; a failure of the deletion is raised. A leftover claims place matches ``is_leftover``'s prefix, so a later
+    Inside the ``try``: ``read_test_group``; ``create_ephemeral`` of ``path``, private and seeded with a ``README.md``
+    as the run's project is, a refused creation's kept record (``_kept_record``) taken as the record, so the teardown
+    still deletes it; ``wait_until_served`` of the created project, read by ``--path id=<its full path>``; then the
+    yield of its ``CreatedProject``. In the ``finally``, whether a step or the body returned or raised:
+    ``_delete_owned`` of the record, the path it owns ``path``, ``None`` (the creation never succeeded) deleting
+    nothing; a failure of the deletion is raised. A leftover such project matches ``is_leftover``'s prefix, so a later
     run's sweep deletes it as it deletes a leftover target.
     """
-    own = claims_path(run_id=project.run_id)
     created: Optional[CreatedProject] = None
     try:
         group_id = read_test_group(wrapper=project.wrapper)
         try:
-            record = create_ephemeral(wrapper=project.wrapper, group_id=group_id, path=own)
+            record = create_ephemeral(wrapper=project.wrapper, group_id=group_id, path=path)
         except ForgeSetupError as refused:
             created = _kept_record(error=refused)
             raise
@@ -1210,4 +1243,78 @@ def claims_project(*, project: EphemeralProject) -> Iterator[CreatedProject]:
         wait_until_served(wrapper=project.wrapper, full_path=record.full_path, project=record.full_path)
         yield record
     finally:
-        _delete_owned(wrapper=project.wrapper, created=created, own=own)
+        _delete_owned(wrapper=project.wrapper, created=created, own=path)
+
+
+@contextmanager
+def claims_project(*, project: EphemeralProject) -> Iterator[CreatedProject]:
+    """Issue #191 design C8: the run's claims place around the ``with`` body, the test group's second project
+    ``TEST_GROUP/claims_path(run_id=project.run_id)``, created, served, yielded and always deleted through the
+    fixture's committed clone by ``_run_project``; ``project`` is the session's ``EphemeralProject``."""
+    with _run_project(project=project, path=claims_path(run_id=project.run_id)) as created:
+        yield created
+
+
+@contextmanager
+def companion_project(*, project: EphemeralProject) -> Iterator[CreatedProject]:
+    """Issue #186 design C8: the run's companion around the ``with`` body, the test group's project
+    ``TEST_GROUP/companion_path(run_id=project.run_id)``, created, served, yielded and always deleted through the
+    fixture's committed clone by ``_run_project``; ``project`` is the session's ``EphemeralProject``."""
+    with _run_project(project=project, path=companion_path(run_id=project.run_id)) as created:
+        yield created
+
+
+def _local_settings(*, options: Sequence[str]) -> List[Tuple[str, str]]:
+    """The ``(key, value)`` of each ``-c <key>=<value>`` of git's global ``options``, in their order, the value what
+    follows the first ``=``. An option other than ``-c``, a ``-c`` with no setting, and a setting with no key or no
+    ``=`` raise ``ForgeSetupError`` naming the option's position, never its text."""
+    settings: List[Tuple[str, str]] = []
+    for index in range(0, len(options), 2):
+        flag = options[index]
+        setting = options[index + 1] if index + 1 < len(options) else ""
+        key, assigned, value = setting.partition(CONFIG_ASSIGNMENT)
+        if flag != CONFIG_OPTION or not assigned or not key:
+            raise ForgeSetupError(
+                message=(
+                    f"The git option at position {index} is no `{CONFIG_OPTION} <key>{CONFIG_ASSIGNMENT}<value>`, "
+                    "which the companion checkout's local configuration is written from"
+                )
+            )
+        settings.append((key, value))
+    return settings
+
+
+def _write_local_config(*, git: GitRunner, options: Sequence[str]) -> None:
+    """Each setting of the ``-c`` ``options`` (``_local_settings``) written into the configuration of the repository
+    ``git`` is bound to, ``git config --local <key> <value>``, in their order, so an empty ``credential.helper`` resets
+    the helpers of the global configuration before the one that follows it; a failure raises ``ForgeCommandError``."""
+    for key, value in _local_settings(options=options):
+        _run_git(git=git, arguments=[GIT_CONFIG, GIT_LOCAL_OPTION, key, value])
+
+
+def prepare_companion_checkout(
+    *, checkout: Path, token: str, companion: CreatedProject, target: str, git: GitRunner
+) -> None:
+    """Issue #186 design C8 (DL-024, DL-025): the companion checkout a no-commit clone of the run's project is bound
+    to, ``git`` bound to ``checkout``.
+
+    ``checkout`` is prepared as ``prepare_clone`` prepares a clone (``_prepare_working_tree``): its
+    ``config/gitlab.json`` naming the test group's project ``target`` (the run's project, ``project_id``), its
+    ``.git/sff-forge-token`` and its exclude line, and ``origin`` the companion, ``ORIGIN_URL`` of
+    ``companion.full_path``. ``fetch_seed`` of the companion's ``default_branch`` leaves it on that branch at the seed.
+    Then git's token helper, ``CLONE_GIT_HELPER(clone=checkout)``, and the suite's ``COMMIT_IDENTITY`` (``user.name``,
+    ``user.email``, ``commit.gpgSign false``) are written into its local git configuration (``_write_local_config``),
+    so the commit and the push ``companion bind`` starts there with no ``-c`` authenticate and run on a runner with no
+    global identity. A failure raises ``ForgeCommandError`` or ``ForgeSetupError``; nothing logs the token.
+    """
+    origin = ORIGIN_URL.format(full_path=companion.full_path)
+    _prepare_working_tree(clone=checkout, token=token, configured=target, origin=origin, git=git)
+    fetch_seed(git=git, default_branch=companion.default_branch)
+    _write_local_config(git=git, options=[*CLONE_GIT_HELPER(clone=checkout), *COMMIT_IDENTITY])
+    logger.info("Prepared the companion checkout %s of %s", checkout, companion.full_path)
+
+
+def target_path_arguments(*, project: EphemeralProject) -> List[str]:
+    """Issue #186 design C8: the ``call`` arguments that name the run's own project, ``--path id=<its full path>``, so
+    no test module gives a targeting literal."""
+    return [PATH_OPTION, _assignment(name=ID_PARAMETER, value=project.full_path)]

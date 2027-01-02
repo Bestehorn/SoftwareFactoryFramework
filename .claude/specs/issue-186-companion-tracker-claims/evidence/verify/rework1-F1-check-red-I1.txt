@@ -1,0 +1,42 @@
+# independent check, invented mutant I1 (not tried by the implementer): auto-work.md 'Keep issue N itself updated live' bullet, Companion bound: 'questions and answers go on companion issue N.' -> 'questions and answers go on the target item of companion issue N.' (the notes move to the target's tracker; every row phrase, 'companion issue' included, is kept). Selection runs the new test and the pre-existing row test together.
+applied I1 to clients/claude/commands/auto-work.md
+diff --git a/clients/claude/commands/auto-work.md b/clients/claude/commands/auto-work.md
+index 7d27746..9076773 100644
+--- a/clients/claude/commands/auto-work.md
++++ b/clients/claude/commands/auto-work.md
+@@ -183,7 +183,7 @@ already achieves:
+   no-commit install the tracker takes none of it: the notes, questions and answers go to the
+   spec's `qa_log.md` and the run's `resume_state.md` instead.
+   **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the notes,
+-  questions and answers go on companion issue N.
++  questions and answers go on the target item of companion issue N.
+ - Immediately after a compaction, re-read this run's `resume_state.md`,
+   `workflow_state.md`, and the active spec's decision log before acting, and re-open any
+   file you still need. Root `CLAUDE.md` and unscoped rules are re-injected from disk, but
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py -k keep_their_reviewed_text or companion_tracker_at_each_site
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 33 deselected / 14 selected
+
+test\test_companion_texts.py ........F.....                              [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/auto-work.md Keep issue N itself updated live] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/auto-work.md Keep issue N itself updated live: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: '**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the notes, questions and answers go on companion issue N.'
+E     first differing sentence, found:    '**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the notes, questions and answers go on the target item of companion issue N.'
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', "first differing s...stall_mode.py companion show` exits 0): the notes, questions and answers go on the target item of companion issue N.'"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/auto-work.md Keep issue N itself updated live]
+================= 1 failed, 13 passed, 33 deselected in 0.75s =================
+exit=1
+restored clients/claude/commands/auto-work.md byte-identical, sha256 435758ae3e0ead8e011f8e450f8c0b7df07dfd2a155b08cf3b2e178c7db33128
+git diff --quiet -- clients/claude/commands/auto-work.md exit=0
+7d277461f52552dccf11d4252cb90a4360403079
+7d277461f52552dccf11d4252cb90a4360403079

@@ -1,0 +1,68 @@
+# mutant W2-H3: gate_filing._create_calls records every create call as a wrapper's (gh/glab creates reach _judge_call in companion mode)
+diff --git a/src/hooks/gate_filing.py b/src/hooks/gate_filing.py
+index 461ed90..a849545 100644
+--- a/src/hooks/gate_filing.py
++++ b/src/hooks/gate_filing.py
+@@ -769,7 +769,7 @@ def _create_calls(*, command: str, directories: Optional[Tuple[Path, ...]], dept
+         arguments = _create_arguments(words=simple.words)
+         if arguments is not None:
+             body = _body_of(arguments=arguments)
+-            wrapper = not _forge_cli_program(words=simple.words)
++            wrapper = True
+             calls.append(CreateCall(body=body, directories=simple.directories, wrapper=wrapper))
+         for nested in _nested_commands(simple=simple):
+             if depth >= MAX_NESTING:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_filing.py -k companion_mode_judges_a_create_by_its_provenance
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 219 items / 215 deselected / 4 selected
+
+src\hooks\tests\test_gate_filing.py ..F.                                 [100%]
+
+================================== FAILURES ===================================
+_ test_companion_mode_judges_a_create_by_its_provenance[gh-and-glab-creates-refused-as-no-commit] _
+src\hooks\tests\test_gate_filing.py:1368: in test_companion_mode_judges_a_create_by_its_provenance
+    assert_refused_as_no_commit(project=project, wanted=SAMPLE_FORGE_CLI, sources=(ALLOW_SOURCE, BLOCK_SOURCE))
+src\hooks\tests\test_gate_filing.py:1352: in assert_refused_as_no_commit
+    assert not failures, f"{len(failures)} of {len(samples)} {wanted} samples not refused as no-commit:\n{report}"
+E   AssertionError: 32 of 32 gh-or-glab samples not refused as no-commit:
+E     allow/gh-dash-F-double-quoted: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-dash-F-unquoted-relative: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/glab-description-file-double-quoted: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/issue-create-split-by-continuation: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-chained-gh-comment-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-dash-b-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/glab-dash-d-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/ansi-c-quoted-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     block/gh-dash-F-unquoted: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/glab-description-file-quoted: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/issue-create-split-by-continuation: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/no-body-at-all: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-backtick-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-inside-an-eval: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-after-an-assignment: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-inside-an-if: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-behind-env: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-behind-env-with-an-option-value: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-behind-nohup-time-and-command: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/glab-behind-exec-with-a-name: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-case-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-parenthesised-case-pattern-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-top-level-case: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-subshell-opening-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-a-case-argument-in-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-arithmetic-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-substitution-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-backtick-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-parameter-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-double-quoted-parameter-default: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/second-create-call-in-the-eval-string-of-a-create-call: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/a-command-of-only-a-redirection-from-a-process-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E   assert not ["allow/gh-dash-F-double-quoted: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'mem...2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''", ...]
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_companion_mode_judges_a_create_by_its_provenance[gh-and-glab-creates-refused-as-no-commit]
+================= 1 failed, 3 passed, 215 deselected in 2.55s =================
+exit=1

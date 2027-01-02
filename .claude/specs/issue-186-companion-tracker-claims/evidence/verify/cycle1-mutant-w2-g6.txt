@@ -1,0 +1,262 @@
+# mutant W2-G6: gitlab_wrapper._route drops the AC-8.1 marker refusal of the companion
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..073d5f1 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -1076,7 +1076,7 @@ def _route(*, argv: Sequence[str], args: argparse.Namespace, config: Mapping[str
+     if bound is None:
+         return _target_route(argv=argv, args=args, project_id=project_id)
+     companion = _companion_path(bound=bound, verb=verb, hostname=str(config[FIELD_HOSTNAME]))
+-    if _test_marker_set() and not _is_ephemeral_project(project_id=companion):
++    if False:
+         raise GitLabNoCommitRefusedError(message=COMPANION_MARKER_LINE.format(verb=verb, companion=companion))
+     _refuse_foreign_write(args=args, companion=companion, verb=verb)
+     _compare_with_target(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k marker_refuses_a_companion
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 364 items / 346 deselected / 18 selected
+
+src\payload\test\test_gitlab_wrapper_companion.py FFFFFFFFFFFFFFFFFF     [100%]
+
+================================== FAILURES ===================================
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-list] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp0/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp0/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-show] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue show: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp1/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue show: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp1/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-search] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue search: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp2/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue search: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp2/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-create] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp3/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp3/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-comment] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue comment: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp4/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue comment: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp4/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-start] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue start: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp5/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue start: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp5/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-release] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue release: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp6/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue release: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp6/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+_ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp7/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp7/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-claims] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp8/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp8/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+_ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-label-add] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue label-add: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp9/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue label-add: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp9/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+_ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-label-remove] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue label-remove: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp10/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue label-remove: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp10/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-assign] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue assign: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp11/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue assign: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp11/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-close] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue close: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp12/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue close: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp12/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-reopen] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['issue reopen: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp13/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 issue reopen: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp13/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+___ test_the_marker_refuses_a_companion_that_is_not_a_test_one[label-list] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['label list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp14/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 label list: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp14/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+__ test_the_marker_refuses_a_companion_that_is_not_a_test_one[label-create] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['label create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp15/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 label create: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp15/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+_ test_the_marker_refuses_a_companion_that_is_not_a_test_one[call-tracker-read] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp16/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp16/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+_ test_the_marker_refuses_a_companion_that_is_not_a_test_one[call-tracker-write] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1432: in test_the_marker_refuses_a_companion_that_is_not_a_test_one
+    assert_refused(run=run, texts=(verb_words(argv=argv), NOT_TEST_COMPANION, MARKER_OPTION))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:933: in assert_refused
+    assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
+E   AssertionError: the requests sent: exit 2; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Freal', 'GET https://gitlab.example.com/api/v4/projects/bestehorn-sff-test%2Fsff-test-target']; steward []; logged ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp17/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written']
+E   assert [('GET', 'htt...test-target')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', 'https://gitlab.example.com/api/v4/projects/group%2Freal')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1185 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39763/test_the_marker_refuses_a_comp17/companion (group/real) could not be compared with the target: it answers as group/sff-test-companion, a name its origin does not hold; nothing was written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-list]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-show]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-search]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-create]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-comment]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-start]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-release]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-claim-check]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-claims]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-label-add]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-label-remove]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-assign]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-close]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[issue-reopen]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[label-list]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[label-create]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[call-tracker-read]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_the_marker_refuses_a_companion_that_is_not_a_test_one[call-tracker-write]
+===================== 18 failed, 346 deselected in 33.01s =====================
+exit=1

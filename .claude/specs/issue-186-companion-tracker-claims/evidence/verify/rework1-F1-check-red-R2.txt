@@ -1,0 +1,42 @@
+# independent check, mutant R2 (as the implementer reported it), product file clients/claude/agents/issue-work-orchestrator.md
+applied R2 to clients/claude/agents/issue-work-orchestrator.md
+diff --git a/clients/claude/agents/issue-work-orchestrator.md b/clients/claude/agents/issue-work-orchestrator.md
+index 5f51b97..20a190f 100644
+--- a/clients/claude/agents/issue-work-orchestrator.md
++++ b/clients/claude/agents/issue-work-orchestrator.md
+@@ -297,7 +297,7 @@ committed install none of it applies, and every phase reads as written.
+   bullet applies to every phase, and each sub-bullet below takes the place of what the bullets above state for its
+   phase.
+   - LOAD_ISSUES and SELECT read the companion's open issues. SELECT step 4 claims with
+-    `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) as a committed install claims,
++    `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) on the target, not on the companion, as a committed install claims,
+     and the claim is released with `release-issue <N> --run-id <run id>` (GitLab
+     `issue release <N> --run-id <run id>`) right before the lock is removed.
+   - CLASSIFY, FIX and DOCUMENT put their questions, notes and ticks on companion issue N, and discipline C files
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py -k keep_their_reviewed_text
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 38 deselected / 9 selected
+
+test\test_companion_texts.py .F.......                                   [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/agents/issue-work-orchestrator.md The no-commit install: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: 'SELECT step 4 claims with `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) as a committed install claims, and the claim is released with `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right before the lock is removed.'
+E     first differing sentence, found:    'SELECT step 4 claims with `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) on the target, not on the companion, as a committed install claims, and the claim is released with `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right before the lock is removed.'
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', "first differing s...elease-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right before the lock is removed.'"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+================= 1 failed, 8 passed, 38 deselected in 0.96s ==================
+exit=1
+restored clients/claude/agents/issue-work-orchestrator.md byte-identical, sha256 200ca96e0553cba16bb759fc6123ba132bff62cb1c7e40c52e2745a9c4a7eb66
+git diff --quiet -- clients/claude/agents/issue-work-orchestrator.md exit=0
+5f51b972695362598263a8d78f5de039f380ef9c
+5f51b972695362598263a8d78f5de039f380ef9c

@@ -156,15 +156,15 @@ or is not UTF-8 each exit 2 before any request, naming the option and the path; 
 and -F.
 
 Exit codes: 0 done; 1 a GitLab API error, a refused claim, or a refused setting or token (the reason on standard
-error); 2 a usage error, a refused `call`, a verb the no-commit install refuses or a claims place a team's claim verb
-refuses (below), or a project the test marker refuses: while the interpreter runs with `-X sff_test_marker` (the GitLab
-forge suite starts every wrapper it runs with it), a gitlab.project_id that is not a <namespace>/sff-test-* path is
-refused before any request or steward, the reason on standard error; 3 `issue claim-check` on an open, unclaimed
-issue; 10 and 11 `pipeline wait` (above). The
-delivery verbs (`enqueue-pr` to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit
-code (0 accepted, 4 refused with the reason printed); on a host that is not the queue's (the setting delivery.host,
-unset github) they refuse with 2, and a refused delivery setting exits 1. Results go to standard output (JSON, or the
-job traces of `pipeline log`); diagnostics go to standard error.
+error); 2 a usage error, a refused `call`, a verb the no-commit install refuses, a claims place a team's claim verb
+refuses or a companion the companion route refuses (below), or a project the test marker refuses: while the interpreter
+runs with `-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with it), a gitlab.project_id that
+is not a <namespace>/sff-test-* path is refused before any request or steward, the reason on standard error; 3
+`issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The delivery verbs (`enqueue-pr`
+to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit code (0 accepted, 4 refused
+with the reason printed); on a host that is not the queue's (the setting delivery.host, unset github) they refuse with
+2, and a refused delivery setting exits 1. Results go to standard output (JSON, or the job traces of `pipeline log`);
+diagnostics go to standard error.
 The `ci` verbs (above) add 5 (`ci runs` and `ci grep`: a value GitLab cannot express) and 10 (`ci grep`: no match).
 Exit code 10 is also `issue search` with no hit (above).
 
@@ -180,7 +180,8 @@ tenant-scale#create-a-project and for ai-coding#update-a-merge-request given des
 unasked (the record holds none), exit 2 naming the answer, unasked also the command the operator records it with
 (install_mode.py set --mode no-commit --disclosure <required|not-required>). A mode record install_mode cannot read
 refuses each of these verbs, naming the record and its problem. Every other subcommand runs as before, and so does
-every subcommand with no record, with a committed one, outside a git clone, or with no scripts/install_mode.py.
+every subcommand with no record, with a committed one, outside a git clone, or with no scripts/install_mode.py. With a
+companion bound the tracker verbs among them take the companion route (below) in place of these refusals.
 
 A team's claims (issue #191): a no-commit record whose claims member names a claims place, a GitLab project path or
 numeric id that is not the target (install_mode.py set --mode no-commit --claims <place>), puts the clone in team mode.
@@ -198,6 +199,23 @@ record). Each of the four verbs exits 2 before any request where, under the test
 both numeric ids, equal as numbers); where exactly one of the two is numeric, its first request reads the claims
 project (tenant-scale#retrieve-a-project), and an answer whose id or path_with_namespace is the target's, or that holds
 no integer id or string path_with_namespace, exits 2 before any write.
+
+The companion route (issue #186): a no-commit clone whose root record (framework-root.json, below) names a companion
+checkout is in companion mode (install_mode.py bound_companion). There every tracker verb, issue list, show, search,
+create, comment, start, release, claim-check, claims, label-add, label-remove, assign, close and reopen, label list and
+label create, and `call` of a record under /projects/:id/issues or /projects/:id/labels, runs as a committed install
+runs it on the companion, writes included, the claim verbs on their committed bodies whatever claims place the record
+holds: the companion is the project path, of two or more parts, that the checkout's origin names on gitlab.hostname's
+host or on the host of the working directory's own origin, sent to gitlab.hostname. Every other subcommand addresses
+gitlab.project_id, the target, as above. Before any request a tracker verb exits 2, one line on standard error naming
+the checkout or the companion, where the checkout is not the top of a git checkout, has no origin or its origin names
+no project on those hosts; where, under the test marker, the companion is no <namespace>/sff-test-* path; where a
+tracker-write `call` names a project other than the companion (a numeric id included); and where gitlab.project_id is
+the companion's path, case folded. Then it reads the companion and the target (tenant-scale#retrieve-a-project) and
+exits 2 before any write where their ids are equal, a read fails or answers no integer id, or the companion answers a
+path_with_namespace other than its origin's, case folded; nothing is read after a read that fails. A `call` of a read
+record reads the project its path values name. An import of install_mode that fails, or a mode record it cannot read,
+refuses a tracker write as above, and a tracker read then reads the target.
 
 Credentials and settings: read through the settings accessor beside this script, scripts/framework_settings.py, and
 nothing else: no environment variable is read. `python scripts/framework_settings.py schema` lists every key, and
@@ -244,7 +262,7 @@ import pkgutil
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 # The import bootstrap (design.md D3): `python scripts/gitlab_wrapper.py` puts this directory first on sys.path, a test
 # loading the file with importlib.util.spec_from_file_location does not; either way gitlab_api imports absolutely, and
@@ -262,13 +280,15 @@ from gitlab_api.commands._common import (  # noqa: E402
     DEST_CLAIMS_PROJECT,
     EPHEMERAL_PROJECT_PREFIX,
     FIELD_DESCRIPTION,
+    FIELD_ID,
+    PATH_PROJECT,
     TEST_MARKER_OPTION,
     is_ephemeral_project,
     marker_set,
     project_number,
 )
 from gitlab_api.errors import GitLabAPIError, GitLabNoCommitRefusedError, GitLabProjectRefusedError  # noqa: E402
-from gitlab_api.registry import GraphQLOperation, Operation  # noqa: E402
+from gitlab_api.registry import GraphQLOperation, Operation, RestOperation  # noqa: E402
 from gitlab_api.transport import (  # noqa: E402
     FIELD_HOSTNAME,
     FIELD_IN_PROGRESS_LABEL,
@@ -761,8 +781,8 @@ def _judge_no_commit(*, install_mode: ModuleType, clone: Any, kind: str, verb: s
 def _refuse_no_commit(*, argv: Sequence[str], args: Optional[argparse.Namespace], project_id: Any) -> Optional[str]:
     """Design C3: raise `GitLabNoCommitRefusedError`, which `main` logs and maps to `EXIT_PROJECT_REFUSED`, for a verb
     `_no_commit_kind` classifies `REFUSED` or `OPENS_PULL` in a clone whose mode record holds `no-commit`; return None
-    for any other. `_run` calls it right after `_refuse_unless_ephemeral` (UB-5; issue #191 UB-6), before the steward
-    and before a handler, so nothing is sent.
+    for any other. `_run` calls it right after `_refuse_unless_ephemeral` (UB-5; issue #191 UB-6) before the steward,
+    and `_route` for the target's route (issue #186 design C4 steps 1 and 2) before a handler, so nothing is sent.
 
     Every other subcommand returns at once (UB-3). The mode is read from the working directory's clone
     (`install_mode.Clone.at`, `_judge_no_commit`): no `install_mode` beside this script, a directory outside git and a
@@ -796,6 +816,273 @@ def _refuse_no_commit(*, argv: Sequence[str], args: Optional[argparse.Namespace]
         if kind == CLAIMS_READ:
             return None
         raise GitLabNoCommitRefusedError(message=UNREADABLE_LINE.format(verb=verb, problem=error.message)) from None
+
+
+# --- The companion route (issue #186 design C4) -------------------------------------------------------------------
+
+
+# The tracker records of `call` (design § The verb routing table): a REST record whose path is one of these roots, or
+# starts with one of them and `/`; a GraphQL record is never one.
+PROJECT_PATH_ROOT = f"/projects/:{PATH_PROJECT}"
+TRACKER_PATH_ROOTS: Tuple[str, ...] = (f"{PROJECT_PATH_ROOT}/issues", f"{PROJECT_PATH_ROOT}/labels")
+TRACKER_PATH_PREFIXES: Tuple[str, ...] = tuple(f"{root}/" for root in TRACKER_PATH_ROOTS)
+PORT_SEPARATOR = ":"
+# Design § Error handling's companion refusals, one line each on standard error: `{checkout}` the companion checkout
+# with `/`, `{companion}` its project path. None names a token, a body or the `origin` URL, whose authority can hold
+# user information.
+COMPANION_UNNAMED_LINE = "{verb}: the companion {checkout} cannot be named: {problem}; nothing was sent"
+NO_PROJECT_ON_HOST = "its origin names no project on {hostname}"
+COMPANION_MARKER_LINE = (
+    "{verb}: the test marker (-X " + TEST_MARKER_OPTION + ") is set and the companion {companion} is not a "
+    "<namespace>/" + EPHEMERAL_PROJECT_PREFIX + "* project path; nothing was sent"
+)
+COMPANION_DESTINATION_LINE = (
+    "{verb}: a tracker write in companion mode goes to the companion {companion} only, and this one names {named}; "
+    "nothing was sent"
+)
+COMPANION_TARGET_LINE = "{verb}: the companion {checkout} ({companion}) is the target; nothing was written"
+COMPANION_UNCOMPARED_LINE = (
+    "{verb}: the companion {checkout} ({companion}) could not be compared with the target: {problem}; nothing was "
+    "written"
+)
+# The problems of `COMPANION_UNCOMPARED_LINE` beside a read's own `GitLabAPIError` (C4 step 6).
+NO_INTEGER_ID = "the read of {which} answered no integer {field}"
+NAME_NOT_HELD = "it answers as {name}, a name its origin does not hold"
+NO_STRING_NAME = "the read of the companion answered no string {field}"
+WHICH_COMPANION = "the companion"
+WHICH_TARGET = "the target"
+
+
+class Route(NamedTuple):
+    """Design C4 § Data: where `_run` sends a parsed subcommand, the project its handler is given and the claims
+    project set on `args` (`DEST_CLAIMS_PROJECT`). The target's route is today's; the companion's carries no claims
+    project. A named tuple: a test loads this script by path with no `sys.modules` entry, where `dataclasses` cannot
+    read the string annotations of a class of it."""
+
+    project: str
+    claims: Optional[str]
+
+
+class CompanionCheckout(NamedTuple):
+    """Design C4 step 2's answer: the `install_mode` module that read the clone, and the companion checkout it names,
+    resolved."""
+
+    install_mode: ModuleType
+    checkout: Path
+
+
+def _tracker_handlers() -> FrozenSet[Callable[..., Any]]:
+    """Design C4 (§ The verb routing table): the handlers of the GitLab tracker verbs of the requirements' Glossary,
+    `issue list`, `show`, `search`, `create`, `comment`, `start`, `release`, `claim-check`, `claims`, `label-add`,
+    `label-remove`, `assign`, `close` and `reopen`, `label list` and `label create`, imported as `_handler_kinds`
+    imports them. A parsed subcommand is found by the handler its parser carries."""
+    from gitlab_api.commands import _issue_search, issue, label  # loaded already: the parser imported them
+
+    return frozenset(
+        {
+            issue.list_issues,
+            issue.show_issue,
+            _issue_search.search_issues,
+            issue.create_issue,
+            issue.comment_issue,
+            issue.start_issue,
+            issue.release_issue,
+            issue.claim_check_issue,
+            issue.claims_issue,
+            issue.label_add_issue,
+            issue.label_remove_issue,
+            issue.assign_issue,
+            issue.close_issue,
+            issue.reopen_issue,
+            label.list_labels,
+            label.create_label,
+        }
+    )
+
+
+def _tracker_record(*, args: argparse.Namespace) -> Optional[RestOperation]:
+    """The record of a `call` that is a tracker record, looked up as `_call_kind` looks it up: a REST record whose path
+    is one of `TRACKER_PATH_ROOTS` or lies under one. None for any other subcommand, a GraphQL record, and an ID no
+    record declares on the call's `--endpoint`."""
+    from gitlab_api.commands import call  # loaded already: the parser imported it
+
+    if getattr(args, HANDLER, None) is not call.call_operation:
+        return None
+    operation_id = str(getattr(args, call.ARG_OPERATION_ID))
+    try:
+        operation = registry.lookup(operation_id=operation_id, endpoint=getattr(args, call.ARG_ENDPOINT, None))
+    except ValueError:
+        return None
+    if isinstance(operation, GraphQLOperation):
+        return None
+    if operation.path in TRACKER_PATH_ROOTS or operation.path.startswith(TRACKER_PATH_PREFIXES):
+        return operation
+    return None
+
+
+def _is_tracker(*, args: argparse.Namespace) -> bool:
+    """Design C4, C3's test: whether the parsed subcommand is a tracker verb, a handler `_tracker_handlers` holds or
+    `call` of a tracker record (`_tracker_record`). Every other subcommand is a pull-request verb."""
+    return getattr(args, HANDLER, None) in _tracker_handlers() or _tracker_record(args=args) is not None
+
+
+def _target_route(*, argv: Sequence[str], args: argparse.Namespace, project_id: Any) -> Route:
+    """Design C4 step 1, today's route: the configured `project_id`, the target, and the claims project
+    `_refuse_no_commit` returns after its refusals (AC-2.1, UB-1, UB-2, UB-4)."""
+    return Route(project=str(project_id), claims=_refuse_no_commit(argv=argv, args=args, project_id=project_id))
+
+
+def _companion_checkout(*, verb: str) -> Optional[CompanionCheckout]:
+    """Design C4 step 2: the companion checkout of the working directory's clone in companion mode
+    (`install_mode.bound_companion`). None, step 1's route, where there is no `install_mode` or its import fails, the
+    working directory is outside git, the mode record cannot be read, or no companion is bound: step 1's
+    `_refuse_no_commit` then refuses a tracker write with today's line and lets a tracker read read the target. Any
+    other `install_mode` error, a root record naming no usable root among them, raises `GitLabAPIError` with its
+    message, as `_bind_framework_root` raises it."""
+    try:
+        install_mode = _install_mode_module(verb=verb)
+    except GitLabNoCommitRefusedError:
+        return None
+    if install_mode is None:
+        return None
+    try:
+        checkout = install_mode.bound_companion(clone=install_mode.Clone.at(root=Path.cwd()))
+    except (install_mode.NotAGitRepositoryError, install_mode.ModeRecordError):
+        return None
+    except install_mode.InstallModeError as error:
+        raise GitLabAPIError(message=str(error)) from None
+    return None if checkout is None else CompanionCheckout(install_mode=install_mode, checkout=checkout)
+
+
+def _bare_host(*, host: str) -> str:
+    """`host` without a `:<port>` suffix, case folded (C4 step 3)."""
+    return host.partition(PORT_SEPARATOR)[0].casefold()
+
+
+def _origin_host(*, install_mode: ModuleType) -> Optional[str]:
+    """C4 step 3's second host: that of the working directory's own `origin`, read as `companion_location` reads the
+    checkout's (`run_git`, then `remote_location` of its first line); None where the read fails or the grammar refuses
+    the URL, which is never logged."""
+    asked = install_mode.run_git(directory=Path.cwd(), args=install_mode.GET_ORIGIN_URL)
+    location = install_mode.remote_location(url=asked.first_line()) if asked.succeeded else None
+    return None if location is None else str(location.host)
+
+
+def _companion_path(*, bound: CompanionCheckout, verb: str, hostname: str) -> str:
+    """Design C4 step 3 (AC-3.2): the companion, the project path of two or more parts its checkout's `origin` names
+    (`install_mode.companion_location`) on a host that, with no port and case folded, is `gitlab.hostname`'s or that of
+    the working directory's own `origin` (`_origin_host`, read only where the first differs); API requests still go to
+    `gitlab.hostname` alone. A checkout that is not the top of a git checkout or has no `origin`, an `origin` the
+    grammar refuses and one on another host raise `GitLabNoCommitRefusedError`, `COMPANION_UNNAMED_LINE` with the
+    problem, the last two `NO_PROJECT_ON_HOST`. Nothing is sent."""
+    install_mode = bound.install_mode
+    shown = bound.checkout.as_posix()
+    no_project = NO_PROJECT_ON_HOST.format(hostname=hostname)
+    try:
+        location = install_mode.companion_location(checkout=bound.checkout)
+    except install_mode.CompanionOriginError as error:
+        problem = no_project if error.problem == install_mode.ORIGIN_PROBLEM_NO_REPOSITORY else error.problem
+        raise GitLabNoCommitRefusedError(
+            message=COMPANION_UNNAMED_LINE.format(verb=verb, checkout=shown, problem=problem)
+        ) from None
+    if location.host != _bare_host(host=hostname) and location.host != _origin_host(install_mode=install_mode):
+        raise GitLabNoCommitRefusedError(
+            message=COMPANION_UNNAMED_LINE.format(verb=verb, checkout=shown, problem=no_project)
+        )
+    return str(location.path)
+
+
+def _refuse_foreign_write(*, args: argparse.Namespace, companion: str, verb: str) -> None:
+    """Design C4 step 5 (AC-3.1): a tracker-write `call`, a tracker record `_call_kind` answers `REFUSED` for, goes to
+    the companion only. The `id` `call.path_values` yields with the companion path as `project` must be a path equal to
+    the companion's, case folded, which a numeric `id` never is: the companion is named by path and nothing is sent to
+    resolve a number. Any other raises `GitLabNoCommitRefusedError` naming the verb, the companion and what the call
+    names, before any request."""
+    record = _tracker_record(args=args)
+    if record is None or _call_kind(args=args) != REFUSED:
+        return
+    from gitlab_api.commands import call  # loaded already: the parser imported it
+
+    named = call.path_values(operation=record, project=companion, args=args).get(PATH_PROJECT, companion)
+    if str(named).casefold() == companion.casefold():
+        return
+    raise GitLabNoCommitRefusedError(
+        message=COMPANION_DESTINATION_LINE.format(verb=verb, companion=companion, named=named)
+    )
+
+
+def _project_id(*, transport: Transport, project: str, which: str) -> Tuple[int, Dict[str, Any]]:
+    """One identity read (C4 step 6): `tenant-scale#retrieve-a-project` (`issue.OP_RETRIEVE_PROJECT`) of `project`, and
+    the integer `id` and the body it answers (`docs/api-reference/gitlab/rest/tenant-scale.md` "Retrieve a project").
+    A failed or unanswered read raises the transport's `GitLabAPIError`; an answer with no integer `id` raises one
+    naming `which` project was read."""
+    from gitlab_api.commands import issue  # loaded already: the parser imported it
+
+    answer = registry.call(transport=transport, operation_id=issue.OP_RETRIEVE_PROJECT, values={PATH_PROJECT: project})
+    body: Dict[str, Any] = answer if isinstance(answer, dict) else {}
+    identifier = body.get(FIELD_ID)
+    if not isinstance(identifier, int) or isinstance(identifier, bool):
+        raise GitLabAPIError(message=NO_INTEGER_ID.format(which=which, field=FIELD_ID))
+    return identifier, body
+
+
+def _compare_with_target(*, transport: Transport, companion: str, target: Any, checkout: Path, verb: str) -> None:
+    """Design C4 step 6 (AC-3.2, DL-003's guard), each refusal a `GitLabNoCommitRefusedError` before any write. A
+    configured `project_id` that is a path equal to the companion's, case folded, is `COMPANION_TARGET_LINE` before any
+    request. Otherwise the companion is read and then the target (`_project_id`), nothing after a read that fails, and
+    a failed read or one with no integer `id` is `COMPANION_UNCOMPARED_LINE`. Equal `id`s are `COMPANION_TARGET_LINE`,
+    judged after both reads and before the name, so a former name of the target is the target; then a companion
+    answer whose `path_with_namespace` (`issue.FIELD_PATH_WITH_NAMESPACE`) differs from the companion path, each case
+    folded, or holds no string, is `COMPANION_UNCOMPARED_LINE` (`NAME_NOT_HELD`, `NO_STRING_NAME`)."""
+    from gitlab_api.commands import issue  # loaded already: the parser imported it
+
+    shown = checkout.as_posix()
+    same = COMPANION_TARGET_LINE.format(verb=verb, checkout=shown, companion=companion)
+    if project_number(project_id=target) is None and companion.casefold() == str(target).casefold():
+        raise GitLabNoCommitRefusedError(message=same)
+    try:
+        companion_id, answer = _project_id(transport=transport, project=companion, which=WHICH_COMPANION)
+        target_id, _ = _project_id(transport=transport, project=str(target), which=WHICH_TARGET)
+    except GitLabAPIError as error:
+        problem = str(error)
+    else:
+        if companion_id == target_id:
+            raise GitLabNoCommitRefusedError(message=same)
+        name = answer.get(issue.FIELD_PATH_WITH_NAMESPACE)
+        if isinstance(name, str) and name.casefold() == companion.casefold():
+            return
+        field = issue.FIELD_PATH_WITH_NAMESPACE
+        problem = NAME_NOT_HELD.format(name=name) if isinstance(name, str) else NO_STRING_NAME.format(field=field)
+    raise GitLabNoCommitRefusedError(
+        message=COMPANION_UNCOMPARED_LINE.format(verb=verb, checkout=shown, companion=companion, problem=problem)
+    )
+
+
+def _route(*, argv: Sequence[str], args: argparse.Namespace, config: Mapping[str, Any], transport: Transport) -> Route:
+    """Design C4: where `_run` sends a parsed subcommand, decided right after `_refuse_unless_ephemeral` (UB-5) and
+    before any handler. Step 1: a pull-request verb (`_is_tracker` False) gets the target's route (`_target_route`), as
+    #172 and #191 leave it. Step 2: so does a tracker verb of a clone not in companion mode (`_companion_checkout`
+    None; UB-1, UB-2). In companion mode, in order, each refusal a `GitLabNoCommitRefusedError`: step 3, the companion
+    named (`_companion_path`); step 4, under the test marker a companion that is no `<namespace>/sff-test-*` path is
+    `COMPANION_MARKER_LINE` (AC-8.1); step 5, a tracker-write `call`'s destination (`_refuse_foreign_write`); these
+    three before any request; step 6, the comparison with the target (`_compare_with_target`), whose two identity reads
+    come before the verb's own requests. Step 7: the companion's route, with no claims project, so the handler runs its
+    committed body on the companion (AC-1.1 to AC-1.3)."""
+    project_id = config[FIELD_PROJECT_ID]
+    if not _is_tracker(args=args):
+        return _target_route(argv=argv, args=args, project_id=project_id)
+    verb = _verb_words(argv=argv, args=args)
+    bound = _companion_checkout(verb=verb)
+    if bound is None:
+        return _target_route(argv=argv, args=args, project_id=project_id)
+    companion = _companion_path(bound=bound, verb=verb, hostname=str(config[FIELD_HOSTNAME]))
+    if _test_marker_set() and not _is_ephemeral_project(project_id=companion):
+        raise GitLabNoCommitRefusedError(message=COMPANION_MARKER_LINE.format(verb=verb, companion=companion))
+    _refuse_foreign_write(args=args, companion=companion, verb=verb)
+    _compare_with_target(
+        transport=transport, companion=companion, target=project_id, checkout=bound.checkout, verb=verb
+    )
+    return Route(project=companion, claims=None)
 
 
 # --- The command line ---------------------------------------------------------------------------------------------
@@ -847,10 +1134,16 @@ def _run(*, argv: List[str]) -> int:
     so the settings and the token are the framework root's, and a root record that names no usable root raises first.
     Right after the config is read, `_refuse_unless_ephemeral` judges its `project_id`: before `steward_delegate` and
     before `Transport.from_config`, so a project the test marker refuses is sent nothing and reaches no steward. A
-    config `_load_config` refuses raises before it. Right after it, in both paths, `_refuse_no_commit` refuses a verb of
-    a no-commit install (issue #172 design C3), so the marker's refusal comes first (UB-5) and a refused verb reaches no
-    steward and no handler. In the handler path its answer, the team's claims project or None (issue #191 design C4),
-    is set on `args` as `DEST_CLAIMS_PROJECT`, which the claim handlers read."""
+    config `_load_config` refuses raises before it. Right after it, in the delivery path, `_refuse_no_commit` refuses a
+    verb of a no-commit install (issue #172 design C3), so the marker's refusal comes first (UB-5) and a refused verb
+    reaches no steward.
+
+    In the handler path the transport is built (it sends nothing) and `_route` (issue #186 design C4) decides where the
+    handler goes, in place of that refusal: a pull-request verb, and a tracker verb outside companion mode, get the
+    target's route, `_refuse_no_commit`'s refusals and its answer, the team's claims project or None (issue #191 design
+    C4); in companion mode a tracker verb gets the companion's route after its checks and the two identity reads, or
+    their refusal. The route's claims project is set on `args` as `DEST_CLAIMS_PROJECT`, which the claim handlers read,
+    and the handler gets the transport and the route's project."""
     if argv and argv[0] in DELIVERY_VERBS:
         _bind_framework_root()
         config = _load_config()
@@ -865,11 +1158,12 @@ def _run(*, argv: List[str]) -> int:
     _bind_framework_root()
     config = _load_config()
     _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
-    claims = _refuse_no_commit(argv=argv, args=args, project_id=config[FIELD_PROJECT_ID])
-    setattr(args, DEST_CLAIMS_PROJECT, claims)  # positional: the built-in setattr takes no keyword arguments
+    transport = Transport.from_config(config=config)
+    route = _route(argv=argv, args=args, config=config, transport=transport)
+    setattr(args, DEST_CLAIMS_PROJECT, route.claims)  # positional: the built-in setattr takes no keyword arguments
     result = handler(
-        transport=Transport.from_config(config=config),
-        project=str(config[FIELD_PROJECT_ID]),
+        transport=transport,
+        project=route.project,
         in_progress_label=str(config[FIELD_IN_PROGRESS_LABEL]),
         args=args,
     )
@@ -879,9 +1173,10 @@ def _run(*, argv: List[str]) -> int:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run one subcommand (``None``: ``sys.argv[1:]``) and return its exit code. A ``GitLabProjectRefusedError``, a
     project the test marker refuses (``_refuse_unless_ephemeral``) or, as its subclass ``GitLabNoCommitRefusedError``,
-    a verb the no-commit install refuses (``_refuse_no_commit``) or a claims place a claim handler refuses after its
-    read of the claims project (issue #191 design C4), is logged and returns ``EXIT_PROJECT_REFUSED``, 2; a
-    ``GitLabAPIError`` of any other kind is logged and returns 1 (design.md D7)."""
+    a verb the no-commit install refuses (``_refuse_no_commit``), a claims place a claim handler refuses after its
+    read of the claims project (issue #191 design C4), or a companion the companion route refuses (``_route``, issue
+    #186 design C4), is logged and returns ``EXIT_PROJECT_REFUSED``, 2; a ``GitLabAPIError`` of any other kind is
+    logged and returns 1 (design.md D7)."""
     _utf8_streams()
     arguments = list(sys.argv[1:] if argv is None else argv)
     try:

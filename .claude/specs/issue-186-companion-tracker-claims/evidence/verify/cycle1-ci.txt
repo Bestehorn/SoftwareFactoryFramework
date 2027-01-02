@@ -1,0 +1,54 @@
+# verify step 1: whole-suite verdict, CI run 53242525812 (PR 235), read through scripts/github_wrapper.py
+# worktree HEAD (git rev-parse HEAD): 61d73629584a6923b68b5c43a44c55b4a08f2da9
+
+$ python scripts/github_wrapper.py wait-run 53242525812 --timeout-seconds 540
+{"run_id": 53242525812, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53242525812"}
+exit=0
+
+$ python scripts/github_wrapper.py get-run 53242525812   (fields quoted)
+"head_sha": "61d73629584a6923b68b5c43a44c55b4a08f2da9"  # pragma: allowlist secret
+"run_attempt": 2
+"event": "pull_request"
+"base": {"ref": "main", "sha": "e6cbfa4f168f89b7dc75c4fbd83bb94ac7306f71"}  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py get-jobs 53242525812
+164885575104   completed    success      forge
+164885576527   completed    success      installer-e2e (ubuntu-latest)
+164885576590   completed    success      forge-gitlab
+164885577156   completed    success      verify (security)
+164885577622   completed    success      verify (tests)
+164885617047   completed    success      installer-e2e (windows-latest)
+164885625534   completed    success      e2e
+164885626104   completed    success      verify (types)
+164885629567   completed    success      verify (lint)
+164888970993   completed    success      report
+
+$ python scripts/github_wrapper.py get-logs 53242525812   (attempt 2's forge and report jobs; lines quoted)
+2027-01-02T03:48:32.4908980Z test/forge/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request
+2027-01-02T03:48:43.3514663Z INFO     forge_companion_session:forge_companion_session.py:621 The no-commit clone created the companion issue #1
+2027-01-02T03:48:54.4911470Z INFO     forge_companion_session:forge_companion_session.py:642 The no-commit clone created the second companion issue #2
+2027-01-02T03:48:57.1498025Z INFO     forge_companion_session:forge_companion_session.py:786 The no-commit clone opened the pull request #10 of forge-companion-session
+2027-01-02T03:49:07.2473050Z PASSED                                                                   [ 35%]
+2027-01-02T03:51:35.4945001Z test/forge/forge_framework_update_ask.py::test_mode_opens_a_settings_pr   (the attempt-1 failure, DL-029; passed in attempt 2)
+2027-01-02T03:57:10.5871515Z ======================== 60 passed in 599.43s (0:09:59) ========================
+2027-01-02T03:57:24.3387127Z forge job: success
+2027-01-02T03:57:24.3411521Z forge-gitlab job: success
+2027-01-02T03:57:24.3435271Z installer-e2e job: success
+2027-01-02T03:57:24.3459378Z e2e job: success
+
+$ python scripts/github_wrapper.py ci grep "<summary and companion rows>" 53242525812   (hits quoted: job, text)
+forge                          test/forge/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request
+forge                          ======================== 60 passed in 599.43s (0:09:59) ========================
+forge-gitlab                   test/forge_gitlab/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request
+forge-gitlab                   INFO forge_companion_session:forge_companion_session.py:776 The companion session opened the merge request !1 of forge-companion-session at fe633ddea01fe652bc8133ea996238fd7133d3d0
+forge-gitlab                   PASSED                                                                   [ 28%]   (the companion session's row, line 513)
+forge-gitlab                   ======================== 53 passed in 404.48s (0:06:44) ========================
+installer-e2e (ubuntu-latest)  test/e2e_installer/e2e_companion.py .......                              [ 20%]
+installer-e2e (ubuntu-latest)  ============================= 60 passed in 36.88s ==============================
+installer-e2e (windows-latest) test\e2e_installer\e2e_companion.py .......                              [ 20%]
+installer-e2e (windows-latest) ======================= 60 passed in 140.61s (0:02:20) ========================
+verify (tests)                 ====================== 12823 passed in 352.84s (0:05:52) =======================
+e2e                            ============================== 3 passed in 32.85s ==============================
+(no SKIPPED or XFAIL hit in any job log; "unretrievable": [], "cut": [])
+
+VERDICT: GREEN. Every job success on head 61d73629584a6923b68b5c43a44c55b4a08f2da9, the SHA of the tree under test.

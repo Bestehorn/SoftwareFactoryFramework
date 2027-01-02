@@ -1,0 +1,51 @@
+# mutant W2-G3: gitlab_wrapper._origin_host always answers None (the working directory's origin host ignored)
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..50e3f7a 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -963,6 +963,7 @@ def _origin_host(*, install_mode: ModuleType) -> Optional[str]:
+     """C4 step 3's second host: that of the working directory's own `origin`, read as `companion_location` reads the
+     checkout's (`run_git`, then `remote_location` of its first line); None where the read fails or the grammar refuses
+     the URL, which is never logged."""
++    return None
+     asked = install_mode.run_git(directory=Path.cwd(), args=install_mode.GET_ORIGIN_URL)
+     location = install_mode.remote_location(url=asked.first_line()) if asked.succeeded else None
+     return None if location is None else str(location.host)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k companion_on_the_target_origin_host
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 364 items / 362 deselected / 2 selected
+
+src\payload\test\test_gitlab_wrapper_companion.py FF                     [100%]
+
+================================== FAILURES ===================================
+_______ test_a_companion_on_the_target_origin_host_is_named[issue-show] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1408: in test_a_companion_on_the_target_origin_host_is_named
+    assert_as_committed(run=named, control=control, exit_code=verb.exit_code)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:922: in assert_as_committed
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; steward []; logged ['issue show: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39760/test_a_companion_on_the_target0/companion cannot be named: its origin names no project on gitlab.example.com; nothing was sent'] // control: exit 0; stdout '{\n  "id": 9007,\n  "iid": 7,\n  "title": "Fix the parser",\n  "state": "opened",\n  "labels": [],\n  "assignees": [],\n  "assignee": null\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), steward_calls=(), messages=('issue show: the companion D:/Users/be...anion_on_the_target0/companion cannot be named: its origin names no project on gitlab.example.com; nothing was sent',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "id": 9007,\n  "iid": 7,\n  "title": "Fix the parser",\n  "state": "opened",\n  "labels"...cept': 'application/json', 'Private-token': 'glpat-companion-route-test'}, body=None),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1186 issue show: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39760/test_a_companion_on_the_target0/companion cannot be named: its origin names no project on gitlab.example.com; nothing was sent
+_____ test_a_companion_on_the_target_origin_host_is_named[issue-comment] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1408: in test_a_companion_on_the_target_origin_host_is_named
+    assert_as_committed(run=named, control=control, exit_code=verb.exit_code)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:922: in assert_as_committed
+    assert run.exit_code == control.exit_code, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+E   AssertionError: exit 2; stdout ''; stderr ''; requests []; steward []; logged ['issue comment: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39760/test_a_companion_on_the_target1/companion cannot be named: its origin names no project on gitlab.example.com; nothing was sent'] // control: exit 0; stdout '{\n  "id": 501,\n  "body": "Claimed; working on it.",\n  "noteable_iid": 7\n}\n'; stderr ''; requests ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes']; steward []; logged []
+E   assert 2 == 0
+E    +  where 2 = Run(exit_code=2, stdout='', stderr='', requests=(), steward_calls=(), messages=('issue comment: the companion D:/Users...anion_on_the_target1/companion cannot be named: its origin names no project on gitlab.example.com; nothing was sent',)).exit_code
+E    +  and   0 = Run(exit_code=0, stdout='{\n  "id": 501,\n  "body": "Claimed; working on it.",\n  "noteable_iid": 7\n}\n', stderr='', ...body=b'{"body": "Claimed; working on it.\\n\\n<!-- software-factory-framework -->"}'),), steward_calls=(), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1186 issue comment: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39760/test_a_companion_on_the_target1/companion cannot be named: its origin names no project on gitlab.example.com; nothing was sent
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_on_the_target_origin_host_is_named[issue-show]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_a_companion_on_the_target_origin_host_is_named[issue-comment]
+===================== 2 failed, 362 deselected in 14.76s ======================
+exit=1

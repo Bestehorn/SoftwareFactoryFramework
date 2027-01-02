@@ -34,7 +34,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `gate_filing.py` refuses every create (the routes left: fix a small defect now, else one
   `memory_compile.py ledger add` row), `gate_issue_loop.py` releases a single-issue run at `Phase: DONE` without
   `check-handoff`, and `gate_session_verdict.py` (`session_verdict_problems` given `no_commit`) also closes an issue
-  row at `pull request open — target CI green`.
+  row at `pull request open — target CI green`. In companion mode (issue #186: `hooklib.companion_mode`, a no-commit
+  install whose root record names a usable root, False for Kiro; twin of `install_mode.bound_companion`)
+  `gate_claim.py` runs its one claim check whatever claims place is recorded, the wrapper sending it to the companion,
+  and `gate_filing.py` judges a wrapper script's create by its provenance lines; a `gh` or `glab` create, or one the
+  lexer cannot split, is still refused.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
 - `src/payload/scripts/framework_settings.py` — the settings accessor (schema, `get`/`list`/`set`/`check`/`migrate`)
   over `config/framework.json` and the gitignored `config/framework.local.json`, read by the hooks, wrappers and steward.
@@ -116,12 +120,14 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `docs/archive/`, `config/framework.json`, `config/delivery.json`, the marker) and the machine files (`credentials/`,
   `config/framework.local.json`) into the companion, copies the hook runtime where it holds none, commits and pushes,
   then writes the framework root record and deletes what it moved; `companion show` prints the bound checkout (exit
-  10: none); `companion commit --message-file FILE [--spec SLUG] [--target CHECKOUT]` commits the spec directory and
-  the memory paths in the companion under its `companion.lock`, merges the companion's `origin` branch and pushes
-  (exit 3, as for `bind`: committed, not pushed). A spec's `target.json`, written by the bind for each spec it moves
-  and by every `commit --spec`, records its target's `origin` URL, ref and commit. `worktree-install --path WORKTREE`
-  (issue #178), from the main checkout right after a flow's `git worktree add`, copies the hidden install's untracked
-  files under `.claude/hooks/`, the hidden `scripts/` entries and `.claude/rules/` (on Windows also
+  10: none), which `bound_companion` answers (None unless `no-commit` and a root record), and `companion_location` names
+  its `origin`'s host and repository or project path (`remote_location`; `CompanionOriginError`), the wrappers'
+  companion (issue #186); `companion commit --message-file FILE [--spec SLUG] [--target CHECKOUT]` commits the spec
+  directory and the memory paths in the companion under its `companion.lock`, merges the companion's `origin` branch and
+  pushes (exit 3, as for `bind`: committed, not pushed). A spec's `target.json`, written by the bind for each spec it
+  moves and by every `commit --spec`, records its target's `origin` URL, ref and commit. `worktree-install --path
+  WORKTREE` (issue #178), from the main checkout right after a flow's `git worktree add`, copies the hidden install's
+  untracked files under `.claude/hooks/`, the hidden `scripts/` entries and `.claude/rules/` (on Windows also
   `.claude/settings.local.json`, its temp variables naming the worktree's `tmp/os-temp`) into that linked worktree,
   regular files only, every reason judged before the first write and a failed write undone, so a plain
   `git worktree remove` takes the copies with it. In the no-commit mode (issue #180)
@@ -148,21 +154,26 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   file, a malformed pushed line or a failed git query; the setup command also sets the local `push.default` to
   `nothing`, which the session start leaves as it is. A no-commit work session (issue #172) writes nothing to the
   target's tracker and ends at its open pull request with the target's CI green: the wrappers refuse the tracker
-  writes and the landing verbs (the `github_api/` and `gitlab_api/` bullets), and the gates read the mode (the
-  `src/hooks/` bullet). The
+  writes and the landing verbs, or, with a companion bound (issue #186), send every tracker verb, writes included,
+  to the companion's tracker, the target taking only the pull request (the `github_api/` and `gitlab_api/` bullets),
+  and the gates read the mode (the `src/hooks/` bullet). The
   `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py`,
   `test/e2e_installer/e2e_no_commit_git_hooks.py`, `test/e2e_installer/e2e_worktree_install.py` and
   `test/e2e_installer/e2e_kiro_no_commit.py`; the `verify` job's `tests` leg runs
   `src/payload/test/test_run_checks_no_commit_e2e.py`; the `forge` job runs
   `test/forge/forge_no_commit_session.py` and the `forge-gitlab` job `test/forge_gitlab/forge_no_commit_session.py`
   (a no-commit clone of an ephemeral `sff-test-*` repository or project: every refused verb exits 2 and the issue
-  reads unchanged; the pull request opens with `not-required` and is refused with `required`). Designs:
+  reads unchanged; the pull request opens with `not-required` and is refused with `required`); both jobs also run
+  `forge_companion_session.py` of their directory (a companion `sff-test-*-companion` repository or project bound:
+  the tracker writes land on it, a write naming the target exits 2, the target gains only the pull request). Designs:
   `.claude/specs/issue-177-no-commit-install-question/design.md`, `.claude/specs/issue-180-no-commit-checks/design.md`,
   `.claude/specs/issue-174-companion-work-products/design.md`,
   `.claude/specs/issue-179-no-commit-git-hooks/design.md`, `.claude/specs/issue-176-no-commit-leak-guard/change.md`,
   `.claude/specs/issue-172-no-commit-work-session/design.md`,
   `.claude/specs/issue-178-worktree-no-commit-install/design.md`,
-  `.claude/specs/issue-191-stage-one-team-claims/design.md` and `.claude/specs/issue-194-kiro-no-commit-setup/design.md`.
+  `.claude/specs/issue-191-stage-one-team-claims/design.md`,
+  `.claude/specs/issue-194-kiro-no-commit-setup/design.md` and
+  `.claude/specs/issue-186-companion-tracker-claims/design.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last
@@ -201,6 +212,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `list-claims` / `issue claims` prints its claim labels; a malformed place, one that is no `sff-test-*` repository
   under the marker, or the target itself (two `repos/get` `id` reads) exits 2; the record and its `claims` member are
   read for the claim check and the list verb too, which read the target where there is none.
+  In companion mode (issue #186: `_route`, after `_refuse_unless_ephemeral`) a tracker verb (`TRACKER_HANDLERS`, or
+  `call` of a record under `TRACKER_PATH_ROOTS`, the issues and labels paths) runs its committed body on the
+  `github.com` repository the companion checkout's `origin` names (`install_mode.companion_location`), writes included
+  and no claims place read; a pull-request verb keeps #172's route. Exit 2, nothing written, where the companion
+  cannot be named, is no `sff-test-*` repository under the marker, is the target or cannot be compared with it (two
+  `repos/get` reads, their `id`s by `_compare_with_target`, the companion's `full_name` against its origin), or where a
+  tracker-write `call` names another repository.
   The `ci` group (`commands/ci_group.py`) holds `ci runs`
   (the runs `--workflow`, `--branch`, `--sha`, `--event`, `--status`, `--actor` and the created range select, at most
   `--limit`; `--sha` takes the full commit SHA, a short one exits 2) and `ci grep PATTERN [RUN_ID ...]` (the job-log
@@ -250,6 +268,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `issue claim-check` work the claim label there and only read the target, and `issue claims` prints its claim
   labels; a malformed place, a non-test one under the marker, or the target itself exits 2 (a path against an id is
   decided by the handler's one read of the claims project, a `409` create naming `sff-claim-<N>`).
+  In companion mode (issue #186, `_route`) a tracker verb (`_tracker_handlers`, or `call` of a record under
+  `TRACKER_PATH_ROOTS`, the issues and labels paths) runs on the companion project the checkout's `origin` path names
+  on `gitlab.hostname`'s host or the working directory's `origin` host, sent to `gitlab.hostname`; the refusals are
+  the GitHub wrapper's, each a `GitLabNoCommitRefusedError`: a `call` `id` that is a number is refused, and the
+  identity reads are `tenant-scale#retrieve-a-project`, the name its `path_with_namespace`.
   The `ci` group (`commands/ci.py`) holds `ci runs` (the pipelines the
   same run filters select, at most `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular
   expression matches, with their job and section), on the parser, vocabulary and documents of the GitHub wrapper's:

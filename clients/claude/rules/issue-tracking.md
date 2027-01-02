@@ -16,6 +16,10 @@ and answers go to the spec's `qa_log.md` and the run's `resume_state.md`. Where
 claim label there: GitHub `start-issue <n> --run-id <run id>` / GitLab
 `issue start <iid> --run-id <run id>` takes it, and `release-issue <n> --run-id <run id>` /
 `issue release <iid> --run-id <run id>` releases it right before the lock is removed.
+**Companion bound** (`python scripts/install_mode.py companion show` exits 0), the companion's
+tracker is the record: claims, notes, questions and answers, checklists, filing and closing
+run on the companion's issues through the wrapper as in a committed install, and the target
+takes only the pull request.
 
 ## Checklists
 

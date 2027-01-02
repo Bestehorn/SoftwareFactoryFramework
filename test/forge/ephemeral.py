@@ -16,10 +16,13 @@ pushes one branch of the clone with one new file for the pull-request tests, ``f
 ``forge_issue_search.py`` (issue #84 D10). ``create_pull_request`` and ``create_issue`` are the suite's one way to open
 a pull request or an issue: a creation GitHub answers a 5xx is read back before it is resent, within
 ``SERVER_ERROR_ATTEMPTS``, and the teardown resends its deletion the same way (issue #215); ``create_ephemeral`` sends
-the creation of a run's repository through the same recovery (issue #236 AC-5). ``claims_repository`` is
-the context manager around a run's second repository, the claims place of the team claim race (issue #191 design C8):
-named by ``claims_name``, created as the run's repository is, and deleted through the one guard and resend loop both
-teardowns share, ``_delete_owned``.
+the creation of a run's repository through the same recovery (issue #236 AC-5). ``claims_repository`` and
+``companion_repository`` are the context managers around a run's second repositories, the claims place of the team
+claim race (issue #191 design C8) and the companion of the companion session (issue #186 design C8): named by
+``claims_name`` and ``companion_name``, each created as the run's repository is and deleted through the one guard and
+resend loop every teardown shares, ``_delete_owned``, both through ``_run_repository``. ``prepare_companion_checkout``
+prepares the companion's checkout with the credential helper and the commit identity in its local git config, and
+``target_path_arguments`` gives the ``call`` path parameters naming the run's repository (issue #186 design C8).
 
 Loaded by path, never imported by name and never collected: its name matches neither the default ``python_files`` nor
 the suite's ``forge_*.py``, and under ``--import-mode=importlib`` a test directory's utility module is not importable.
@@ -121,6 +124,8 @@ RUN_ID_SEPARATOR = "-"
 TEST_ORGANIZATION = "bestehorn-sff-test"
 #: Issue #191 design C8: what the name of a run's claims place adds to the name of its repository.
 CLAIMS_SUFFIX = "-claims"
+#: Issue #186 design C8: what the name of a run's companion adds to the name of its repository.
+COMPANION_SUFFIX = "-companion"
 
 # D9: the records the teardown and the sweep send, as ``call`` arguments, and the listed repository's fields
 # (docs.github.com "List organization repositories").
@@ -149,7 +154,7 @@ NOT_FOUND_ANSWER = re.compile(r"\bHTTP 404\b")
 # Issue #215: a GitHub 5xx to a fixture's creation or to the teardown's deletion. The transport raises on the first
 # answer to a POST or a DELETE (#161 AC-3, AC-4), so the suite reads a creation back before it resends it, and resends
 # a deletion, each read-back and each resent deletion after a pause. Issue #236 AC-5: the creation of a run's
-# repository, or of its claims place, recovers the same way (``create_ephemeral``).
+# repository, or of its claims place or its companion, recovers the same way (``create_ephemeral``).
 #: The most invocations of one creation or deletion a call sends while each is answered a 5xx.
 SERVER_ERROR_ATTEMPTS = 3
 #: The pause before every read-back and every resent deletion; GitHub gives no figure for how soon a server error
@@ -231,6 +236,12 @@ BRANCH_FILE_DIRECTORY = Path("forge")
 BRANCH_FILE_SUFFIX = ".txt"
 BRANCH_FILE_TEXT = "The forge suite's file of the branch {branch}." + LINE_END
 BRANCH_COMMIT_MESSAGE = "Add the forge suite's file of the branch {branch}"
+
+# Issue #186 design C8 (DL-024): the git command that writes one entry into a checkout's own configuration file, so
+# a git the suite does not start, with no ``-c`` of the suite's, reads it.
+GIT_CONFIG = "config"
+GIT_LOCAL_OPTION = "--local"
+GIT_CONFIG_ADD_OPTION = "--add"
 
 # D9 step 7: ``remove_tree``'s retries, for the read-only attribute git gives its object files on Windows and a brief
 # "in use by another process" lock there.
@@ -670,19 +681,30 @@ def claims_name(*, run_id: str) -> str:
     return ephemeral_name(run_id=run_id) + CLAIMS_SUFFIX
 
 
+def companion_name(*, run_id: str) -> str:
+    """Issue #186 design C8: the name of the run's companion, ``ephemeral_name(run_id=run_id)`` then ``-companion``, as
+    ``claims_name`` names the claims place; it starts with the product wrapper's ``EPHEMERAL_REPOSITORY_PREFIX``, so the
+    test marker lets it through and the sweep's ``is_leftover`` reads it as a leftover target is read."""
+    return ephemeral_name(run_id=run_id) + COMPANION_SUFFIX
+
+
 def _path_argument(*, parameter: str, value: str) -> List[str]:
     """A ``call`` path parameter, ``--path <parameter>=<value>``."""
     return [PATH_OPTION, parameter + PARAMETER_ASSIGNMENT + value]
 
 
-def _deletion_arguments(*, owner: str, name: str) -> List[str]:
-    """D9's ``call repos/delete --path owner=<owner> --path repo=<name>``."""
+def _repository_path_arguments(*, owner: str, name: str) -> List[str]:
+    """The ``call`` path parameters naming the repository ``<owner>/<name>``, ``--path owner=<owner> --path
+    repo=<name>``."""
     return [
-        CALL_SUBCOMMAND,
-        REPOSITORY_DELETE,
         *_path_argument(parameter=OWNER_PARAMETER, value=owner),
         *_path_argument(parameter=REPO_PARAMETER, value=name),
     ]
+
+
+def _deletion_arguments(*, owner: str, name: str) -> List[str]:
+    """D9's ``call repos/delete --path owner=<owner> --path repo=<name>``."""
+    return [CALL_SUBCOMMAND, REPOSITORY_DELETE, *_repository_path_arguments(owner=owner, name=name)]
 
 
 def _listing_arguments() -> List[str]:
@@ -1153,24 +1175,24 @@ def provision(
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The claims place of a run (issue #191 design C8)
+# The second repositories of a run: its claims place (issue #191 design C8) and its companion (issue #186 design C8)
 # ---------------------------------------------------------------------------------------------------------------------
 
 
 @contextmanager
-def claims_repository(*, repository: EphemeralRepository) -> Iterator[CreatedRepository]:
-    """Issue #191 design C8: the run's claims place around the ``with`` body, a second repository of the test
-    organization named ``claims_name`` of ``repository``'s run id, created and deleted through ``repository``'s
-    wrapper, the fixture's runner; the session fixture is unchanged (DL-011).
+def _run_repository(*, repository: EphemeralRepository, name: str) -> Iterator[CreatedRepository]:
+    """Issue #186 design C8, the one body of ``claims_repository`` and ``companion_repository``: the test
+    organization's repository ``name``, a second repository of ``repository``'s run, around the ``with`` body, created
+    and deleted through ``repository``'s wrapper, the fixture's runner; the session fixture is unchanged (issue #191
+    DL-011).
 
-    Inside the ``try``: ``create_ephemeral`` of that name, private, with an initial commit, a creation answered a 5xx
-    read back before it is resent, so exactly one claims place is created (issue #236 AC-5); a refused creation's kept
+    Inside the ``try``: ``create_ephemeral`` of ``name``, private, with an initial commit, a creation answered a 5xx
+    read back before it is resent, so exactly one repository is created (issue #236 AC-5); a refused creation's kept
     record (``_kept_record``) taken as the record; then the yield of the record. In the ``finally``, whether the
-    creation or the body returned or raised: ``_delete_owned`` of the record, its own name ``claims_name``, so nothing
-    but this run's claims place is deleted; ``None``, a creation that never succeeded, deletes nothing, as ``provision``
-    deletes nothing then. A failure of the deletion is raised.
+    creation or the body returned or raised: ``_delete_owned`` of the record, its own name ``name``, so nothing but
+    this run's repository ``name`` is deleted; ``None``, a creation that never succeeded, deletes nothing, as
+    ``provision`` deletes nothing then. A failure of the deletion is raised.
     """
-    name = claims_name(run_id=repository.run_id)
     created: Optional[CreatedRepository] = None
     try:
         try:
@@ -1182,9 +1204,83 @@ def claims_repository(*, repository: EphemeralRepository) -> Iterator[CreatedRep
         yield record
     finally:
         if created is None:
-            logger.info("This run created no claims place; its teardown deletes nothing")
+            logger.info("This run created no repository %s; its teardown deletes nothing", name)
         else:
             _delete_owned(wrapper=repository.wrapper, created=created, own=name)
+
+
+@contextmanager
+def claims_repository(*, repository: EphemeralRepository) -> Iterator[CreatedRepository]:
+    """Issue #191 design C8: the run's claims place around the ``with`` body, the second repository of the test
+    organization named ``claims_name`` of ``repository``'s run id, created, yielded and deleted by
+    ``_run_repository``: deleted by its own name whether the creation or the body returned or raised, and nothing
+    deleted when the creation never succeeded."""
+    with _run_repository(repository=repository, name=claims_name(run_id=repository.run_id)) as record:
+        yield record
+
+
+@contextmanager
+def companion_repository(*, repository: EphemeralRepository) -> Iterator[CreatedRepository]:
+    """Issue #186 design C8 step 2 (AC-9.1): the run's companion around the ``with`` body, the second repository of
+    the test organization named ``companion_name`` of ``repository``'s run id, created, yielded and deleted by
+    ``_run_repository``: deleted by its own name whether the creation or the body returned or raised, and nothing
+    deleted when the creation never succeeded. The record yielded holds its ``owner``, ``name`` and
+    ``default_branch``."""
+    with _run_repository(repository=repository, name=companion_name(run_id=repository.run_id)) as record:
+        yield record
+
+
+def _config_entries(*, options: Sequence[str]) -> List[Tuple[str, str]]:
+    """The ``(key, value)`` entries of the git global options ``options``, each a ``-c <key>=<value>`` pair, in their
+    order, the key ending at the first ``=`` as git reads a ``-c``; ``options`` that are not such pairs raise
+    ``ForgeSetupError`` naming how many there are and none of their values."""
+    settings = list(options[1::2])
+    paired = len(options) % 2 == 0 and all(option == CONFIG_OPTION for option in options[::2])
+    if not paired or not all(CONFIG_ASSIGNMENT in setting for setting in settings):
+        raise ForgeSetupError(
+            message=f"{len(options)} git options are not {CONFIG_OPTION} <key>{CONFIG_ASSIGNMENT}<value> pairs"
+        )
+    entries: List[Tuple[str, str]] = []
+    for setting in settings:
+        key, _, value = setting.partition(CONFIG_ASSIGNMENT)
+        entries.append((key, value))
+    return entries
+
+
+def _write_local_config(*, git: GitRunner, options: Sequence[str]) -> None:
+    """Issue #186 design C8 (DL-024): every entry of the git global options ``options`` (``_config_entries``), in their
+    order, appended to the configuration file of the checkout ``git`` is bound to with ``git config --local --add <key>
+    <value>``, so a git started there with no ``-c`` reads them in that order after the system's and the user's
+    configuration; a failure raises ``ForgeCommandError``."""
+    for key, value in _config_entries(options=options):
+        _run_git(git=git, arguments=[GIT_CONFIG, GIT_LOCAL_OPTION, GIT_CONFIG_ADD_OPTION, key, value])
+
+
+def prepare_companion_checkout(*, checkout: Path, token: str, name: str, default_branch: str, git: GitRunner) -> None:
+    """Issue #186 design C8 step 2 (DL-024): the companion checkout ``checkout`` of the test organization's repository
+    ``name``, ``git`` bound to it.
+
+    ``prepare_clone`` of ``checkout`` with ``token`` and ``name``, then ``fetch_seed`` of ``default_branch``, so the
+    checkout is on the companion's default branch at its seed; then D3's credential helper of ``checkout``
+    (``credential_helper_arguments``) and the suite's commit identity, as ``COMMIT_IDENTITY`` holds it (``user.name``,
+    ``user.email``, ``commit.gpgSign false``), written into the checkout's local git config (``_write_local_config``),
+    so the commit and the push of ``companion bind``, which ``install_mode.run_git`` starts with no ``-c``, run on a
+    runner with no global identity and authenticate with the checkout's credential file. A checkout path the helper
+    cannot quote raises ``ForgeSetupError`` before anything is written; a git failure raises ``ForgeCommandError``. The
+    token is written only as the checkout's credential file, and neither logged nor held by its configuration.
+    """
+    options = [*credential_helper_arguments(clone=checkout), *COMMIT_IDENTITY]
+    prepare_clone(clone=checkout, token=token, name=name, git=git)
+    fetch_seed(git=git, default_branch=default_branch)
+    _write_local_config(git=git, options=options)
+    logger.info("Prepared the companion checkout %s of %s", checkout, TEST_ORGANIZATION + FULL_NAME_SEPARATOR + name)
+
+
+def target_path_arguments(*, repository: EphemeralRepository) -> List[str]:
+    """Issue #186 design C8 step 8: the ``call`` path parameters naming the run's own repository, ``--path
+    owner=<owner> --path repo=<name>`` of ``repository``, so no test module gives a targeting literal
+    (``test/test_forge_suite_layout.py`` ``TARGETING_ARGUMENT``)."""
+    return _repository_path_arguments(owner=repository.owner, name=repository.name)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1251,7 +1347,8 @@ def _titled(*, record: Mapping[str, Any], title: str) -> bool:
 
 def _named(*, record: Mapping[str, Any], name: str) -> bool:
     """Issue #236 AC-5: ``create_ephemeral``'s read-back filter, bound to its repository's ``name``: whether
-    ``record``'s ``name`` is it, whole, so a listed claims place, whose name starts with its run's, is not kept."""
+    ``record``'s ``name`` is it, whole, so a listed claims place or companion, whose name starts with its run's, is
+    not kept."""
     return record.get(FIELD_NAME) == name
 
 

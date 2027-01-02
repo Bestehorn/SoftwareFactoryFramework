@@ -1,0 +1,92 @@
+check mutant G-a (re-applied by the checker): src/payload/scripts/github_wrapper.py _companion_checkout, the clause 'except install_mode.NotAGitRepositoryError: return None' deleted
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..a6c0017 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -953,8 +953,6 @@ def _companion_checkout(*, args: argparse.Namespace, verb: str) -> Optional[Tupl
+         return None
+     try:
+         checkout: Optional[Path] = install_mode.bound_companion(clone=install_mode.Clone.at(root=Path.cwd()))
+-    except install_mode.NotAGitRepositoryError:
+-        return None
+     except install_mode.ModeRecordError as error:
+         if writes:
+             raise GitHubAPIError(message=UNREADABLE_RECORD_REFUSAL.format(verb=verb, problem=error.message)) from None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k outside_a_clone_takes_the_target_route
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 270 items / 268 deselected / 2 selected
+
+src\payload\test\test_github_wrapper_companion.py FF                     [100%]
+
+================================== FAILURES ===================================
+____ test_a_tracker_verb_outside_a_clone_takes_the_target_route[get-issue] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1612: in test_a_tracker_verb_outside_a_clone_takes_the_target_route
+    run = run_companion_mode(harness=harness, row=resolved, routes=routes, in_a_clone=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:828: in run_companion_mode
+    return _run_entry(harness=harness, argv=row.argv, root=root, host=host, checkout=checkout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:780: in _run_entry
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:755: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1213: in main
+    route = _route(args=args, owner=owner, repo=repo, token=token)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1075: in _route
+    found = _companion_checkout(args=args, verb=verb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:955: in _companion_checkout
+    checkout: Optional[Path] = install_mode.bound_companion(clone=install_mode.Clone.at(root=Path.cwd()))
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\install_mode.py:727: in at
+    raise NotAGitRepositoryError(message=error.message, details=error.details) from None
+E   install_mode.NotAGitRepositoryError: git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+
+The above exception was the direct cause of the following exception:
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1614: in test_a_tracker_verb_outside_a_clone_takes_the_target_route
+    raise AssertionError(f"main let {type(error).__name__} escape: {error}") from error
+E   AssertionError: main let NotAGitRepositoryError escape: git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+__ test_a_tracker_verb_outside_a_clone_takes_the_target_route[comment-issue] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1612: in test_a_tracker_verb_outside_a_clone_takes_the_target_route
+    run = run_companion_mode(harness=harness, row=resolved, routes=routes, in_a_clone=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:828: in run_companion_mode
+    return _run_entry(harness=harness, argv=row.argv, root=root, host=host, checkout=checkout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:780: in _run_entry
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:755: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1213: in main
+    route = _route(args=args, owner=owner, repo=repo, token=token)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:1075: in _route
+    found = _companion_checkout(args=args, verb=verb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py:955: in _companion_checkout
+    checkout: Optional[Path] = install_mode.bound_companion(clone=install_mode.Clone.at(root=Path.cwd()))
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\install_mode.py:727: in at
+    raise NotAGitRepositoryError(message=error.message, details=error.details) from None
+E   install_mode.NotAGitRepositoryError: git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+
+The above exception was the direct cause of the following exception:
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1614: in test_a_tracker_verb_outside_a_clone_takes_the_target_route
+    raise AssertionError(f"main let {type(error).__name__} escape: {error}") from error
+E   AssertionError: main let NotAGitRepositoryError escape: git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_verb_outside_a_clone_takes_the_target_route[get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_tracker_verb_outside_a_clone_takes_the_target_route[comment-issue]
+================ 2 failed, 268 deselected in 102.80s (0:01:42) ================
+exit=1
+restored-diff-quiet=0
+9c93f0b3af078c5d27b9975a6b7cfd643789f92fc2e6ecd9a6ee4927e0812d05 *src/payload/scripts/github_wrapper.py

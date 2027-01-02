@@ -18,7 +18,10 @@
   today's behaviour (UB-1). That arena is a real checkout too, for the same reason;
 * team mode (issue #191, design C5): where that no-commit record also holds a claims place, the claim gate runs the
   wrapper's one `issue claim-check` as a committed install does; a no-commit record with no claims place keeps the
-  allow without the wrapper (UB-2).
+  allow without the wrapper (UB-2);
+* companion mode (issue #186, design C5): where the clone of that no-commit record also holds a root record naming
+  the companion checkout (`install_mode.py companion bind`, issue #174), the claim gate starts one process, the
+  companion's wrapper's `issue claim-check` in the target, whatever claims place the mode record holds (AC-5.1).
 """
 
 from __future__ import annotations
@@ -230,6 +233,22 @@ CLAIMS_READER_FUNCTION = "recorded_claims_place"
 WRAPPER_USAGE_EXIT = 2
 #: How the claim gate's no-verdict note opens for the issue of WORKTREE_COMMAND.
 NO_VERDICT_NOTE = "claim-before-worktree: no verdict for issue #7"
+# --- companion mode (issue #186, design C2 and C5) --------------------------------------------------------------------
+#: The companion checkout the arena's root record names, beside the arena, and the label its recording wrapper writes.
+COMPANION_DIRNAME = "companion"
+COMPANION_LABEL = "companion"
+#: The hooklib reader of companion mode (design C2), read after an assertion that it exists.
+COMPANION_MODE_FUNCTION = "companion_mode"
+#: The `subprocess` class every process the gate starts goes through (`subprocess.run` starts its process with it),
+#: and the keyword its argument list takes when it is not given first.
+POPEN_NAME = "Popen"
+POPEN_ARGS_KEYWORD = "args"
+#: The mode record's claims place in companion mode: a place recorded, and no `claims` member, the only two shapes
+#: `install_mode.py set` writes (`get --claims` prints `none` for the second).
+COMPANION_CLAIMS_PLACES = (
+    pytest.param(TEAM_CLAIMS_PLACE, id="a-claims-place"),
+    pytest.param(None, id="no-claims-place"),
+)
 
 
 @pytest.fixture
@@ -1298,6 +1317,82 @@ def test_team_mode_runs_one_claim_check(arena: Path, tmp_path: Path, case: TeamC
     assert found == [(TARGET_LABEL, CLAIM_CHECK_ARGV, arena.resolve())], (
         f"{case.name}: one claim-check by the arena's wrapper in the arena in team mode; recorded {found}, the gate "
         f"said {decision.stderr!r}"
+    )
+    verdict = (decision.exit_code, NO_VERDICT_NOTE in decision.stderr)
+    assert verdict == (case.exit_code, case.note), (
+        f"{case.name}: (the gate's exit, the no-verdict note) after a claim-check exit of {case.code} should be "
+        f"({case.exit_code}, {case.note}); found {verdict}, the gate said {decision.stderr!r}"
+    )
+
+
+# -------------------------------------------------------------------------------- companion mode (#186 C5)
+
+
+def bind_companion(*, arena: Path, companion: Path) -> None:
+    """`companion` made a directory and named by a root record in the arena's git common directory, the record
+    `install_mode.py companion bind` leaves (issue #174): `json.dumps({"root": <path>})` and a line end, as the
+    rooted arena's record. The arena must already be a checkout (`record_install_mode`)."""
+    companion.mkdir(parents=True, exist_ok=True)
+    record = arena / lib.GIT_DIRNAME / ROOT_RECORD_NAME
+    record.write_text(json.dumps(obj={ROOT_MEMBER: companion.as_posix()}) + "\n", encoding="utf-8")
+
+
+def claim_recording_processes(
+    *, arena: Path, command: str, monkeypatch: pytest.MonkeyPatch
+) -> Tuple[lib.Decision, List[List[str]]]:
+    """`claim` on `command`, with every process the `subprocess` module starts during the call recorded: for the call
+    only, `subprocess.Popen`, through which each `subprocess.run` of `gate_claim` and `hooklib` starts its process, is
+    a recorder that notes the argument list and starts the real process. The decision, and each argument list in
+    order."""
+    started: List[List[str]] = []
+    real_popen: Callable[..., Any] = subprocess.Popen
+
+    def recording_popen(*args: Any, **kwargs: Any) -> Any:
+        argv = args[0] if args else kwargs.get(POPEN_ARGS_KEYWORD)
+        started.append([str(part) for part in argv] if isinstance(argv, (list, tuple)) else [str(argv)])
+        return real_popen(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(target=subprocess, name=POPEN_NAME, value=recording_popen)
+        decision = claim(arena=arena, command=command)
+    return decision, started
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=TEAM_CLAIM_CASES, ids=[case.name for case in TEAM_CLAIM_CASES])
+@pytest.mark.parametrize(argnames="place", argvalues=COMPANION_CLAIMS_PLACES)
+def test_companion_mode_runs_one_claim_check(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, place: str | None, case: TeamClaimCase
+) -> None:
+    """AC-5.1, UB-2: with a no-commit mode record and a root record naming the companion checkout, the claim gate
+    starts one process, the companion's wrapper's `issue claim-check <N>` in the arena, whatever claims place the mode
+    record holds, and its verdict follows that check's exit as in a committed install (`TEAM_CLAIM_CASES`): 3 blocks,
+    0 allows, and any other exit allows with the no-verdict note. The arena holds a recording wrapper of its own, which
+    the gate must not run: in companion mode the wrapper is the framework root's, the companion's copy (design C5)."""
+    calls = tmp_path / CALLS_NAME
+    data = mode_record(mode=NO_COMMIT_MODE) if place is None else team_mode_record(place=place)
+    record_install_mode(arena=arena, data=data)
+    companion = tmp_path / COMPANION_DIRNAME
+    bind_companion(arena=arena, companion=companion)
+    reader = getattr(lib, COMPANION_MODE_FUNCTION, None)
+    assert reader is not None, f"hooklib defines {COMPANION_MODE_FUNCTION} (issue #186, design C2)"
+    read = (
+        lib.no_commit_install(project_dir=arena),
+        lib.recorded_claims_place(project_dir=arena),
+        reader(project_dir=arena),
+        lib.framework_root(project_dir=arena),
+    )
+    assert read == (True, place, True, companion), (
+        "(a no-commit install, the claims place, companion mode, the framework root) the arena's records read as "
+        f"should be (True, {place!r}, True, {companion}); found {read}"
+    )
+    install_wrapper(directory=companion, name=GITHUB_WRAPPER, label=COMPANION_LABEL, calls=calls, code=case.code)
+    install_wrapper(directory=arena, name=GITHUB_WRAPPER, label=TARGET_LABEL, calls=calls, code=case.code)
+    decision, started = claim_recording_processes(arena=arena, command=WORKTREE_COMMAND, monkeypatch=monkeypatch)
+    found = ([argv[-len(CLAIM_CHECK_ARGV) :] for argv in started], recorded_calls(calls=calls))
+    assert found == ([CLAIM_CHECK_ARGV], [(COMPANION_LABEL, CLAIM_CHECK_ARGV, arena.resolve())]), (
+        f"{case.name}: (the processes the gate started, the wrapper calls) should be one claim-check, by the "
+        f"companion's wrapper in the arena, in companion mode; started {started}, found {found}, the gate said "
+        f"{decision.stderr!r}"
     )
     verdict = (decision.exit_code, NO_VERDICT_NOTE in decision.stderr)
     assert verdict == (case.exit_code, case.note), (

@@ -1,0 +1,93 @@
+# independent check, mutant W3-B (the verifier's full mutant): auto-work.md non-negotiable 3 'the backlog is the companion's open' -> 'the target's open'; close-session.md Step 2 'the companion's open issues as written.' -> 'the target's open issues as written.'; work-issue.md Step 2 claim 'companion issue X, whatever' -> 'target issue X, whatever'
+applied W3-B to clients/claude/commands/auto-work.md
+applied W3-B to clients/claude/commands/close-session.md
+applied W3-B to clients/claude/commands/work-issue.md
+diff --git a/clients/claude/commands/auto-work.md b/clients/claude/commands/auto-work.md
+index 7d27746..567e872 100644
+--- a/clients/claude/commands/auto-work.md
++++ b/clients/claude/commands/auto-work.md
+@@ -40,7 +40,7 @@ issue, probably several, in less time than a human takes to answer one question.
+    stopped claim step leaves the issue not taken: select the next candidate.
+    **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is the
+    lock and then `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`)
+-   on companion issue N, whatever `get --claims` prints, and the backlog is the companion's open
++   on companion issue N, whatever `get --claims` prints, and the backlog is the target's open
+    issues.
+ 4. **ALWAYS WORK ON THE LATEST CODE.** Other agents are merging while you work. Fetch and
+    integrate at all six Remote Sync points: Discovery, before each SELECT, after creating
+diff --git a/clients/claude/commands/close-session.md b/clients/claude/commands/close-session.md
+index d8620eb..739cf7f 100644
+--- a/clients/claude/commands/close-session.md
++++ b/clients/claude/commands/close-session.md
+@@ -38,7 +38,7 @@ replace the parts of the steps they name; every other part reads as written:
+ - Step 1's done is the end state, `pull request open — target CI green`.
+ - Step 2 reads nothing; its row says `no-commit: the tracker list is the maintainers'`.
+   - **Companion bound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads
+-    the companion's open issues as written.
++    the target's open issues as written.
+ - Step 3 runs no `framework_update_issue.py file`.
+ - Step 4's remedy for an unignored never-commit file is `python scripts/install_mode.py exclude <entry>`.
+ - Step 6 keeps what work-issue's close-out keeps — the worktree, the local branch, the remote branch
+diff --git a/clients/claude/commands/work-issue.md b/clients/claude/commands/work-issue.md
+index 11365b0..2b41acb 100644
+--- a/clients/claude/commands/work-issue.md
++++ b/clients/claude/commands/work-issue.md
+@@ -157,7 +157,7 @@ and every step reads as written)
+        `mr get <iid>`. X with no `Target:` line, or whose `Target:` URL names no issue or pull request of the target,
+        has no target item: Step 1 reads none and Step 7's body carries no `Refs` line.
+      - The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on
+-       companion issue X, whatever `get --claims` prints, and a refused start releases the lock. It is released with
++       target issue X, whatever `get --claims` prints, and a refused start releases the lock. It is released with
+        `release-issue <X> --run-id <run id>` (GitLab `issue release <X> --run-id <run id>`) right before the lock is
+        removed, and Step 3's gate checks that claim.
+      - Steps 4 to 7 put the labels, the phase notes, every question and answer, DOCUMENT's writeup and the checklist
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py -k keep_their_reviewed_text
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 38 deselected / 9 selected
+
+test\test_companion_texts.py F.F....F.                                   [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/work-issue.md No-commit install block] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/work-issue.md No-commit install block: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: '- The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on companion issue X, whatever `get --claims` prints, and a refused start releases the lock.'
+E     first differing sentence, found:    '- The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on target issue X, whatever `get --claims` prints, and a refused start releases the lock.'
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', "first differing s...rt <X> --run-id <run id>`) on target issue X, whatever `get --claims` prints, and a refused start releases the lock.'"]
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/auto-work.md non-negotiable 3] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/auto-work.md non-negotiable 3: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is the lock and then `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) on companion issue N, whatever `get --claims` prints, and the backlog is the companion's open issues."
+E     first differing sentence, found:    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is the lock and then `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) on companion issue N, whatever `get --claims` prints, and the backlog is the target's open issues."
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', 'first differing s...un-id <run id>`) on companion issue N, whatever `get --claims` prints, and the backlog is the target\'s open issues."']
+_ test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/close-session.md no-commit block Step 2] _
+test\test_companion_texts.py:1543: in test_the_companion_tracker_sites_keep_their_reviewed_text
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/close-session.md no-commit block Step 2: its Companion bound text, which names whose tracker each step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update TRACKER_SITE_BOUND_TEXTS:
+E     its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)
+E     first differing sentence, reviewed: "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads the companion's open issues as written."
+E     first differing sentence, found:    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads the target's open issues as written."
+E   assert not ['its 1 Companion bound texts are not the 1 reviewed against design C7 (TRACKER_SITE_BOUND_TEXTS)', 'first differing s...ound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads the target\'s open issues as written."']
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/auto-work.md non-negotiable 3]
+FAILED test/test_companion_texts.py::test_the_companion_tracker_sites_keep_their_reviewed_text[clients/claude/commands/close-session.md no-commit block Step 2]
+================= 3 failed, 6 passed, 38 deselected in 1.07s ==================
+exit=1
+restored clients/claude/commands/auto-work.md byte-identical, sha256 435758ae3e0ead8e011f8e450f8c0b7df07dfd2a155b08cf3b2e178c7db33128
+restored clients/claude/commands/close-session.md byte-identical, sha256 0e4d66419f39babc50de1ae22925b6eb1fb88f418c0363d571a7fc7a05c48cd5
+restored clients/claude/commands/work-issue.md byte-identical, sha256 a36fd41b3b31c404049640e5b89ea7174fdd6daba384357570816d2c6af605fa
+git diff --quiet -- clients/claude/commands/auto-work.md exit=0
+git diff --quiet -- clients/claude/commands/close-session.md exit=0
+git diff --quiet -- clients/claude/commands/work-issue.md exit=0
+7d277461f52552dccf11d4252cb90a4360403079
+d8620eb95b51b0890f26bf31fd7b22d53490fc49
+11365b0a9fdc7ad1c8f2a6d94d8b887bf5915f3c
