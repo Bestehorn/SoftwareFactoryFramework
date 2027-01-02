@@ -35,7 +35,9 @@ The oracles of design D9 and D10, a parametrized test taking one row per section
   ``test/test_install_mode_texts.py``. Issue #172's design C6 ends Rule 8's list of missing capabilities at the update
   of this install (#183) and adds the disclosure paragraph and question after it (#172 AC-6.6, AC-6.7); issue #191's
   design C7 adds the team question's paragraph and its block after the disclosure question's block (#191 AC-6.2,
-  AC-6.3); and ``RULE_8_TEXT`` holds that text.
+  AC-6.3); issue #231 makes the sentence that introduces the entry list state that every ``install_mode.py exclude``
+  setup runs takes its entries from a file with ``--entries-file``, never as arguments (#231 AC-1.3); and
+  ``RULE_8_TEXT`` holds that text.
 - ``test_a_spec_step_takes_the_bound_branch`` (AC-2.2, AC-3.2, UB-2): each passage design D9's table names holds the
   phrases of its bound branch, each phrase looked for in its passage only: ``work-issue.md`` from ``**Step 3:`` to
   ``**Step 4:``, from ``**Step 5:`` to ``**Step 6:`` and from ``**Step 6:`` to ``**Step 7:``; the orchestrator's
@@ -137,6 +139,8 @@ AC_7_3 = "AC-7.3"
 UB_2 = "UB-2"
 UB_5 = "UB-5"
 UB_6 = "UB-6"
+# Issue #231's criterion: its ids repeat those of #174, so it names its issue.
+AC_1_3_OF_231 = "#231 AC-1.3"
 
 # The headings and opening words each section starts at.
 RULE_8 = "### Rule 8:"
@@ -396,7 +400,10 @@ TARGET_LINE_SENTENCE = ("Target: <target item URL>", "after", "provenance lines"
 # disclosure question and its fenced block follow it. Issue #178's design D8 drops the per-issue worktree's install
 # from that list. It holds issue #191's team question (its design C7): after the disclosure question's block, the
 # paragraph of the team question, the roles and the token a team answer needs, and its fenced block, `alone` the
-# recommended option. Each cited page is split across two literals only to keep 120 columns.
+# recommended option. It holds issue #231's rule (its AC-1.3): the sentence that introduces the entry list states that
+# every `install_mode.py exclude` setup runs takes its entries from a file under `<staging>` with `--entries-file`,
+# never as arguments, since Git Bash rewrites an argument that starts with `/`, and that `exclude` refuses an entry so
+# rewritten and setup stops. Each cited page is split across two literals only to keep 120 columns.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -405,7 +412,13 @@ RULE_8_TEXT = (
     "does not track its path, its entry written with `install_mode.py exclude` before the file. - **shipped command**: "
     "a command the framework ships performs the step without a commit. - **skipped: #N**: the step does not run, and "
     "the report names it with the issue that will provide it. Every path is excluded before the Part that creates it "
-    "writes it, by `install_mode.py exclude` with entries anchored by a leading `/`: - a directory setup creates "
+    "writes it, by `install_mode.py exclude` with entries anchored by a leading `/`, and every `install_mode.py "
+    'exclude` setup runs (the list below, the "Parts 3, 12.4, 13.1: `.gitignore` lines" row, Part 11 item 16) takes '
+    "its entries from a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as "
+    "arguments, because Git Bash, where Claude Code's Bash tool runs on Windows, rewrites an argument that starts "
+    "with `/` into a Windows path (msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` "
+    "§ 4 gives the wrappers' file options; `exclude` refuses an entry so rewritten and writes nothing, and setup "
+    "stops before that Part writes; the entries are chosen as follows: - a directory setup creates "
     "whole, where it is `.claude/` or a directory below it, `venv/`, `tmp/` or `credentials/`, takes one entry "
     "(`/.claude`, `/.claude/hooks`, `/venv`); - every other file setup creates takes its own entry "
     "(`/scripts/run_tests.py`, `/config/framework.json`, `/.mcp.json`), so a directory the target may use itself "
@@ -1301,8 +1314,9 @@ def test_rule_8_keeps_its_text() -> None:
     kept_sentence, found_sentence = _first_differing_sentences(kept=RULE_8_TEXT, found=found)
     assert found == RULE_8_TEXT, LINE_FEED.join(
         (
-            f"{UB_5}: {RULE_8_SECTION.where} is not the text of this change's base (RULE_8_TEXT); Rule 9 is added "
-            "after it and Rule 8 keeps its text.",
+            f"{UB_5}, {AC_1_3_OF_231}: {RULE_8_SECTION.where} is not the text of this change's base (RULE_8_TEXT); "
+            "Rule 9 is added after it and Rule 8 keeps its text, its entry list introduced by #231's --entries-file "
+            "rule.",
             f"first differing sentence, kept:  {kept_sentence!r}",
             f"first differing sentence, found: {found_sentence!r}",
         )

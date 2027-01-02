@@ -1,0 +1,79 @@
+# proof gate cycle 1 (DL-023): the text tests, then the two refuted mutants
+$ python scripts/run_tests.py test/test_kiro_no_commit_texts.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [53 items]
+
+.....................................................                    [100%]
+============================= 53 passed in 3.38s ==============================
+exit=0
+$ python tmp/mutants_194.py <worktree>
+=== W1-M6 exit=1 ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [53 items]
+
+...................................................F.                    [100%]
+================================== FAILURES ===================================
+_ test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 6 staging paragraph] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1385: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
+E   AssertionError: AC-1.1, UB-3: prompts/setup-kiro.txt Rule 6 staging paragraph is not the text reviewed against design #194 D3 (RULE_6_STAGING_TEXT). The text is the contract: re-review the change against design #194 D3 and update RULE_6_STAGING_TEXT.
+E     first differing sentence, reviewed: "The staging directory, `<staging>` below, is a new directory created for this setup that only the operator can write, outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where `tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html)."
+E     first differing sentence, found:    "The staging directory, `<staging>` below, is a new directory created for this setup that only the operator can write, never outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where `tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html)."
+E   assert 'Pin the fram...n the marker.' == 'Pin the fram...n the marker.'
+E     
+E     Skipping 331 identical leading characters in diff, use -v to show
+E     [0m[91m- an write, outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where `tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html). Read this prompt and every framework file it installs from that export, never from the framework's working tree. PART 13 records the release in the marker.[39;49;00m[90m[39;49;00m
+E     [92m+ an write, never outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outs...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 6 staging paragraph]
+======================== 1 failed, 52 passed in 3.32s =========================
+
+
+=== W1-M7 exit=1 ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [53 items]
+
+....................................................F                    [100%]
+================================== FAILURES ===================================
+_ test_rules_7_8_and_item_14_keep_their_reviewed_text[Part 6.2 mode-script bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1385: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
+E   AssertionError: AC-2.7, UB-1: prompts/setup-kiro.txt Part 6.2 mode-script bullet is not the text reviewed against design #194 D6 (MODE_SCRIPT_BULLET_TEXT). The text is the contract: re-review the change against design #194 D6 and update MODE_SCRIPT_BULLET_TEXT.
+E     first differing sentence, reviewed: '- `scripts/install_mode.py`: copy from `src/payload/scripts/install_mode.py` in every install, with `scripts/framework_settings.py`: the mode script Rules 7 and 8 run from the staging export, through which `scripts/run_checks.py` and `scripts/run_tests.py` read the install mode; it imports `framework_settings.py`, `framework_update_check.py` and `suite_semaphore.py` from its own directory.'
+E     first differing sentence, found:    '- `scripts/install_mode.py`: never copy from `src/payload/scripts/install_mode.py` in every install, with `scripts/framework_settings.py`: the mode script Rules 7 and 8 run from the staging export, through which `scripts/run_checks.py` and `scripts/run_tests.py` read the install mode; it imports `framework_settings.py`, `framework_update_check.py` and `suite_semaphore.py` from its own directory.'
+E   assert '- `scripts/i...wn directory.' == '- `scripts/i...wn directory.'
+E     
+E     [0m[91m- - `scripts/install_mode.py`: copy from `src/payload/scripts/install_mode.py` in every install, with `scripts/framework_settings.py`: the mode script Rules 7 and 8 run from the staging export, through which `scripts/run_checks.py` and `scripts/run_tests.py` read the install mode; it imports `framework_settings.py`, `framework_update_check.py` and `suite_semaphore.py` from its own directory.[39;49;00m[90m[39;49;00m
+E     ?                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    ^[90m[39;49;00m
+E     [92m+ - `scripts/install_mode.py`: never c...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Part 6.2 mode-script bullet]
+======================== 1 failed, 52 passed in 3.61s =========================
+
+
+survivors=[]
+exit=0

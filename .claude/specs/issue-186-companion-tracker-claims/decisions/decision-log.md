@@ -221,3 +221,12 @@
 **Evidence:** requirements.md AC-7.2, AC-7.3; design.md C7 `work-issue.md` and `issue-intake-agent.md` rows; `test/test_companion_texts.py` `test_the_pull_request_body_names_the_target_item`.
 **Supersedes:** none
 **Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-027 — 2027-01-02T00:59:16Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The merge of origin/main e6cbfa4 (#194, #231) keeps both sides of its three hunks: the map's `install_mode.py` bullet takes trunk's text whole with C9's companion clause re-inserted, the Designs list names #191, #194 and #186 in landing order, and `test/test_companion_texts.py` keeps both `UB_6` and `AC_1_3_OF_231`.
+**Driver:** F.1 step 1; code-merge-reviewer report (its own DL-013 to DL-015).
+**Alternatives considered:** none (each side's additions are independent).
+**Evidence:** word-level diffs against each parent; 758 passed (13 named and 7 map-reading modules), e2e 20 passed, `mypy src` clean.
+**Supersedes:** none
+**Artifacts touched:** docs/forLLMConsumption.md, test/test_companion_texts.py, decisions/decision-log.md

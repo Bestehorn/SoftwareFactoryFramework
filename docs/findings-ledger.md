@@ -242,3 +242,14 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | team claims | gate_claim's block message names issue start <N> without --run-id | #191 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | team claims | Rule 8 names no GitLab token prerequisite of a team answer | #191 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | worktree install | No committed row reads a worktree-install refusal from the script's real stderr | #178 review/test-architect/diff-iteration-01.md C1 | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | A target tracking .kiro as a symlink sends every .kiro/ write of setup outside its tree | #194 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | A .gitignore re-including .kiro itself makes checklist item 14's delete rule remove the install | #194 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | A refused install_mode set, exclude or marker has no stated outcome in either setup prompt | #194 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | No command switches a no-commit install back to committed; its exclude entries stay | #194 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | No machine probe that an excluded .kiro/ (steering resources too) still loads in Kiro and grep/glob skip it | #194 requirements.md Residuals, DL-003 | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | A target already tracking files under .kiro/ gets a leak-guard refusal for a new file there | #194 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | Part 8.27 says .kiro/agent-state/ is gitignored, but PART 3 writes no .kiro/ line in a committed install | #194 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | kiro no-commit setup | pre-push MESSAGE_NO_COMMIT_VENV_REMEDY names only prompts/setup-claude.txt, also shown to Kiro installs | #194 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | setup-claude Rule 6 dir | the mkdtemp dir used when gettempdir is in the target has no operator-only rule; Windows sets 0o700 from 3.13 | #194 review/best-practice/diff-iteration-01.md C1 | unobserved; Kiro fixed | open |
+| 2027-01-01 | install_mode.py root | cwd is the root; a subdirectory target's entries anchor at the outer top level and hide nothing | #194 review/best-practice/diff-iteration-01.md | no AC names such a target | open |
+| 2027-01-01 | install_mode exclude | close-session.md, keep-git-clean.md run exclude <entry>; Git Bash meets the refusal | issue-231 change.md Residuals | refused, not a wrong line | open |

@@ -299,9 +299,13 @@ if you'd need more than three, write a real script in `tmp/`.
 
 Pin the framework as `prompts/update.txt` step 1 does: its newest release, the highest
 `vYYYY.MM.DD[.N]` tag the framework's `origin` lists, exported once into a staging directory
-(in an update, the release step 1 pinned). Read this prompt and every framework file it
-installs from that export, never from the framework's working tree. PART 13 records the
-release in the marker.
+(in an update, the release step 1 pinned). The staging directory, `<staging>` below, is a new
+directory created for this setup that only the operator can write, outside the target's working
+tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target that only the
+operator can write, where `tempfile.gettempdir()` lies inside it
+(docs.python.org/3/library/tempfile.html). Read this prompt and every framework file it installs
+from that export, never from the framework's working tree. PART 13 records the release in the
+marker.
 
 How the project takes later releases is the setting `update.mode`. Ask the operator once, at
 the start, in the five-line shape of `continuous-work.md` (Part 8.33), and go on with the
@@ -316,7 +320,150 @@ How should this project take framework updates?
 
 The question is not asked when `config/framework.json` already sets `update.mode`. When it
 is still unanswered by Part 6.2, which records the answer, the default `ask` stands and the
-report says so.
+report says so. When Rule 7 asks the install-mode question, both questions go in one message.
+
+### Rule 7: The install mode
+
+Right after Rule 6's pin and export, and before anything is written in the target's working tree or
+git directory, read the install state from the target root. Where `git rev-parse --is-inside-work-tree`
+does not print `true`, the target is no git repository: `get` is not run, the committed install is
+taken, unasked, and no record is written. Otherwise run
+`python <staging>/src/payload/scripts/install_mode.py get` from the target root. It prints `committed`,
+`no-commit` or `not-installed`; a target that holds `.kiro/FRAMEWORK_COMMIT` and no record reads as
+`committed`.
+
+- `committed` or `no-commit`: ask nothing and apply that mode.
+- `not-installed`: ask the question below, in the five-line shape of `continuous-work.md` (Part 8.33),
+  in one message with Rule 6's question when that is asked too and with Rule 8's disclosure question;
+  write nothing in the target's working tree or git directory until it is answered; then run
+  `python <staging>/src/payload/scripts/install_mode.py set --mode <answer>` from the target root
+  before any other write.
+- Any other non-zero exit of `get` stops setup before any write, its standard error quoted in the
+  report.
+
+```
+How should the framework be installed in this repository?
+- committed (Recommended): its files are committed here and shared with everyone who clones the repository.
+- no-commit: its files stay in this clone only, hidden by the clone's exclude file; nothing is committed.
+```
+
+The Migration Report's Summary names the install mode and how it was reached: asked, recorded, or not
+a git repository.
+
+### Rule 8: The no-commit mode
+
+In the no-commit mode only, this rule governs every Part the way Rule 1 does; no Part's own text
+changes for it. Every `install_mode.py` command setup runs under this rule and in PART 13 runs as
+`python <staging>/src/payload/scripts/install_mode.py <command>` from the target root, as in Rule 7.
+Each diverging step in the table takes exactly one of these branches:
+
+- **untracked only**: the file is written only where the target does not track its path, its entry
+  written with `install_mode.py exclude` before the file.
+- **shipped command**: a command the framework ships performs the step without a commit.
+- **skipped: #N**: the step does not run, and the report names it with issue N.
+
+Every path is excluded before the Part that creates it writes it, by `install_mode.py exclude` with
+entries anchored by a leading `/`:
+
+- `/.kiro` covers everything setup writes under `.kiro/`;
+- `venv/`, `tmp/` and `credentials/` take one entry each: `/venv`, `/tmp`, `/credentials`;
+- every other file setup creates takes its own entry (`/scripts/run_tests.py`, `/config/framework.json`,
+  `/.vscode/settings.json`), so a directory the target may use itself (`scripts/`, `test/`, `docs/`,
+  `config/`, `src/`, `.vscode/`) is never hidden whole;
+- Part 1 creates no empty directory: a directory appears when a later Part writes a file into it;
+- of PART 3's lines, only those that match what setup or a tool it installs writes go to the exclude
+  file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the tool caches, `/reports/`, `tmp/`,
+  `credentials/*`); the `!` lines and the build-output and root-directory lines (`build/`, `dist/`,
+  `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out.
+
+Every `install_mode.py exclude` setup runs (the list above, the "PART 3: `.gitignore` lines" row,
+PART 13 item 14) takes its entries from a file under `<staging>`, one entry per line, with
+`--entries-file <file>`, never as arguments, because on Windows Kiro's default terminal can be Git
+Bash, which rewrites an argument that starts with `/` into a Windows path
+(msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the
+wrappers' file options; `exclude` refuses an entry so rewritten and writes nothing, and setup stops
+before that Part writes.
+
+No entry is written to the global excludes file (`core.excludesFile`), whose paths Kiro's read tool
+refuses (kiro.dev/docs/kiroignore/). The kept lines also cover what the tools generate, such as the
+`scripts/__pycache__/` a script's own import writes; PART 13 item 14 catches a path setup created
+without an entry.
+
+| Diverging step | No-commit branch |
+|---|---|
+| Rule 1: a merge into a file the target tracks | untracked only: a tracked path is not written, and a file the target's `.gitignore` re-includes is deleted at PART 13 item 14; "Files preserved (existing)" lists both |
+| Part 0.1: `.kiro/settings/mcp.json` | untracked only |
+| Part 1: the directory tree | untracked only: no empty directory is created |
+| Part 1: the migration from Cline / Amazon Q | untracked only: the destinations under `.kiro/` are written; `.clinerules/` and `.amazonq/` are not deleted, and "Files preserved (existing)" lists them |
+| Parts 2.1, 4.2: `pip install -e ".[dev,cdk]"` and `pyproject.toml` | untracked only: `pyproject.toml` is not written; the check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest pytest-xdist`, with `pytest-cov` where the target's pytest `addopts` carries `--cov`, and `scripts/run_checks.py` and `scripts/run_tests.py` take the target's own configuration (#180) |
+| Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its moved hooks, index mode, `.gitattributes` rule and commit, `.secrets.baseline` | shipped command: Part 2.3's `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` places the hooks in `<git common dir>/framework-hooks/`; no `.pre-commit-config.yaml`, `.githooks/`, `.gitattributes` line or `.secrets.baseline` is written, and nothing is moved out of `.git/hooks` |
+| Part 2.2 item 3: the check scripts | untracked only |
+| Part 2.2 item 5, Part 6.4: the `README.md` notes | untracked only: `README.md` is not written |
+| Part 2.3: `core.hooksPath` | shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it replaced, and sets the local `push.default` to `nothing`; the framework hooks run that value's hooks (else `.git/hooks`) first, and the pre-push hook refuses a push whose new commits add or change a path an anchored entry of the exclude file hides (#176) |
+| PART 3: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` |
+| Part 4.1: the migration of legacy dependency files | untracked only: nothing is migrated: `pyproject.toml` is not written, and no legacy file, document, CI file, Makefile or Dockerfile is edited or deleted |
+| PART 5: `config/aws_accounts.json.template`, `config/aws_accounts.json`, `src/aws_config.py` | untracked only: a tracked `src/aws_config.py` is not edited |
+| Part 6.2: the copies (`scripts/install_mode.py` among them), the credential stubs, `set update.mode`, the GitLab keys and `record-source` into `config/framework.json` | untracked only |
+| Part 6.2: `framework_update_issue.py labels` | skipped: #195 |
+| PART 6.1 (scoped temp): the reaper, its test, `tmp/os-temp`, a wrapper script | untracked only |
+| Parts 7.0 to 7.4: the CI jobs | skipped: #196 |
+| Part 7.5: the steward, its workflows, the delivery keys of `config/framework.json`, the labels, the bootstrap pull requests | skipped: #196 |
+| PART 8: the steering files and 8.25's `docs/ci-capacity-ladder.md` | untracked only: `native-tools-over-shell.md` (8.37) holds the search bullet below |
+| PART 8A: `.kiro/agents/`, `.kiro/specs/_workflow/phases/`, `.kiro/docs/`, `.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted |
+| PART 9: `.kiro/hooks/` and `git-workflow-shared.md` (9.4) | untracked only: 9.4's Step A holds the remedy below |
+| PART 9: the migration from `.clinerules/workflows/` | untracked only: the hooks are written under `.kiro/hooks/`; `.clinerules/workflows/` is not deleted, and "Files preserved (existing)" lists it |
+| PARTS 10, 11: `.kiro/specs/templates/`, `.vscode/settings.json`, `.kiro/settings.json` | untracked only |
+| PART 12: the docs, `test/test_instruction_corpus_budget.py`, `scripts/memory_compile.py`, the `.gitattributes` union lines, the `framework_install.py adopt` lock, the `@compile-memory` run | untracked only: no `.gitattributes` line is written, and `@compile-memory` edits no tracked file |
+| PART 13: the marker | untracked only: `install_mode.py marker --client kiro --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` |
+| PART 13 checklist items 3 and 5a's pre-push sentence | shipped command: item 3 checks that Part 2.3's `setup_hooks.py` exited 0, that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks` and that `git config --get push.default` prints `nothing`; it checks no tracked file, no commit and no pre-commit stage, and makes no commit; item 5a's pre-push sentence is left out, because the push reads no marker |
+| PART 13 checklist items 4, 5 | untracked only: run as written on the target's own configuration (#180); item 4 seeds its two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item 5's `addopts` bullet is left out |
+| PART 13 checklist items 5b, 12 and item 11's post-deploy clause | skipped: #196 |
+
+The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from another
+clone, a `core.hooksPath` that no longer names the framework hook directory, or a file hidden only
+by an unanchored or glob line, such as `scripts/__pycache__/`.
+
+The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each
+as not yet available: the Kiro work session (#196) and the update of this install (#195).
+
+**The disclosure question**, in the five-line shape of `continuous-work.md` (Part 8.33), goes in the
+one message of Rule 7 when Rule 7 asks the install-mode question, and applies only to a `no-commit`
+answer. Where Rule 7's `install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`,
+run the same way, prints `unasked`, it is asked without Rule 7's question, in one message with Rule 6's
+question where that is asked too. The answer is recorded with
+`install_mode.py set --mode no-commit --disclosure <answer>` right after Rule 7's `set`, or, where
+Rule 7 runs none, before any other write, and the report's Summary names it. The wrappers read it:
+`create-pr` and `mr create` open no pull request while it is `required` or `unasked`; the framework
+writes no disclosure.
+
+```
+Does this repository require contributors to disclose AI-assisted work in their pull requests?
+- required (Recommended): each work session stops before its push; you disclose and open the pull request by hand.
+- not-required: each work session pushes its branch and opens the pull request itself.
+```
+
+**The search bullet.** `native-tools-over-shell.md` (8.37) holds this bullet right after its
+"Search with the search tools" bullet:
+
+```markdown
+- This clone is a no-commit install: Kiro's grep and glob tools skip every path the clone's exclude
+  file (`info/exclude` in the git common directory) hides, `.kiro/` included. Read such a path by its
+  path with the read tool. Search a framework path the install wrote (`.kiro`, a file under
+  `scripts/`) with the shell, the one search this rule leaves to the shell, naming that path, never
+  `.` and never `credentials/`:
+  `git grep --untracked --no-exclude-standard -n -e <pattern> -- <framework path>`.
+```
+
+**Step A's remedy.** In `git-workflow-shared.md` (9.4), Step A's paragraph "For each file that doesn't
+belong, add an entry to .gitignore (preserve existing). Verify `git status` no longer lists ignored
+files." reads:
+
+```markdown
+For each file that doesn't belong, add an anchored entry for it to the clone's exclude file, never
+to `.gitignore`, which the target tracks: write `/<path>` to a file under `tmp/` (excluded as
+`/tmp`), one entry per line, and run `python scripts/install_mode.py exclude --entries-file <file>`.
+Verify `git status` no longer lists it.
+```
 
 ---
 
@@ -1090,6 +1237,10 @@ a real (non-placeholder) token.
   wrappers and the steward read `config/framework.json`, tracked, and
   `config/framework.local.json`, gitignored; `python scripts/framework_settings.py schema`
   lists every key with its default and meaning).
+- `scripts/install_mode.py`: copy from `src/payload/scripts/install_mode.py` in every install, with
+  `scripts/framework_settings.py`: the mode script Rules 7 and 8 run from the staging export, through
+  which `scripts/run_checks.py` and `scripts/run_tests.py` read the install mode; it imports
+  `framework_settings.py`, `framework_update_check.py` and `suite_semaphore.py` from its own directory.
 - `scripts/framework_update_check.py`: copy from `src/payload/scripts/framework_update_check.py`
   for every project too: it is the daily framework update check, and it imports
   `framework_settings.py` and `suite_semaphore.py` (PART 2.2) from its own directory. When
@@ -5005,7 +5156,8 @@ overwriting it.
 
 After completing all parts, on a fresh install write the marker as `prompts/update.txt`
 step 7 does (an update writes it at that step): `.kiro/FRAMEWORK_COMMIT` holds one line,
-`<pinned framework sha> <YYYY-MM-DD> <release tag>`, naming the release Rule 6 pinned. Then:
+`<pinned framework sha> <YYYY-MM-DD> <release tag>`, naming the release Rule 6 pinned. In the
+no-commit mode the marker is written with `install_mode.py marker --client kiro` (Rule 8). Then:
 
 ### Verification checklist
 1. **MCP servers** — every server in Part 0.2 returns data on its
@@ -5162,6 +5314,14 @@ step 7 does (an update writes it at that step): `.kiro/FRAMEWORK_COMMIT` holds o
     `python scripts/framework_settings.py get update.source_url` prints a URL holding no user
     information; `python scripts/framework_update_check.py` exits 0, 10, 11 or 12, or 13 when
     the answer was `off`.
+14. **No-commit mode** (Rule 8) — `git status --porcelain --untracked-files=all` prints nothing (it
+    lists one line per untracked file, whatever the clone's `status.showUntrackedFiles`). A path it
+    lists that setup created and that has no entry is excluded with `install_mode.py exclude` and the
+    check run again; a file setup created that it still lists once its entry is present is re-included
+    by a `!` line of the target's `.gitignore`, whose lines take precedence over the exclude file's
+    (git-scm.com/docs/gitignore), so setup deletes that file and "Files preserved (existing)" lists its
+    path, as Rule 8's Rule 1 row lists a tracked path. In this mode no item checks that a file is
+    tracked or committed (Rule 8).
 
 ### Migration report
 
@@ -5174,6 +5334,10 @@ Generate the following report:
 - Project type: [New / Existing with Cline / Existing with Amazon Q / Existing without assistant config]
 - Host OS: [Windows / macOS / Linux]
 - Migration date: [date]
+- Install mode: [committed / no-commit] ([asked / recorded / not a git repository])
+- Disclosure answer: [required / not-required / unasked / none: committed install]
+- Skipped in the no-commit mode: [each skipped step of Rule 8 and each capability it names as not yet
+  available, with its issue / none]
 
 ## MCP Servers
 | Server | Status | Action taken |
@@ -5381,6 +5545,8 @@ All under `src/payload/` in the prompt repository, laid out like the project:
 - `src/aws_config.py`
 - `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and the
   steward read through, PART 6.2)
+- `scripts/install_mode.py` (always: the install mode Rules 7 and 8 read and record, and the
+  no-commit install's local writes, PART 6.2)
 - `scripts/framework_update_check.py` (the daily update check, PART 6.2)
 - `scripts/framework_update_issue.py` (the update steps: one update issue per framework
   release, PART 6.2)

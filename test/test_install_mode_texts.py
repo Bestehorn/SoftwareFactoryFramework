@@ -75,7 +75,9 @@ named:
   token (classic)`` with its quote (design #191 C7).
 - ``test_part_11_item_16_checks_the_status`` (AC-2.4): the one item ``16.`` of Part 11's Verification checklist names
   ``git status --porcelain --untracked-files=all``, "prints nothing", ``install_mode.py exclude``, ``.gitignore``,
-  ``re-included``, ``deletes`` and "Files preserved / merged".
+  ``re-included``, ``deletes`` and "Files preserved / merged"; and, as issue #231 AC-1.3 has its remedy take the form
+  Rule 8 gives every ``exclude``, one of its sentences names ``--entries-file`` with no negation word in the clause
+  before it, the messages naming this as ``#231 AC-1.3``.
 - ``test_the_situation_names_the_install_mode`` (AC-2.4): the ``## Situation`` of Part 11's report template has one
   ``- Install mode:`` line naming ``committed`` and ``no-commit`` and a ``- Skipped in the no-commit mode:`` line.
 - ``test_part_5_3_copies_the_script_beside_the_settings_accessor`` (UB-1): one sentence of Part 5.3 copies
@@ -140,6 +142,8 @@ AC_7_1_OF_179 = "#179 AC-7.1"
 AC_7_2_OF_179 = "#179 AC-7.2"
 AC_7_3_OF_179 = "#179 AC-7.3"
 AC_7_4_OF_179 = "#179 AC-7.4"
+# Issue #231's criterion: its ids repeat those of #177, so it names its issue.
+AC_1_3_OF_231 = "#231 AC-1.3"
 
 # The headings and opening words each section starts at.
 RULE_6 = "### Rule 6:"
@@ -208,6 +212,8 @@ STAGED_SCRIPT = "<staging>/src/payload/scripts/install_mode.py"
 GET_COMMAND = "install_mode.py get"
 SET_COMMAND = "install_mode.py set --mode"
 EXCLUDE_COMMAND = "install_mode.py exclude"
+# #231 AC-1.3: every `exclude` setup runs takes its entries from a file, never as arguments.
+ENTRIES_FILE_OPTION = "--entries-file"
 MARKER_COMMAND = "install_mode.py marker"
 INSTRUCTIONS_COMMAND = "instructions --from"
 HOOKS_COMMAND = "hooks.py registration --local --no-commit"
@@ -362,11 +368,13 @@ TOKEN_SENTENCE = (
     '"can access every repository that you can access"',
 )
 
-# AC-2.4: Part 11's checklist item 16 and the report's Situation (D8).
+# AC-2.4: Part 11's checklist item 16 and the report's Situation (D8); #231 AC-1.3: item 16's remedy names the file
+# form, affirmed.
 ITEM_16_PHRASES = (
     STATUS_COMMAND,
     "prints nothing",
     EXCLUDE_COMMAND,
+    ENTRIES_FILE_OPTION,
     ".gitignore",
     "re-included",
     "deletes",
@@ -1155,6 +1163,11 @@ def test_part_11_item_16_checks_the_status() -> None:
     following = CHECKLIST_ITEM_RE.search(string=checklist, pos=openings[0].end())
     item = checklist[openings[0].start() : len(checklist) if following is None else following.start()]
     gaps = _missing(text=_plain(text=item), phrases=ITEM_16_PHRASES)
+    if not any(_affirms(sentence=sentence, phrase=ENTRIES_FILE_OPTION) for sentence in _units(text=item)):
+        gaps.append(
+            f"{AC_1_3_OF_231}: no sentence names {ENTRIES_FILE_OPTION!r} with none of {NEGATIONS} in the clause "
+            "before it"
+        )
     assert not gaps, f"{AC_2_4}: item {ITEM_16} of {CHECKLIST_SECTION.where}:\n" + LINE_FEED.join(gaps)
 
 
