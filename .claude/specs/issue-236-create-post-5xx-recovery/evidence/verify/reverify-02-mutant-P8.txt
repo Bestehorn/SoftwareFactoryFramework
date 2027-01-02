@@ -1,0 +1,115 @@
+# REVERIFY-02 MUTANT P8 (AC-3 'a resend answered 422 ... SHALL list exactly one ... or raise'): pulls.py _create_recovering: the 422 re-read prints the first record when it lists more than one (cycle 1 mutant-P8.txt, re-applied at f056799)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..cb0e55d 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -278,7 +278,8 @@ def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+         except GitHubAPIError as error:
+             if sent > 1 and error.status_code == STATUS_UNPROCESSABLE:
+                 logger.warning("create-pr: the resend was refused (%s); reading the pull request back once more", error)
+-                return creation.the_one(listed=creation.read_back())
++                relisted = creation.read_back()  # MUTANT P8: the 422 re-read prints the first of many
++                return relisted[0] if relisted else creation.the_one(listed=relisted)
+             if not _is_server_error(error=error):
+                 raise
+             logger.warning(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 51 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 33%]
+.......................FFFFF......                                       [100%]
+
+================================== FAILURES ===================================
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-500] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:645: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:401: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-500: exit code 0, the golden is 1; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:285 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-502] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:645: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:401: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-502: exit code 0, the golden is 1; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:285 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-503] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:645: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:401: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-503: exit code 0, the golden is 1; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:285 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-504] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:645: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:401: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-504: exit code 0, the golden is 1; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:285 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+_ test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-599] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:645: in test_a_resend_answered_422_and_read_back_two_raises_naming_the_count
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:401: in _run
+    requests = fx.run_product_case(case=row.case(pauses=pauses), root=root, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\github_wrapper_fixtures.py:4214: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: create-pr/server-error-recovery/AC-3/resend-422-then-two-listed/HTTP-599: exit code 0, the golden is 1; stdout '{\n  "number": 77,\n  "title": "Rewrite the wrapper",\n  "state": "open",\n  "body": "Closes #17.",\n  "head": {\n    "ref": "issue-17-wrapper",\n    "sha": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"\n  },\n  "base": {\n    "ref": "main"\n  },\n  "mergeable": null,\n  "mergeable_state": "unknown",\n  "html_url": "https://github.com/o/r/pull/77"\n}\n'
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:285 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:280 create-pr: the resend was refused (GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 422); reading the pull request back once more
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_a_resend_answered_422_and_read_back_two_raises_naming_the_count[HTTP-599]
+======================== 5 failed, 46 passed in 16.40s ========================
+exit=1

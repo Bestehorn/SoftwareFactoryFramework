@@ -9,9 +9,9 @@ someone:issue-17-wrapper``) through the product entry script's ``main(argv=...)`
 fake GitHub host. The host answers ``pulls/create`` (``POST /repos/o/r/pulls``) and the read-back, ``pulls/list``
 (``GET /repos/o/r/pulls``) with exactly ``head`` ``o:issue-17-wrapper`` (``someone:issue-17-wrapper`` for that row),
 ``base`` ``main``, ``state`` ``open`` and ``per_page`` ``100``, each from a static route whose replies come in turn, the
-last repeating, so a read-back can list none and then one; one row adds the read-back's second page, the same query
-with ``page`` ``2``, which its first page's ``link`` ``rel="next"`` names. ``_NotedPauses`` stands in for the ``time``
-of ``pulls.py``: its
+last repeating, so a read-back can list none and then one; three rows add the read-back's second page, the same
+query with ``page`` ``2``, which its first page's ``link`` ``rel="next"`` names. ``_NotedPauses`` stands in for the
+``time`` of ``pulls.py``: its
 ``sleep`` notes each pause after the requests the host had received when it began, and returns at once. A row is
 judged on its exit code, its standard output exactly and its POSTs with their bodies (``run_product_case``), and on
 its timeline: every request in order with its method, path and decoded query, and each pause, of
@@ -19,9 +19,11 @@ its timeline: every request in order with its method, path and decoded query, an
 
 - AC-1, AC-2: a POST answered 5xx, then one pause and the read-back before any other request. The read-back listing
   one pull request: that record printed as a created one is, exit 0, nothing more sent. Listing two: exit 1, standard
-  error naming 2, nothing more sent. The read-back failing: exit 1, nothing more sent. The read-back's first page
-  listing none and naming a next page that lists the one: both pages read, that record printed, exit 0 ("every
-  page"). A head that already holds ``:``: the read-back's ``head`` is it as given.
+  error naming 2, nothing more sent. The read-back failing: exit 1, nothing more sent. "Every page": the read-back's
+  first page naming a next page, both pages are read and their pull requests are taken together; the one on the
+  second page only, or on the first page only, is printed, exit 0, nothing more sent; one on each page is two: exit 1,
+  nothing more sent, the raised error naming 2. A head that already holds ``:``: the read-back's ``head`` is it as
+  given.
 - AC-3: the read-back listing none, the same POST resent, and the created record printed, exit 0. The resend answered
   422: one more pause and read-back; listing one, it is printed, exit 0; listing none, exit 1 and nothing more sent;
   listing two, exit 1, nothing more sent, the raised error naming 2.
@@ -321,11 +323,22 @@ def _listing(*, pulls: Sequence[Mapping[str, Any]]) -> Any:
     return fx.Reply(body=list(pulls))
 
 
+def _first_page_naming_the_next(*, pulls: Sequence[Mapping[str, Any]]) -> Any:
+    """A read-back's first page listing ``pulls`` whose ``link`` names a next page, ``SECOND_PAGE_URL``."""
+    return fx.Reply(body=list(pulls), headers={fx.HEADER_LINK: NEXT_PAGE_LINK})
+
+
+def _second_page(*, pulls: Sequence[Mapping[str, Any]]) -> Any:
+    """The route of the read-back's second page, ``SECOND_PAGE_VALUES``, listing ``pulls`` and naming no next page."""
+    return fx.StaticRouteSpec(
+        method=fx.METHOD_GET, url=fx.PULLS_PATH, replies=(_listing(pulls=pulls),), query=SECOND_PAGE_VALUES
+    )
+
+
 NOTHING_LISTED = _listing(pulls=())
 ONE_LISTED = _listing(pulls=(LISTED_PULL,))
 TWO_LISTED_ANSWER = _listing(pulls=(LISTED_PULL, SECOND_LISTED_PULL))
-#: A read-back's first page listing none whose ``link`` names a next page, ``SECOND_PAGE_URL``.
-FIRST_PAGE_NAMING_THE_NEXT = fx.Reply(body=[], headers={fx.HEADER_LINK: NEXT_PAGE_LINK})
+FIRST_PAGE_NAMING_THE_NEXT = _first_page_naming_the_next(pulls=())
 CREATED = fx.Reply(status=fx.CREATED, body=CREATED_PULL)
 
 
@@ -517,13 +530,62 @@ def test_the_read_back_reads_every_page(
         exit_code=fx.EXIT_OK,
         stdout=fx.printed_json(value=LISTED_PULL),
         timeline=(POST, *recovery.read_back, READ_BACK_SECOND_PAGE),
-        further_routes=(
-            fx.StaticRouteSpec(
-                method=fx.METHOD_GET, url=fx.PULLS_PATH, replies=(ONE_LISTED,), query=SECOND_PAGE_VALUES
-            ),
-        ),
+        further_routes=(_second_page(pulls=(LISTED_PULL,)),),
     )
     _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+
+
+@ON_EACH_SERVER_ERROR
+def test_the_read_back_keeps_the_first_page_after_reading_the_next(
+    status: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1, AC-2 and "every page": a read-back whose first page lists the one pull request and names a next page,
+    and whose second page lists none, reads both pages in turn and prints the first page's record, exit 0, no second
+    POST: the second page adds to the first page's pull requests, never replaces them."""
+    recovery = _recovery()
+    row = RecoveryRow(
+        name=f"{ROW_PREFIX}/AC-2/one-listed-on-the-first-page-of-two/HTTP-{status}",
+        creations=(_server_error(status=status),),
+        read_backs=(_first_page_naming_the_next(pulls=(LISTED_PULL,)),),
+        exit_code=fx.EXIT_OK,
+        stdout=fx.printed_json(value=LISTED_PULL),
+        timeline=(POST, *recovery.read_back, READ_BACK_SECOND_PAGE),
+        further_routes=(_second_page(pulls=()),),
+    )
+    _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+
+
+@ON_EACH_SERVER_ERROR
+def test_a_read_back_listing_one_on_each_page_raises_naming_the_count(
+    status: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-2 and "every page": a read-back whose first page lists one pull request and names a next page, and whose
+    second page lists another, lists two: it raises ``GitHubAPIError`` naming the count, rather than printing either:
+    exit 1, nothing on standard output, both pages read, no request after the second, and the raised error's line of
+    standard error naming 2."""
+    recovery = _recovery()
+    row = RecoveryRow(
+        name=f"{ROW_PREFIX}/AC-2/one-listed-on-each-of-two-pages/HTTP-{status}",
+        creations=(_server_error(status=status),),
+        read_backs=(_first_page_naming_the_next(pulls=(LISTED_PULL,)),),
+        exit_code=fx.EXIT_API_ERROR,
+        stdout=NOTHING_PRINTED,
+        timeline=(POST, *recovery.read_back, READ_BACK_SECOND_PAGE),
+        further_routes=(_second_page(pulls=(SECOND_LISTED_PULL,)),),
+    )
+    stderr = _run(recovery=recovery, row=row, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+    reported = _error_lines(stderr=stderr)
+    assert _lines_naming(stderr=LINE_END.join(reported), number=TWO_LISTED), (
+        f"{row.name}: no line of the raised error names the {TWO_LISTED} pull requests listed: {reported!r}"
+    )
 
 
 @ON_EACH_SERVER_ERROR

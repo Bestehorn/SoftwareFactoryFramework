@@ -1,0 +1,84 @@
+# REVERIFY-02 MUTANT P13 (AC-4 error content): pulls.py _create_recovering: at the bound 'raise GitHubAPIError(message="create-pr failed")' (no failure text, no count, no status) (cycle 1 mutant-P13.txt, re-applied at f056799)
+diff --git a/src/payload/scripts/github_api/commands/pulls.py b/src/payload/scripts/github_api/commands/pulls.py
+index a924694..f91a584 100644
+--- a/src/payload/scripts/github_api/commands/pulls.py
++++ b/src/payload/scripts/github_api/commands/pulls.py
+@@ -288,7 +288,7 @@ def _create_recovering(*, creation: _PullRequestCreation) -> Any:
+             if listed:
+                 return creation.the_one(listed=listed)
+             if sent >= CREATE_ATTEMPTS:
+-                raise _server_errors_spent(error=error, creation=creation) from error
++                raise GitHubAPIError(message="create-pr failed")  # MUTANT P13: the bound's error holds nothing
+         sent += 1
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_api_create_pr_recovery.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 51 items
+
+src\payload\test\test_github_api_create_pr_recovery.py ................. [ 33%]
+............................FFFFF.                                       [100%]
+
+================================== FAILURES ===================================
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-500] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:684: in test_every_post_a_server_error_raises_at_the_bound
+    assert holding, f"{row.name}: no line of the raised error holds the last answer's {failure!r}: {reported!r}"
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-500: no line of the raised error holds the last answer's 'GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500': ['ERROR: create-pr failed']
+E   assert []
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 500 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr failed
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-502] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:684: in test_every_post_a_server_error_raises_at_the_bound
+    assert holding, f"{row.name}: no line of the raised error holds the last answer's {failure!r}: {reported!r}"
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-502: no line of the raised error holds the last answer's 'GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502': ['ERROR: create-pr failed']
+E   assert []
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 502 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr failed
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-503] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:684: in test_every_post_a_server_error_raises_at_the_bound
+    assert holding, f"{row.name}: no line of the raised error holds the last answer's {failure!r}: {reported!r}"
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-503: no line of the raised error holds the last answer's 'GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503': ['ERROR: create-pr failed']
+E   assert []
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 503 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr failed
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-504] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:684: in test_every_post_a_server_error_raises_at_the_bound
+    assert holding, f"{row.name}: no line of the raised error holds the last answer's {failure!r}: {reported!r}"
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-504: no line of the raised error holds the last answer's 'GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504': ['ERROR: create-pr failed']
+E   assert []
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 504 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr failed
+________ test_every_post_a_server_error_raises_at_the_bound[HTTP-599] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-236\src\payload\test\test_github_api_create_pr_recovery.py:684: in test_every_post_a_server_error_raises_at_the_bound
+    assert holding, f"{row.name}: no line of the raised error holds the last answer's {failure!r}: {reported!r}"
+E   AssertionError: create-pr/server-error-recovery/AC-4/bound-reached/HTTP-599: no line of the raised error holds the last answer's 'GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599': ['ERROR: create-pr failed']
+E   assert []
+------------------------------ Captured log call ------------------------------
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 1 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 501 (POST 2 of at most 3); reading the pull request back
+WARNING  github_api.commands.pulls:pulls.py:284 create-pr: GitHub API POST "https://api.github.com/repos/o/r/pulls" failed: HTTP 599 (POST 3 of at most 3); reading the pull request back
+ERROR    github_wrapper:github_wrapper.py:1179 create-pr failed
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-500]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-502]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-503]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-504]
+FAILED src/payload/test/test_github_api_create_pr_recovery.py::test_every_post_a_server_error_raises_at_the_bound[HTTP-599]
+======================== 5 failed, 46 passed in 11.62s ========================
+exit=1

@@ -44,3 +44,12 @@
 **Evidence:** `evidence/verify/mutant-P8.txt`, `mutant-P11.txt` to `mutant-P13.txt`, `mutant-P20.txt`, `mutant-P21.txt`.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_github_api_create_pr_recovery.py
+
+## DL-006 — 2027-01-02T09:28:18Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof rejection, cycle 2 of 3: F-1 to F-4 closed; F-5 accepted and closed by rows with a record on page 1 and on two pages, again in the recovery module only.
+**Driver:** `evidence/verify/verifier-report-02.md` F-5 (mutant N2, keeping only the last page's records, passed 51/51).
+**Alternatives considered:** none (the criterion "every page" is stated; N2 changes the outcome, so it is not equivalent).
+**Evidence:** `evidence/verify/reverify-02-mutant-N2.txt`; `reverify-02-full-suite.txt` (CI run 53276866405 success).
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_github_api_create_pr_recovery.py
