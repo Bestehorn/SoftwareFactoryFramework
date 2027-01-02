@@ -185,3 +185,12 @@
 **Evidence:** evidence/verify/review-B1-red.txt (14 failed), evidence/verify/review-fix-green.txt (328 passed).
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md, decisions/decision-log.md
+
+## DL-023 — 2027-01-02T06:17:40Z — issue-work-orchestrator — phase:PR-CI
+
+**Decision:** Run 53257777794 on 1c7b01d failed one test outside the change, so its failed jobs are re-run with no code change; the fixture's missing 5xx recovery goes to issue intake as one issue with issue 186's product POST 500.
+**Driver:** 1 failure across 2 jobs (e2e, and report, which reads it) → 1 cause: `e2e_keeper_update.py::test_the_keeper_tick_files_the_framework_update` errored at setup, where GitHub answered HTTP 500 to `create_ephemeral`'s `POST /orgs/<org>/repos`; every other job passed.
+**Alternatives considered:** give `create_ephemeral` issue #215's read-back-then-resend here (a path outside design § Files, against F.1 step 4 and the frozen scope).
+**Evidence:** `test/forge/ephemeral.py` `create_ephemeral`, `SERVER_ERROR_ATTEMPTS`; `git diff --name-only origin/main...HEAD` names no `test/forge/` or `test/e2e/conftest.py` path.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md

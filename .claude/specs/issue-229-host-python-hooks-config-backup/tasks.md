@@ -133,7 +133,7 @@ E2E: `test/e2e_installer/e2e_hook_command.py` (3.4), collected by `test/e2e_inst
 `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`; its verdict on the pushed head is the E2E
 evidence. No human step.
 
-- [ ] F.1 VERIFY: the conductor, after wave 3's commit:
+- [x] F.1 VERIFY: the conductor, after wave 3's commit:
   1. `git fetch origin --prune --no-auto-gc`, then `git merge origin/main`, each conflict resolved line by line
      (`keep-git-clean.md`).
   2. `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in one pass.
