@@ -1,0 +1,26 @@
+$ python scripts/github_wrapper.py ci runs --sha 085e99c0b5d315dc8b523217089a6d3412d42bf9
+run 53228252448, workflow ci, event pull_request, branch issue-229-host-python-hooks-config-backup
+
+$ python scripts/github_wrapper.py wait-run 53228252448 --timeout-seconds 540
+{"run_id": 53228252448, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53228252448"}
+exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53228252448
+164834927889   completed    success      installer-e2e (windows-latest)
+164834928018   completed    success      e2e
+164834928182   completed    success      verify (tests)
+164834928209   completed    success      forge
+164834928285   completed    success      installer-e2e (ubuntu-latest)
+164834928300   completed    success      verify (lint)
+164834928362   completed    success      verify (security)
+164834928372   completed    success      verify (types)
+164834928407   completed    success      forge-gitlab
+164838620421   completed    success      report
+
+$ python scripts/github_wrapper.py get-logs 53228252448   (lines quoted from the complete log)
+verify (tests):                   ====================== 12206 passed in 351.57s (0:05:51) =======================
+installer-e2e (ubuntu-latest):    test/e2e_installer/e2e_hook_command.py ..                                [ 35%]
+installer-e2e (ubuntu-latest):    ============================= 62 passed in 48.53s ==============================
+installer-e2e (windows-latest):   test\e2e_installer\e2e_hook_command.py ..                                [ 35%]
+installer-e2e (windows-latest):   ======================= 62 passed in 143.53s (0:02:23) ========================
+every CHECK SUMMARY line:         0 failed, 0 skipped

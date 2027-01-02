@@ -1,9 +1,12 @@
 """Tests for gate_git_hooks.py, the session-start gate that repairs a clone's ``core.hooksPath`` (issue #209, design
-C4): the clauses of design § Correctness Properties for AC-2.1 to AC-2.3, AC-3.4 to AC-3.6, UB-8 and UB-11 that the
-gate carries, and those of issue #179's design (C5) for AC-5.4 and UB-8, which cover a no-commit install.
+C4): the clauses of design § Correctness Properties for AC-2.1 to AC-2.3, UB-8 and UB-11 that the gate carries, those
+of issue #179's design (C5) for AC-5.4 and UB-8, which cover a no-commit install, and issue #229's for AC-3.2, AC-3.4,
+UB-1 and UB-6. Issue #229 design C5 supersedes #209's interpreter line (AC-3.4 to AC-3.6): the gate looks no
+interpreter up.
 
-The gate runs ``<framework root>/scripts/setup_hooks.py --session-start`` as a child, maps its exit status, and adds a
-line when the hook interpreter is not usable. Every row that runs it builds a temp project holding, as
+The gate runs ``<framework root>/scripts/setup_hooks.py --session-start`` as a child and maps its exit status; for 0
+and 1 it hands on the child's lines, at most the hooks-path line and the hook-command line (issue #229 design C4 and
+C5). Every row that runs it builds a temp project holding, as
 ``scripts/setup_hooks.py``, a copy of the setup step: the first file that exists of this repository's product file
 (``HOOKS_DIR.parent / "payload" / "scripts"``) and, with this suite installed as ``.claude/hooks/tests/``, the project's
 installed copy (``HOOKS_DIR.parents[1] / "scripts"``), as ``test_delivery_gates.py`` ``ACCESSOR_SOURCES`` picks its
@@ -12,14 +15,22 @@ the setup step, a setup copy written by the row that exits 2, and a child run th
 gate's own ``subprocess`` reference. The no-commit rows (issue #179) also put ``pre-commit`` and ``pre-push`` in
 ``<common>/framework-hooks/``, copied from the first directory of ``HOOK_PROGRAM_SOURCES`` that holds both: this
 repository's ``templates/githooks`` and, installed, the project's tracked ``.githooks``. The suite reads nothing else
-under ``templates/``.
+under ``templates/``. Every project a row makes (``World.project``, and so ``no_commit_project``) first records, in its
+local ``framework.gitHookCommand``, the command ``host_command()`` names: the first working candidate the setup step's
+``select_command`` finds on this process's PATH, which the setup child inherits (issue #229 design § Testing Strategy).
+So the session start's command part is silent (AC-3.4), and a row's exact output is its hooks-path part's alone. The
+row of the setup child's two lines is the exception: its clone has no record, so the child records ``host_command()``
+and prints ``SESSION_COMMAND_SET`` after the repaired line (AC-3.2).
 
 Loading: the gate, and ``session_start`` from the project's copy, are loaded by path, each only after an assertion that
 the file exists, afresh under a name of their own that ``sys.modules`` holds until the row ends; each name is read only
-after an ``assert hasattr`` naming it. So before the implementation lands every row fails on an assertion, never at
-collection. The gate's module-level ``which`` (design C4: ``shutil.which``, handed to ``hooklib.hook_interpreter`` and
-never called by the gate) is replaced by a recording fake in every row that runs the gate, so no row depends on the PATH
-of the machine running the suite.
+after an ``assert hasattr`` naming it. ``host_command()`` and the probe-bound row load the setup step of
+``setup_source()`` the same way, and one assertion names every one of ``select_command``, ``PROBE_TIMEOUT_SECONDS`` and
+``HOOK_COMMANDS`` it lacks before any is read; ``host_command()`` holds its load in ``sys.modules`` only while it asks,
+and runs inside a row, never at import. So before the implementation lands every row fails on an assertion, never at
+collection. The row of the setup child's two lines replaces ``hooklib.hook_interpreter``, which the gate reads as
+``lib.hook_interpreter``, with a fake that finds no ``python`` (``NoInterpreter``), so a gate that still judged an
+interpreter would print a third line.
 
 Isolation (design § Testing Strategy, as ``src/payload/test/test_setup_hooks.py`` sets it): every row removes each
 ``GIT_`` variable from this process's environment, points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at files of
@@ -55,8 +66,6 @@ import hooks
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 WINDOWS_OS_NAME = "nt"
 ON_WINDOWS = os.name == WINDOWS_OS_NAME
-#: `hooklib.hook_interpreter` asks `which` for `<name>.exe` on Windows and for the bare name elsewhere.
-WINDOWS_EXECUTABLE_SUFFIX = ".exe"
 LOADED_NAME_PREFIX = "_test_gate_git_hooks_"
 _LOAD_COUNT = itertools.count()
 
@@ -69,11 +78,9 @@ MISSING_GATE = (
 NAME_HOOK = "HOOK"
 NAME_EVENT = "EVENT"
 NAME_ORDER = "ORDER"
-NAME_INTERPRETER = "GIT_HOOK_INTERPRETER"
 NAME_TIMEOUT = "SETUP_TIMEOUT_SECONDS"
-NAME_WHICH = "which"
 NAME_RUN = "run"
-GATE_NAMES = (NAME_HOOK, NAME_EVENT, NAME_ORDER, NAME_INTERPRETER, NAME_TIMEOUT, NAME_WHICH, NAME_RUN)
+GATE_NAMES = (NAME_HOOK, NAME_EVENT, NAME_ORDER, NAME_TIMEOUT, NAME_RUN)
 GATE_HOOK = "git-hooks-path"
 SESSION_START_EVENT = "session-start"
 GATE_ORDER = 40
@@ -90,6 +97,19 @@ NAME_LOCAL_GIT = "LocalGit"
 #: Design C2 `session_start` step 1: not the top level of a work tree.
 EXIT_NOT_JUDGED = 3
 
+# --- The hook command (issue #229, design C2 and § Testing Strategy) ------------------------------------------------
+#: The record: the local key holding the command the git hooks start with.
+COMMAND_RECORD_KEY = "framework.gitHookCommand"
+NAME_SELECT_COMMAND = "select_command"
+NAME_PROBE_TIMEOUT = "PROBE_TIMEOUT_SECONDS"
+NAME_HOOK_COMMANDS = "HOOK_COMMANDS"
+NAME_SETUP_ERROR = "SetupHooksError"
+#: The selection's names this module reads, asserted together before any is read.
+SELECTION_NAMES = (NAME_SELECT_COMMAND, NAME_PROBE_TIMEOUT, NAME_HOOK_COMMANDS)
+#: `select_command` answers with the working candidate: its name, or a `Probe` holding it as `name`.
+FIELD_PROBE_NAME = "name"
+PATH_VARIABLE = "PATH"
+
 # --- The session-start payload and context --------------------------------------------------------------------------
 PROJECT_DIR_VARIABLE = "CLAUDE_PROJECT_DIR"
 SID = "feed2090-1111-2222-3333-444455556666"
@@ -102,16 +122,19 @@ EVENT_NAME = "SessionStart"
 ALLOWED_EXIT = 0
 NO_OUTPUT = ""
 
-# --- The hook interpreter (AC-3.4 to AC-3.6) ------------------------------------------------------------------------
-REAL_PYTHON = "C:\\Python312\\python.exe" if ON_WINDOWS else "/usr/bin/python"
-STORE_ALIAS = "C:\\Users\\someone\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe"
-NOT_FOUND = "not found"
-STORE_ALIAS_RESOLUTION = "{path} (the Microsoft Store alias)"
-#: Issue #179 design C5: "the git hooks", since the framework hooks of a no-commit install start with the same line.
-INTERPRETER_LINE = (
-    'GIT HOOKS CANNOT RUN: the git hooks start with "{name}", which resolves to {resolution}; every commit and '
-    "push fails until a Python 3.9 or later answers to that name."
+# --- The setup child's two lines (issue #229, design C5 and § Error handling) ---------------------------------------
+#: The session start's hook-command line where it records a command (AC-3.2), `setup_hooks.SESSION_COMMAND_SET`.
+SESSION_COMMAND_SET = (
+    f"GIT HOOKS: set the local {COMMAND_RECORD_KEY} to {{command}}, the command the git hooks start with"
 )
+GET_ALL_OPTION = "--get-all"
+#: The resolver the gate read as `lib.hook_interpreter` while it judged an interpreter (issue #209 design C4).
+NAME_HOOK_INTERPRETER = "hook_interpreter"
+#: The name `NoInterpreter` finds nothing for: the one interpreter a gate that still judged one asks for.
+UNFOUND_INTERPRETER = "python"
+NOT_FOUND = "not found"
+#: The message `NoInterpreter` raises, in the form of `hooklib.hook_interpreter`'s.
+NO_INTERPRETER_MESSAGE = "no hook interpreter on this PATH (`{name}` -> {resolution})"
 
 # --- Children -------------------------------------------------------------------------------------------------------
 CHILD_TIMEOUT_SECONDS = 120
@@ -259,16 +282,6 @@ INSTALLED_PROJECT_ATTRIBUTE = "installed_project_dir"
 
 def replacing(*, line: str, scope: str, value: str) -> str:
     return REPLACING.format(line=line, scope=scope, value=value)
-
-
-def lookup(*, name: str) -> str:
-    """The name `hooklib.hook_interpreter` asks `which` for on this platform."""
-    return f"{name}{WINDOWS_EXECUTABLE_SUFFIX}" if ON_WINDOWS else name
-
-
-def interpreter_line(*, name: str, resolution: str) -> str:
-    """Design C4's message for a hook interpreter that is not usable."""
-    return INTERPRETER_LINE.format(name=name, resolution=resolution)
 
 
 def failure_line(*, reason: str, command: str) -> str:
@@ -431,14 +444,27 @@ class World:
         assert completed.returncode == GIT_SUCCESS, f"git {' '.join(args)} in {cwd}: {described(completed=completed)}"
         return completed.stdout
 
-    def project(self, *, name: str = PROJECT_DIR_NAME, with_hooks: bool = True) -> Path:
-        """A new `git init -b main` repository, holding the tracked hooks unless `with_hooks` is False."""
+    def project(self, *, name: str = PROJECT_DIR_NAME, with_hooks: bool = True, recorded: bool = True) -> Path:
+        """A new `git init -b main` repository whose local `framework.gitHookCommand` records `host_command()` first,
+        so the session start's command part is silent (issue #229 AC-3.4), unless `recorded` is False, and holding the
+        tracked hooks unless `with_hooks` is False."""
+        command = host_command() if recorded else None
         path = self.base / name
         path.mkdir(parents=True)
         self.git(cwd=path, args=GIT_INIT)
+        if command is not None:
+            self.git(cwd=path, args=[CONFIG, LOCAL_OPTION, COMMAND_RECORD_KEY, command])
         if with_hooks:
             write_hooks(project=path)
         return path
+
+    def command_records(self, *, project: Path) -> List[str]:
+        """The values of `project`'s local `framework.gitHookCommand`, in git's order; none where the key is absent."""
+        completed = self.run_git(cwd=project, args=(CONFIG, LOCAL_OPTION, GET_ALL_OPTION, COMMAND_RECORD_KEY))
+        if completed.returncode == GIT_KEY_ABSENT and not completed.stdout:
+            return []
+        assert completed.returncode == GIT_SUCCESS, described(completed=completed)
+        return as_text(data=completed.stdout).splitlines()
 
     def hooks_off(self) -> List[str]:
         return [COMMAND_FLAG, f"{HOOKS_PATH_KEY}={self.no_hooks.as_posix()}"]
@@ -611,23 +637,46 @@ def hook_program_source() -> Path:
     )
 
 
-class RecordingWhich:
-    """A fake `shutil.which`: gives one answer to every name, and records every name asked."""
-
-    def __init__(self, *, answer: Optional[str]) -> None:
-        self.answer = answer
-        self.asked: List[str] = []
-
-    def __call__(self, cmd: str) -> Optional[str]:
-        self.asked.append(cmd)
-        return self.answer
+def load_setup(*, monkeypatch: pytest.MonkeyPatch, names: Sequence[str]) -> ModuleType:
+    """The setup step of `setup_source()`, the file each row installs, loaded by path as `load_by_path` loads it; one
+    assertion names every one of `names` it does not define (issue #229, design C2)."""
+    setup = load_by_path(location=setup_source(), names=(), monkeypatch=monkeypatch)
+    missing = [name for name in names if not hasattr(setup, name)]
+    assert not missing, f"{setup.__file__} defines no {', '.join(missing)} (issue #229, design C2)"
+    return setup
 
 
-def patch_which(*, gate: ModuleType, monkeypatch: pytest.MonkeyPatch, answer: Optional[str]) -> RecordingWhich:
-    """The gate's module-level `which` replaced by a recording fake answering `answer`, until the row ends."""
-    fake = RecordingWhich(answer=answer)
-    monkeypatch.setattr(target=gate, name=NAME_WHICH, value=fake)
-    return fake
+def host_command() -> str:
+    """The command the setup step selects on this process's PATH, the PATH the gate's setup child inherits:
+    `setup_hooks.select_command`, called as `enable` calls it (issue #229 design C4), asserted to find a working
+    candidate there (design § Testing Strategy). The setup step is held in `sys.modules` only while it is asked, and
+    each call probes anew, inside the row that calls it."""
+    with pytest.MonkeyPatch.context() as patch:
+        setup = load_setup(monkeypatch=patch, names=(*SELECTION_NAMES, NAME_SETUP_ERROR))
+        commands = setup.HOOK_COMMANDS
+        try:
+            selected = setup.select_command(search_path=os.environ.get(PATH_VARIABLE, NO_OUTPUT))
+        except setup.SetupHooksError as error:
+            found_none = f"select_command finds no working candidate on this process's PATH: {error}"
+            raise AssertionError(found_none) from error
+    chosen = selected if isinstance(selected, str) else getattr(selected, FIELD_PROBE_NAME, None)
+    assert chosen in commands, f"select_command chose {selected!r}, not one of HOOK_COMMANDS {commands!r}"
+    return str(chosen)
+
+
+class NoInterpreter:
+    """A fake `hooklib.hook_interpreter` that finds no `python`: every call raises `HookInterpreterNotFoundError`
+    naming `python` as not found, as the resolver does where `which` finds nothing for it."""
+
+    def __call__(self, *arguments: object, **keywords: object) -> NoReturn:
+        message = NO_INTERPRETER_MESSAGE.format(name=UNFOUND_INTERPRETER, resolution=NOT_FOUND)
+        raise lib.HookInterpreterNotFoundError(message=message, details={UNFOUND_INTERPRETER: None})
+
+
+def patch_no_interpreter(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`hooklib.hook_interpreter`, the gate's `lib.hook_interpreter`, replaced by `NoInterpreter` until the row ends:
+    a gate that still judged an interpreter would add its interpreter line (issue #209 design C4)."""
+    monkeypatch.setattr(target=lib, name=NAME_HOOK_INTERPRETER, value=NoInterpreter())
 
 
 class RaisingSubprocess:
@@ -712,6 +761,28 @@ def test_the_setup_child_is_bounded_below_the_session_start_registration_timeout
     )
 
 
+def test_the_setup_childs_probes_fit_within_its_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #229 UB-6, design C2: the setup child probes each of `HOOK_COMMANDS` at most once, each probe bounded by
+    `PROBE_TIMEOUT_SECONDS`, and `len(HOOK_COMMANDS)` times that bound is below the gate's `SETUP_TIMEOUT_SECONDS`, so
+    probes that all run to their bound do not by themselves make the gate's bound fire."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    setup = load_setup(monkeypatch=monkeypatch, names=SELECTION_NAMES)
+    commands = setup.HOOK_COMMANDS
+    probe_bound = setup.PROBE_TIMEOUT_SECONDS
+    child_bound = gate.SETUP_TIMEOUT_SECONDS
+
+    assert isinstance(commands, tuple) and commands, f"HOOK_COMMANDS is {commands!r}"
+    assert all(isinstance(command, str) for command in commands), f"HOOK_COMMANDS is {commands!r}"
+    assert isinstance(probe_bound, (int, float)) and not isinstance(probe_bound, bool), (
+        f"PROBE_TIMEOUT_SECONDS is {probe_bound!r}"
+    )
+    assert probe_bound > 0, f"PROBE_TIMEOUT_SECONDS is {probe_bound!r}"
+    assert len(commands) * probe_bound < child_bound, (
+        f"{len(commands)} candidates times PROBE_TIMEOUT_SECONDS {probe_bound} is not below SETUP_TIMEOUT_SECONDS "
+        f"{child_bound}"
+    )
+
+
 # --- AC-2.1: the repair ---------------------------------------------------------------------------------------------
 
 REPAIR_CASES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...], str, str], ...] = (
@@ -733,15 +804,13 @@ def test_the_gate_repairs_and_names_what_it_replaced(
     world: World,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """AC-2.1, AC-3.6: in a fresh clone whose value is unset, or under a foreign global or system value, the gate allows
-    the session start with the one repaired line, naming the scope and value it replaced or that no value was set; the
-    listing then ends in `local .githooks` with the foreign value still listed. With a usable interpreter the output
-    holds no interpreter line."""
+    """AC-2.1: in a fresh clone whose value is unset, or under a foreign global or system value, the gate allows the
+    session start with the one repaired line, naming the scope and value it replaced or that no value was set; the
+    listing then ends in `local .githooks` with the foreign value still listed."""
     gate = load_gate(monkeypatch=monkeypatch)
     project = world.project()
     world.set_scopes(system=system, global_values=global_values)
     install_setup(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -766,7 +835,6 @@ def test_the_gate_reports_a_write_git_refuses_and_changes_nothing(
     refused = world.run_git(cwd=project, args=LOCAL_WRITE)
     assert refused.returncode != GIT_SUCCESS, f"git wrote the config past config.lock: {described(completed=refused)}"
     before = world.state(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -788,7 +856,6 @@ def test_the_gate_reports_a_worktree_value_that_outranks_the_write(
     project = world.project()
     world.set_worktree(project=project, value=WORKTREE_VALUE)
     install_setup(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -831,7 +898,6 @@ def test_the_gate_reports_a_framework_root_without_the_setup_step(
         command = command_elsewhere(script=script)
     assert not script.exists(), f"{script} exists"
     before = world.state(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -855,7 +921,6 @@ def test_the_gate_reports_a_setup_step_that_exits_with_another_status(
     program = FAKE_SETUP.format(stdout=CHILD_STDOUT, stderr=CHILD_STDERR, status=EXIT_USAGE)
     write_bytes(path=script, data=program.encode(encoding=TEXT_ENCODING))
     before = world.state(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -883,7 +948,6 @@ def test_the_gate_reports_a_setup_child_that_does_not_finish_or_does_not_start(
     error, reason = child_error(case=case, script=script, bound=bound)
     fake = RaisingSubprocess(error=error)
     monkeypatch.setattr(target=gate, name=NAME_SUBPROCESS, value=fake)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -928,16 +992,15 @@ def rendered(*, form: str, top: str, project: Path) -> str:
 
 @pytest.mark.parametrize(argnames="form", argvalues=RESOLVING_FORMS)
 def test_the_gate_is_silent_where_the_value_resolves(form: str, world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-2.3, AC-3.6: where the local value is `.githooks`, `./.githooks`, `.githooks/` or the absolute path of the
-    work tree's `.githooks` (on Windows also in another letter case), over a foreign global value, the gate allows the
-    session start, prints nothing and changes no config byte."""
+    """AC-2.3: where the local value is `.githooks`, `./.githooks`, `.githooks/` or the absolute path of the work tree's
+    `.githooks` (on Windows also in another letter case), over a foreign global value, the gate allows the session
+    start, prints nothing and changes no config byte."""
     gate = load_gate(monkeypatch=monkeypatch)
     project = world.project()
     world.set_scopes(global_values=(GLOBAL_VALUE,))
     world.set_local(project=project, value=rendered(form=form, top=world.top(cwd=project), project=project))
     install_setup(project=project)
     before = world.state(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -957,7 +1020,6 @@ def test_the_gate_is_silent_in_a_linked_worktree(world: World, monkeypatch: pyte
     world.set_scopes(global_values=(GLOBAL_VALUE,))
     assert (linked / INSTALLED_DIR_NAME / SETUP_FILENAME).is_file(), f"{linked} holds no setup step"
     before = world.state(project=linked)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=linked)
 
@@ -965,64 +1027,7 @@ def test_the_gate_is_silent_in_a_linked_worktree(world: World, monkeypatch: pyte
     assert world.state(project=linked) == before
 
 
-# --- AC-3.4 to AC-3.6: the hook interpreter -------------------------------------------------------------------------
-
-
-def test_the_gate_looks_up_the_hook_interpreter_name(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-3.4, AC-3.6, design C4: the module-level `which` is `shutil.which`; the gate asks the resolver for its one
-    name, `GIT_HOOK_INTERPRETER`, so `which` is asked for that name alone (`<name>.exe` on Windows); a usable path
-    prints nothing."""
-    gate = load_gate(monkeypatch=monkeypatch)
-    assert gate.which is shutil.which, "design C4: the module-level `which` is `shutil.which`, the tests' seam"
-    name = gate.GIT_HOOK_INTERPRETER
-    assert isinstance(name, str) and name.split() == [name], f"GIT_HOOK_INTERPRETER is {name!r}"
-    project = world.project()
-    world.set_local(project=project, value=HOOKS_DIR_NAME)
-    install_setup(project=project)
-    fake = patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
-
-    decision = run_gate(gate=gate, project_dir=project)
-
-    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
-    assert fake.asked == [lookup(name=name)], f"the gate asked `which` for {fake.asked}, not for {name!r} alone"
-
-
-INTERPRETER_CASES: Tuple[Tuple[Optional[str], str, bool, str], ...] = (
-    (None, NOT_FOUND, False, "not-found-where-the-value-resolves"),
-    (None, NOT_FOUND, True, "not-found-after-a-repair"),
-    (STORE_ALIAS, STORE_ALIAS_RESOLUTION.format(path=STORE_ALIAS), False, "store-alias-where-the-value-resolves"),
-    (STORE_ALIAS, STORE_ALIAS_RESOLUTION.format(path=STORE_ALIAS), True, "store-alias-after-a-repair"),
-)
-
-
-@pytest.mark.parametrize(
-    argnames=("answer", "resolution", "repairs"),
-    argvalues=[(answer, resolution, repairs) for answer, resolution, repairs, _ in INTERPRETER_CASES],
-    ids=[label for _, _, _, label in INTERPRETER_CASES],
-)
-def test_the_gate_names_a_hook_interpreter_that_is_not_usable(
-    answer: Optional[str], resolution: str, repairs: bool, world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """AC-3.5: with `which` giving None, and then a `WindowsApps` path, the gate's output holds design C4's message,
-    naming the interpreter, what it resolved to (`not found`, or the path and the Store alias) and that every commit
-    and push fails until a Python 3.9 or later answers to that name; it follows the setup step's line when there is
-    one, and the session start is still allowed."""
-    gate = load_gate(monkeypatch=monkeypatch)
-    project = world.project()
-    if not repairs:
-        world.set_local(project=project, value=HOOKS_DIR_NAME)
-    install_setup(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=answer)
-
-    decision = run_gate(gate=gate, project_dir=project)
-
-    message = interpreter_line(name=gate.GIT_HOOK_INTERPRETER, resolution=resolution)
-    repaired = [f"{SESSION_REPAIRED}{SESSION_NO_VALUE}"] if repairs else []
-    assert decision.exit_code == ALLOWED_EXIT, described_decision(decision=decision)
-    assert printed_lines(text=decision.stdout) == [*repaired, message], described_decision(decision=decision)
-
-
-# --- UB-8: no `.githooks` -------------------------------------------------------------------------------------------
+# --- UB-8: no `.githooks`-------------------------------------------------------------------------------------------
 
 
 def test_the_gate_reports_a_missing_githooks(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1034,7 +1039,6 @@ def test_the_gate_reports_a_missing_githooks(world: World, monkeypatch: pytest.M
     install_setup(project=project)
     before = world.state(project=project)
     forms = world.hooks_path_forms(project=project)
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -1049,11 +1053,11 @@ def test_the_gate_reports_a_missing_githooks(world: World, monkeypatch: pytest.M
 # --- Issue #179 AC-5.4: a no-commit install -------------------------------------------------------------------------
 
 
-def no_commit_project(*, world: World) -> Tuple[Path, Path]:
+def no_commit_project(*, world: World, recorded: bool = True) -> Tuple[Path, Path]:
     """A no-commit install (issue #179): a work tree without `.githooks` holding the setup step, the no-commit record
     in its common directory, and `<common>/framework-hooks/` holding `pre-commit` and `pre-push`; the project and that
-    directory."""
-    project = world.project(with_hooks=False)
+    directory. Its local `framework.gitHookCommand` is as `World.project` leaves it for `recorded`."""
+    project = world.project(with_hooks=False, recorded=recorded)
     write_bytes(path=world.common(cwd=project) / RECORD_FILENAME, data=no_commit_record())
     install_setup(project=project)
     return project, world.framework_hooks(project=project)
@@ -1073,11 +1077,10 @@ def test_the_gate_passes_on_a_no_commit_repair(world: World, monkeypatch: pytest
     `pre-push` and a foreign global value, the gate passes on the setup child's line as it does for a committed
     install: it allows the session start with the one repaired line of design C5, `GIT HOOKS: set the local
     core.hooksPath to <dir>, replacing the global value <value>`, and the listing then ends in a local value naming that
-    directory, the global value still listed. With a usable interpreter the output holds no interpreter line."""
+    directory, the global value still listed."""
     gate = load_gate(monkeypatch=monkeypatch)
     project, hooks = no_commit_project(world=world)
     world.set_scopes(global_values=(GLOBAL_VALUE,))
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
 
     decision = run_gate(gate=gate, project_dir=project)
 
@@ -1093,58 +1096,64 @@ def test_the_gate_passes_on_a_no_commit_repair(world: World, monkeypatch: pytest
     assert Path(listed[1][1]).resolve() == hooks.resolve(), f"{shown}: the local value does not name {hooks}"
 
 
-NO_COMMIT_INTERPRETER_CASES: Tuple[Tuple[bool, str], ...] = (
-    (True, "after-a-repair"),
-    (False, "where-the-value-resolves"),
-)
+# --- Issue #229 AC-3.2, AC-3.4: the setup child's lines (design C5) -------------------------------------------------
+
+MODE_COMMITTED = "committed"
+#: One row per install mode: a committed install, and a no-commit one (issue #179).
+HAND_ON_MODES = (MODE_COMMITTED, MODE_NO_COMMIT)
 
 
-@pytest.mark.parametrize(
-    argnames="repairs",
-    argvalues=[repairs for repairs, _ in NO_COMMIT_INTERPRETER_CASES],
-    ids=[label for _, label in NO_COMMIT_INTERPRETER_CASES],
-)
-def test_the_gate_names_the_interpreter_for_a_no_commit_install(
-    repairs: bool, world: World, monkeypatch: pytest.MonkeyPatch
+def unrecorded_project(*, world: World, mode: str) -> Tuple[Path, FrozenSet[str]]:
+    """A project of install `mode` whose local `framework.gitHookCommand` is absent, holding the setup step, and the
+    spellings of the repaired line its session start prints: a committed install whose value is unset, or a no-commit
+    install (`no_commit_project`) under a foreign global value."""
+    if mode == MODE_NO_COMMIT:
+        project, _ = no_commit_project(world=world, recorded=False)
+        world.set_scopes(global_values=(GLOBAL_VALUE,))
+        return project, no_commit_repaired_lines(world=world, project=project, scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
+    project = world.project(recorded=False)
+    install_setup(project=project)
+    return project, frozenset({f"{SESSION_REPAIRED}{SESSION_NO_VALUE}"})
+
+
+@pytest.mark.parametrize(argnames="mode", argvalues=HAND_ON_MODES)
+def test_the_gate_hands_on_both_lines_of_the_setup_child(
+    mode: str, world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Issue #179 AC-5.4, issue #209 AC-3.5: under a no-commit record, with `<common>/framework-hooks/` holding
-    `pre-commit` and `pre-push`, a foreign global value and `which` giving None, the gate allows the session start and
-    its output is the child's repaired line followed by design C4's interpreter line (`not found`), worded "the git
-    hooks start with", since the framework hooks start with the same line as the tracked ones. Where the local value
-    already names the framework hook directory the child prints nothing, and the interpreter line is the whole output,
-    as it is for a committed install."""
+    """Issue #229 AC-3.2, AC-3.4, UB-1, UB-6, design C5: in a clone with no record, of a committed install whose value
+    is unset or of a no-commit one under a foreign global value, the gate allows the session start with both of the
+    setup child's lines: the repaired line, then `SESSION_COMMAND_SET` naming `host_command()`, and no third. The gate
+    looks no interpreter up: `hooklib.hook_interpreter` finds no `python` here (`NoInterpreter`), and a gate that still
+    judged one would add its interpreter line. The record then holds `host_command()` alone."""
     gate = load_gate(monkeypatch=monkeypatch)
-    project, hooks = no_commit_project(world=world)
-    world.set_scopes(global_values=(GLOBAL_VALUE,))
-    if not repairs:
-        world.set_local(project=project, value=hooks.as_posix())
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=None)
+    command = host_command()
+    project, repaired = unrecorded_project(world=world, mode=mode)
+    assert world.command_records(project=project) == [], f"{project} records a hook command before the session start"
+    patch_no_interpreter(monkeypatch=monkeypatch)
 
     decision = run_gate(gate=gate, project_dir=project)
 
-    message = interpreter_line(name=gate.GIT_HOOK_INTERPRETER, resolution=NOT_FOUND)
-    repaired = no_commit_repaired_lines(world=world, project=project, scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
-    heads: List[Tuple[str, ...]] = [(line,) for line in repaired] if repairs else [()]
-    expected = {(*head, message) for head in heads}
+    command_line = SESSION_COMMAND_SET.format(command=command)
+    expected = {(line, command_line) for line in repaired}
     shown = "\n".join(repr(lines) for lines in sorted(expected))
     report = described_decision(decision=decision)
     assert decision.exit_code == ALLOWED_EXIT, report
     assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+    assert world.command_records(project=project) == [command], report
 
 
 # --- UB-11: not the top level of a work tree ------------------------------------------------------------------------
 
 
 def test_the_gate_does_not_judge_outside_git(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """UB-11: in a directory outside any git repository (the ceiling keeps git inside `tmp_path`), with `which` giving
-    None, the gate allows the session start, prints nothing, and writes neither config file nor a repository."""
+    """UB-11: in a directory outside any git repository (the ceiling keeps git inside `tmp_path`), the gate allows the
+    session start, prints nothing, and writes neither config file nor a repository."""
     gate = load_gate(monkeypatch=monkeypatch)
     outside = world.base / OUTSIDE_DIR_NAME
     outside.mkdir()
     probe = world.run_git(cwd=outside, args=REV_PARSE_TOP)
     assert probe.returncode != GIT_SUCCESS, f"git found a repository around {outside}: {described(completed=probe)}"
     before = world.foreign_bytes()
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=None)
 
     decision = run_gate(gate=gate, project_dir=outside)
 
@@ -1156,9 +1165,9 @@ def test_the_gate_does_not_judge_outside_git(world: World, monkeypatch: pytest.M
 def test_the_gate_does_not_judge_a_subdirectory_of_a_work_tree(
     world: World, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """UB-11: in a subdirectory of a work tree whose value is unset, with `which` giving None, the gate allows the
-    session start and prints nothing; `session_start(cwd=<that subdirectory>)` of the project's setup step returns 3
-    and prints nothing; `<common>/config` keeps every byte throughout."""
+    """UB-11: in a subdirectory of a work tree whose value is unset, the gate allows the session start and prints
+    nothing; `session_start(cwd=<that subdirectory>)` of the project's setup step returns 3 and prints nothing;
+    `<common>/config` keeps every byte throughout."""
     gate = load_gate(monkeypatch=monkeypatch)
     project = world.project()
     copy = install_setup(project=project)
@@ -1166,7 +1175,6 @@ def test_the_gate_does_not_judge_a_subdirectory_of_a_work_tree(
     subdirectory.mkdir()
     before = world.state(project=project)
     assert before.listing == (), f"the work tree's value is set: {before.listing}"
-    patch_which(gate=gate, monkeypatch=monkeypatch, answer=None)
 
     decision = run_gate(gate=gate, project_dir=subdirectory)
     after_gate = world.state(project=project)

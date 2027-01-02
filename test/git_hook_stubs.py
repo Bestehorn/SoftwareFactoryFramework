@@ -27,9 +27,19 @@ its program, 0 when neither is set.
 the recording venv launcher's own program and ``#!`` line followed by a zip archive whose ``__main__.py`` does the
 work; elsewhere a ``#!/bin/sh`` script.
 
+``python3_only_path`` builds the ``PATH`` with one working candidate of issue #229 (design § Testing Strategy, "The PATH
+with one working candidate"), shared by the AC-2.1 row of ``test/test_git_hooks.py`` and the AC-5.1 row of
+``test/e2e_installer/e2e_hook_command.py``: on it ``python3`` runs this interpreter's Python and ``python`` is no
+working candidate. Outside Windows it is a new directory holding a ``python3`` symlink to ``Path(sys.executable)
+.resolve()`` and a ``python`` ``#!/bin/sh`` script that exits 1. On Windows it is the ``Scripts`` directory of a new
+``--without-pip`` venv whose ``python.exe`` is copied to ``python3.exe``, then removed with ``pythonw.exe``: the venv
+redirector starts the Python its ``pyvenv.cfg`` names whatever its own file name. The directory of the git that
+``shutil.which`` finds follows, and on Windows that git installation's ``usr/bin``, the directory of its ``sh.exe``
+(refused when it holds a ``python`` or ``python3``), and ``%SystemRoot%\\System32``.
+
 Loaded by path by ``test/test_git_hooks.py``, ``test/test_framework_root_agreement.py`` and
 ``test/e2e_installer/e2e_git_hooks.py`` (tasks 2.1, 2.2 and 3.5); it asserts nothing itself. Standard library only, and
-no network: pip is told ``--no-index`` and ``--isolated``, and both interpreters it starts run under ``-I``. Its
+no network: pip is told ``--no-index`` and ``--isolated``, and every interpreter it starts runs under ``-I``. Its
 annotations are evaluated when it loads (no ``from __future__ import annotations``), so ``RecordedCall`` builds whether
 or not the caller registers the module in ``sys.modules``: ``dataclasses`` looks a string annotation's module up there.
 """
@@ -214,11 +224,14 @@ class GitHookStubsError(Exception):
 
 
 class StubBuildError(GitHookStubsError):
-    """A step of ``recording_venv`` failed or overran its bound, or pip left no launcher."""
+    """A step of ``recording_venv`` or of ``python3_only_path`` failed or overran its bound, pip left no launcher, or
+    the venv left no ``python`` to copy."""
 
 
 class StubLayoutError(GitHookStubsError):
-    """``copy_tools`` or ``set_statuses`` was asked for what a layout's venv cannot take."""
+    """``copy_tools`` or ``set_statuses`` was asked for what a layout's venv cannot take, or ``python3_only_path`` for a
+    directory that exists or on a host where it finds no git, no ``sh.exe`` of that git's installation or one beside a
+    ``python``, or no ``%SystemRoot%``."""
 
 
 @dataclass(frozen=True)
@@ -507,6 +520,132 @@ def write_marker_program(*, venv: Path, path: Path, marker: Path, status: int) -
     path.write_bytes(data=data)
     path.chmod(mode=MARKER_PROGRAM_MODE)
     return path
+
+
+# --- The PATH with one working candidate (issue #229, design § Testing Strategy) ------------------------------------
+
+PROGRAM_PYTHON3 = "python3"
+PROGRAM_PYTHONW = "pythonw"
+GIT_PROGRAM = "git"
+WITHOUT_PIP_FLAG = "--without-pip"
+STEP_ONE_CANDIDATE_VENV = "python -m venv --without-pip"
+#: The ``python`` of the one-candidate directory outside Windows: found on ``PATH`` and started, it exits 1.
+FAILING_PYTHON_SCRIPT = (
+    "#!/bin/sh\n# The python of test/git_hook_stubs.py python3_only_path (issue #229): no working candidate.\nexit 1\n"
+)
+FAILING_PYTHON_MODE = 0o755
+SYSTEM_ROOT_VARIABLE = "SystemRoot"
+SYSTEM32_DIR_NAME = "System32"
+#: A Git for Windows installation keeps its ``sh.exe`` in ``<installation>/usr/bin`` (DL-019): a ``mingw64/bin`` git
+#: started directly looks ``sh`` up on ``PATH`` to spawn a ``#!/bin/sh`` hook.
+GIT_USR_DIR_NAME = "usr"
+GIT_USR_BIN_DIR_NAME = "bin"
+GIT_SHELL_FILE_NAME = "sh.exe"
+#: How many parents of the git's directory are searched for the installation, after the directory itself:
+#: ``mingw64/bin`` is two below it, ``cmd`` one.
+GIT_INSTALLATION_PARENT_BOUND = 3
+#: A shell directory holding one of these would put a ``python`` or ``python3`` on the one-candidate ``PATH``.
+REFUSED_SHELL_DIRECTORY_FILE_NAMES = (
+    f"{PROGRAM_PYTHON}{WINDOWS_EXECUTABLE_SUFFIX}",
+    f"{PROGRAM_PYTHON3}{WINDOWS_EXECUTABLE_SUFFIX}",
+    PROGRAM_PYTHON,
+    PROGRAM_PYTHON3,
+)
+
+
+def git_directory() -> Path:
+    """The directory of the git that ``shutil.which`` finds on this process's ``PATH``."""
+    found = shutil.which(cmd=GIT_PROGRAM)
+    if found is None:
+        message = f"{GIT_PROGRAM} is not on PATH, so no PATH with one working candidate can name its directory"
+        raise StubLayoutError(message=message, details=(message,))
+    return Path(found).absolute().parent
+
+
+def git_shell_directory(*, git: Path) -> Path:
+    """Windows: the ``usr/bin`` of the Git for Windows installation the git directory ``git`` belongs to, the directory
+    of the ``sh.exe`` that git looks up on ``PATH`` to spawn a ``#!/bin/sh`` hook (DL-019). The installation is the
+    first of ``git`` and its parents, at most ``GIT_INSTALLATION_PARENT_BOUND`` of them, whose ``usr/bin/sh.exe`` is a
+    file. None found raises ``StubLayoutError``, and so does a ``usr/bin`` holding a ``python`` or ``python3``
+    (``REFUSED_SHELL_DIRECTORY_FILE_NAMES``): on the ``PATH`` it would give ``python`` a candidate."""
+    candidates = (git, *list(git.parents)[:GIT_INSTALLATION_PARENT_BOUND])
+    for installation in candidates:
+        shell_directory = installation / GIT_USR_DIR_NAME / GIT_USR_BIN_DIR_NAME
+        if (shell_directory / GIT_SHELL_FILE_NAME).is_file():
+            break
+    else:
+        searched = [str(candidate) for candidate in candidates]
+        message = (
+            f"no {GIT_USR_DIR_NAME}/{GIT_USR_BIN_DIR_NAME}/{GIT_SHELL_FILE_NAME} under {searched}, so no PATH with one "
+            f"working candidate can name the shell the git in {git} spawns a hook with"
+        )
+        raise StubLayoutError(message=message, details=(message,))
+    held = [name for name in REFUSED_SHELL_DIRECTORY_FILE_NAMES if (shell_directory / name).exists()]
+    if held:
+        message = (
+            f"{shell_directory} holds {held}, so a PATH with one working candidate cannot name the shell the git in "
+            f"{git} spawns a hook with"
+        )
+        raise StubLayoutError(message=message, details=(message,))
+    return shell_directory
+
+
+def system32_directory() -> Path:
+    """``%SystemRoot%\\System32``, read from this process's environment (Windows only)."""
+    root = os.environ.get(SYSTEM_ROOT_VARIABLE)
+    if not root:
+        message = f"{SYSTEM_ROOT_VARIABLE} is not set, so no PATH with one working candidate can name System32"
+        raise StubLayoutError(message=message, details=(message,))
+    return Path(root) / SYSTEM32_DIR_NAME
+
+
+def one_candidate_venv(*, directory: Path) -> Path:
+    """Windows: a ``--without-pip`` venv at ``directory``, made as ``recording_venv`` makes its own, whose
+    ``Scripts/python.exe`` is copied to ``Scripts/python3.exe`` before it and ``Scripts/pythonw.exe`` are removed; its
+    ``Scripts`` directory. The copy runs Python because the venv redirector starts the ``python.exe`` of the home its
+    ``pyvenv.cfg`` names, one level above ``Scripts``, whatever its own file name (CPython ``PC/venvlauncher.c``)."""
+    argv = (sys.executable, ISOLATED_FLAG, MODULE_FLAG, VENV_MODULE, WITHOUT_PIP_FLAG, str(directory))
+    run_step(step=STEP_ONE_CANDIDATE_VENV, argv=argv)
+    python = venv_executable(venv=directory, program=PROGRAM_PYTHON)
+    if not python.is_file():
+        message = f"{STEP_ONE_CANDIDATE_VENV} left no {python} to copy to {PROGRAM_PYTHON3}"
+        raise StubBuildError(message=message, details=(message,))
+    shutil.copy2(src=python, dst=venv_executable(venv=directory, program=PROGRAM_PYTHON3))
+    for program in (PROGRAM_PYTHON, PROGRAM_PYTHONW):
+        venv_executable(venv=directory, program=program).unlink(missing_ok=True)
+    return scripts_dir(venv=directory)
+
+
+def one_candidate_directory(*, directory: Path) -> Path:
+    """Elsewhere: the new directory ``directory`` holding ``python3``, a new symlink to ``Path(sys.executable)
+    .resolve()``, and ``python``, a new executable ``#!/bin/sh`` script that exits 1, so neither resolves through the
+    other and nothing is written through a link; ``directory``."""
+    directory.mkdir(parents=True)
+    (directory / PROGRAM_PYTHON3).symlink_to(target=Path(sys.executable).resolve())
+    python = directory / PROGRAM_PYTHON
+    python.write_bytes(data=FAILING_PYTHON_SCRIPT.encode(encoding=TEXT_ENCODING))
+    python.chmod(mode=FAILING_PYTHON_MODE)
+    return directory
+
+
+def python3_only_path(*, directory: Path) -> str:
+    """A ``PATH`` value on which ``python3`` runs this interpreter's Python and ``python`` is no working candidate:
+    not found on Windows, a program that exits 1 elsewhere (issue #229, design "The PATH with one working candidate").
+    Its entries, in order: the directory built at ``directory``, which must not exist yet (``one_candidate_venv``'s
+    ``Scripts`` on Windows, ``one_candidate_directory`` elsewhere); the directory of the git ``shutil.which`` finds; on
+    Windows that git installation's ``usr/bin``, the directory of its ``sh.exe`` (``git_shell_directory``), then
+    ``%SystemRoot%\\System32``. A caller gives it only in a child's mapping, never to this process."""
+    if directory.exists():
+        message = f"{directory} exists: python3_only_path builds its directory new, nothing written through a link"
+        raise StubLayoutError(message=message, details=(message,))
+    entries: Tuple[Path, ...]
+    if WINDOWS:
+        git = git_directory()
+        shell = git_shell_directory(git=git)
+        entries = (one_candidate_venv(directory=directory), git, shell, system32_directory())
+    else:
+        entries = (one_candidate_directory(directory=directory), git_directory())
+    return os.pathsep.join(str(entry) for entry in entries)
 
 
 # --- Reading what the copies recorded -------------------------------------------------------------------------------

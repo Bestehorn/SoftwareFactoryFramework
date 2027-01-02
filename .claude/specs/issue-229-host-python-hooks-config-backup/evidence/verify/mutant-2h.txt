@@ -1,0 +1,191 @@
+# mutant 2h: setup_hooks.command_lines never appends LINE_COMMAND (AC-1.3: the output names the recorded command)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k sets_the_local_value_and_prints_its_lines or prints_the_push_default_line_after_the_set_line or selecting_and_recording
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [11 items]
+
+FFFFFFFFFFF                                                              [100%]
+================================== FAILURES ===================================
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[nothing-set] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...to .githooks'] == ['core.hooksP...s start with']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[system-value] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks, replacing the system value system-hooks
+E     note: the system core.hooksPath system-hooks no longer applies to this clone
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...o this clone'] == ['core.hooksP...o this clone']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mnote: the system core.hooksPath system-hooks no longer applies to this clone[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mnote: the system core.hooksPath system-hooks no longer applies to this clone[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[global-value] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks, replacing the global value global-hooks
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...global-hooks'] == ['core.hooksP...s start with']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[system-and-global-values] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks, replacing the global value global-hooks
+E     note: the system core.hooksPath system-hooks no longer applies to this clone
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...o this clone'] == ['core.hooksP...o this clone']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mnote: the system core.hooksPath system-hooks no longer applies to this clone[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mnote: the system core.hooksPath system-hooks no longer applies to this clone[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-missing] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks
+E     note: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: detect-secrets scan > .secrets.baseline
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...ets.baseline'] == ['core.hooksP...ets.baseline']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mnote: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: detect-secrets scan > .secrets.baseline[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mnote: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: detect-secrets scan > .secrets.baseline[39;49;00m[33m'[3...
+E     
+E     ...Full output truncated, use '-vv' to show)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[already-local] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...to .githooks'] == ['core.hooksP...s start with']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-present] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...to .githooks'] == ['core.hooksP...s start with']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[no-detect-secrets] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...to .githooks'] == ['core.hooksP...s start with']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[from-a-subdirectory] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1668: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    assert sorted(lines) == sorted(expected) and lines[-1] == expected[-1], described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks, replacing the global value global-hooks
+E     note: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: detect-secrets scan > .secrets.baseline
+E     
+E     --- stderr
+E     
+E   assert (['core.hooksP...ets.baseline'] == ['core.hooksP...ets.baseline']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mnote: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: detect-secrets scan > .secrets.baseline[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mnote: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: detect-secrets scan > .secrets.baseline[39;49;00m[33m'[3...
+E     
+E     ...Full output truncated, use '-vv' to show)
+____ test_no_commit_setup_prints_the_push_default_line_after_the_set_line _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2776: in test_no_commit_setup_prints_the_push_default_line_after_the_set_line
+    assert printed_lines(text=completed.stdout) in expected, described(completed=completed)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39690/popen-gw0/test_no_commit_setup_prints_th0/project/.git/framework-hooks
+E     push.default: set the local value to nothing
+E     
+E     --- stderr
+E     
+E   assert ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39690/popen-gw0/test_no_commit_setup_prints_th0/project/.git/framework-hooks', 'push.default: set the local value to nothing'] in [['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39690/popen-gw0/t...al value to nothing', 'framework.gitHookCommand: set the local value to python, the command the git hooks start with']]
+E    +  where ['core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39690/popen-gw0/test_no_commit_setup_prints_th0/project/.git/framework-hooks', 'push.default: set the local value to nothing'] = printed_lines(text='core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39690/popen-gw0/test_no_commit_setup_prints_th0/project/.git/framework-hooks\npush.default: set the local value to nothing\n')
+E    +    where 'core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39690/popen-gw0/test_no_commit_setup_prints_th0/project/.git/framework-hooks\npush.default: set the local value to nothing\n' = CompletedProcess(args=['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', ...st_no_commit_setup_prints_th0/project/.git/framework-hooks\npush.default: set the local value to nothing\n', stderr='').stdout
+_____________ test_selecting_and_recording_change_no_tracked_file _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4318: in test_selecting_and_recording_change_no_tracked_file
+    assert setup.returncode == EXIT_OK and set_lines[-1:] == [command_line(command=command)], described(completed=setup)
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to .githooks
+E     
+E     --- stderr
+E     
+E   assert (0 == 0 and ['core.hooksP...to .githooks'] == ['framework.g...s start with']
+E    +  where 0 = CompletedProcess(args=['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', ...yload\\scripts\\setup_hooks.py'], returncode=0, stdout='core.hooksPath: set the local value to .githooks\n', stderr='').returncode
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mcore.hooksPath: set the local value to .githooks[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework.gitHookCommand: set the local value to python, the command the git hooks start with[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[nothing-set]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[system-value]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[system-and-global-values]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-missing]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[already-local]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-present]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[no-detect-secrets]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[from-a-subdirectory]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_prints_the_push_default_line_after_the_set_line
+FAILED src/payload/test/test_setup_hooks.py::test_selecting_and_recording_change_no_tracked_file
+============================= 11 failed in 32.65s =============================
+exit=1

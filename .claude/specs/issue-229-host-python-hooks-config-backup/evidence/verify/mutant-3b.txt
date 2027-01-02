@@ -1,0 +1,50 @@
+# mutant 3b: gate_git_hooks.run hands on only the setup child's first line (AC-3.2 via the gate, design C5)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_git_hooks.py -k hands_on_both_lines
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_______ test_the_gate_hands_on_both_lines_of_the_setup_child[committed] _______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1141: in test_the_gate_hands_on_both_lines_of_the_setup_child
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     
+E     --- stderr
+E     
+E     --- one of
+E     ('GIT HOOKS: set the local core.hooksPath to .githooks; no value was set', 'GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with')
+E   assert ('GIT HOOKS: set the local core.hooksPath to .githooks; no value was set',) in {('GIT HOOKS: set the local core.hooksPath to .githooks; no value was set', 'GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with')}
+E    +  where ('GIT HOOKS: set the local core.hooksPath to .githooks; no value was set',) = tuple(['GIT HOOKS: set the local core.hooksPath to .githooks; no value was set'])
+E    +    where ['GIT HOOKS: set the local core.hooksPath to .githooks; no value was set'] = printed_lines(text='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\n')
+E    +      where 'GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\n' = Decision(exit_code=0, stdout='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\n', stderr='').stdout
+_______ test_the_gate_hands_on_both_lines_of_the_setup_child[no-commit] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1141: in test_the_gate_hands_on_both_lines_of_the_setup_child
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks
+E     
+E     --- stderr
+E     
+E     --- one of
+E     ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks', 'GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with')
+E     ('GIT HOOKS: set the local core.hooksPath to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39687\\popen-gw1\\test_the_gate_hands_on_both_li0\\project\\.git\\framework-hooks, replacing the global value global-hooks', 'GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with')
+E   assert ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks',) in {('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-g...ue global-hooks', 'GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with')}
+E    +  where ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks',) = tuple(['GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks'])
+E    +    where ['GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks'] = printed_lines(text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks\n')
+E    +      where 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39687/popen-gw1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks\n' = Decision(exit_code=0, stdout='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-...w1/test_the_gate_hands_on_both_li0/project/.git/framework-hooks, replacing the global value global-hooks\n', stderr='').stdout
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_hands_on_both_lines_of_the_setup_child[committed]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_hands_on_both_lines_of_the_setup_child[no-commit]
+============================== 2 failed in 9.44s ==============================
+exit=1

@@ -1,14 +1,16 @@
 """End-to-end check of the Python git hooks, enabled automatically (issue #209, ``tasks.md`` tasks 3.5 and F.1;
 AC-5.1, AC-5.2 and AC-5.3, with AC-1.1 and AC-2.1; design § Testing Strategy "End to end" and § Correctness
-Properties).
+Properties), its foreign hooks restated by issue #229 (``tasks.md`` task 3.4; design § Testing Strategy "Pins this
+change restates or removes").
 
 ``test/e2e_installer/pytest.ini`` collects this module beside ``e2e_installer.py``; the default collection never does.
 At import it loads two helper modules by path, each under a ``sys.modules`` key of this module's own:
 ``src/payload/test/test_framework_update_check_e2e.py`` (``child_environment``, ``UpdateProject.identity``, the bounds)
 and ``test/git_hook_stubs.py`` (``recording_venv``, ``copy_tools``, ``recorded_calls``). It imports no framework
-module: the installer and the dispatcher run as ``sys.executable`` children, and the two constants the sequence needs
-from the hook runtime are read from their source files with ``ast``: ``hooks.LAUNCHER`` and
-``hooks.INTERPRETER_FLAGS`` (the dispatcher's launch), and ``gate_git_hooks.GIT_HOOK_INTERPRETER`` (the ``#!`` line).
+module: the installer and the dispatcher run as ``sys.executable`` children, and the constants the sequence needs are
+read from their source files with ``ast``: ``hooks.LAUNCHER`` and ``hooks.INTERPRETER_FLAGS`` (the dispatcher's
+launch), and ``setup_hooks.RECORD_KEY`` and ``setup_hooks.HOOK_COMMANDS`` (the tracked hooks' header, #229 design
+§ The header). ``test/e2e_installer/e2e_hook_command.py`` loads this module by path and builds its world from it.
 
 The world (``World``) is built once per module, lazily, by the first test that asks for it (``LazyWorld``), in a
 directory of pytest's ``tmp_path_factory``:
@@ -18,9 +20,11 @@ directory of pytest's ``tmp_path_factory``:
   and the user. Every child of the world gets them through its ``env`` argument as ``GIT_CONFIG_SYSTEM`` and
   ``GIT_CONFIG_GLOBAL``, beside ``child_environment()`` (this process's environment without any ``GIT_`` variable);
   neither this process's environment nor a shell's is ever set. ``foreign-hooks/pre-commit`` and ``pre-push`` start
-  with ``#!/usr/bin/env `` and ``GIT_HOOK_INTERPRETER``, the tracked hooks' first line (design C1), are executable
-  where ``os.name != "nt"``, append the directory they ran in to ``<hook>.marker`` beside themselves and exit 1. An
-  absent marker therefore means git did not choose them.
+  with the tracked hooks' first two lines (``header_lines``: ``#!/bin/sh``, then the line that ``exec``s the command
+  the local ``setup_hooks.RECORD_KEY`` records, ``setup_hooks.HOOK_COMMANDS[0]`` where none is), built as
+  ``test/test_git_hooks.py`` ``test_the_first_two_lines_are_the_header`` builds them; they are executable where
+  ``os.name != "nt"``, append the directory they ran in to ``<hook>.marker`` beside themselves and exit 1. An absent
+  marker therefore means git did not choose them.
 * The framework, built as ``e2e_installer.py`` builds its own: the tracked files of ``clients/``, ``src/``,
   ``templates/`` and ``prompts/`` of this checkout (``git ls-files``), each CRLF read as LF, but with the shipped
   ``layout.json`` kept; committed in ``framework-work``, tagged ``v2000.01.01`` and pushed with ``main`` into a bare
@@ -110,10 +114,15 @@ ENTRY_SCRIPT = CHECKOUT / "src" / "payload" / "scripts" / "framework_install.py"
 DISPATCHER_SOURCE = CHECKOUT / "src" / "hooks" / "hooks.py"
 LAUNCHER_NAME = "LAUNCHER"
 INTERPRETER_FLAGS_NAME = "INTERPRETER_FLAGS"
-#: The gate that holds AC-3.4's one definition of the tracked hooks' interpreter (design C4).
-GATE_SOURCE = CHECKOUT / "src" / "hooks" / "gate_git_hooks.py"
-INTERPRETER_NAME = "GIT_HOOK_INTERPRETER"
-SHEBANG_PREFIX = "#!/usr/bin/env "
+#: The setup step whose record key and first candidate command the tracked hooks' header names (#229 design § The
+#: header).
+SETUP_SOURCE = CHECKOUT / "src" / "payload" / "scripts" / "setup_hooks.py"
+RECORD_KEY_NAME = "RECORD_KEY"
+HOOK_COMMANDS_NAME = "HOOK_COMMANDS"
+#: The tracked hooks' first two lines (#229 design § The header): the shell line, then the line that `exec`s the
+#: recorded command (`key`), the first candidate (`command`) where nothing is recorded, on the hook's own file.
+HEADER_SHELL_LINE = "#!/bin/sh"
+HEADER_EXEC_LINE = "'''':; c=$(git config --local --get {key}); exec \"${{c:-{command}}}\" \"$0\" \"$@\" # '''"
 MISSING_SOURCE = "{path} is not a file: the git hooks end-to-end check reads it (design § Testing Strategy)"
 #: The shipped layout, which the framework release keeps (design § Testing Strategy "Framework").
 LAYOUT_SOURCE = "src/payload/scripts/framework_installer/layout.json"
@@ -184,7 +193,8 @@ UNQUOTABLE: Tuple[str, ...] = ('"', "\\", "\n", "\r")
 FOREIGN_HOOK_NAMES: Tuple[str, ...] = ("pre-commit", "pre-push")
 MARKER_SUFFIX = ".marker"
 MARKER_PATTERN = f"*{MARKER_SUFFIX}"
-#: A foreign hook after its `#!` line: it runs only where git chose the global value over the tracked hooks.
+#: A foreign hook after its two header lines (`header_lines`): it runs only where git chose the global value over the
+#: tracked hooks.
 FOREIGN_HOOK_BODY = f"""\
 # A foreign hook of test/e2e_installer/e2e_git_hooks.py (issue #209). It runs only where git chose the global
 # core.hooksPath over the tracked hooks: it appends the directory it ran in to its marker, then exits 1.
@@ -379,13 +389,24 @@ class Isolation:
         }
 
 
+def header_lines() -> Tuple[str, str]:
+    """The tracked hooks' first two lines (#229 design § The header): `#!/bin/sh`, then the line that `exec`s the
+    command the local `setup_hooks.RECORD_KEY` records, `setup_hooks.HOOK_COMMANDS[0]` where none is; both constants
+    read with `ast`, as `test/test_git_hooks.py` `test_the_first_two_lines_are_the_header` builds them."""
+    key = string_constant(path=SETUP_SOURCE, name=RECORD_KEY_NAME)
+    commands = strings_constant(path=SETUP_SOURCE, name=HOOK_COMMANDS_NAME)
+    assert commands, f"{SETUP_SOURCE} {HOOK_COMMANDS_NAME} is empty: the header names its first member"
+    return HEADER_SHELL_LINE, HEADER_EXEC_LINE.format(key=key, command=commands[0])
+
+
 def write_isolation(*, root: Path) -> Isolation:
-    """`system.gitconfig` (empty), `foreign-hooks/` and `foreign.gitconfig` naming it, under `root`."""
-    interpreter = string_constant(path=GATE_SOURCE, name=INTERPRETER_NAME)
+    """`system.gitconfig` (empty), `foreign-hooks/` and `foreign.gitconfig` naming it, under `root`. Each foreign
+    hook starts with the tracked hooks' first two lines (`header_lines`)."""
+    header = LINE_FEED.join(header_lines())
     foreign_hooks = root / FOREIGN_HOOKS_NAME
     for name in FOREIGN_HOOK_NAMES:
         hook = foreign_hooks / name
-        text = f"{SHEBANG_PREFIX}{interpreter}{LINE_FEED}{FOREIGN_HOOK_BODY}"
+        text = f"{header}{LINE_FEED}{FOREIGN_HOOK_BODY}"
         write_bytes(path=hook, data=text.encode(encoding=TEXT_ENCODING))
         if os.name != WINDOWS_OS_NAME:
             hook.chmod(mode=HOOK_MODE)

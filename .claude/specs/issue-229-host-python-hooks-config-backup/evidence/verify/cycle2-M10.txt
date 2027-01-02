@@ -1,0 +1,34 @@
+# cycle 2 mutant M10: _restore's BaseException branch drops the lock, then raises SetupHooksError instead of the interrupt
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index b9f75bb..7ab14a7 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -1075,7 +1075,7 @@ def _restore(*, config: Path, copy: Path, mode: int) -> None:
+         raise SetupHooksError(message=_reason(error=error)) from None
+     except BaseException:
+         _drop_lock(lock=lock, descriptor=open_descriptor)
+-        raise
++        raise SetupHooksError(message="interrupted") from None
+ 
+ 
+ def _restored_error(*, step: str, damage: str, config: Path, copy: Path, mode: int) -> GitWriteError:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_setup_hooks.py -k test_a_config_that_cannot_be_copied_aside_writes_nothing or test_a_failed_listing_before_a_write_writes_nothing or test_a_runner_that_raises_fails_the_write_with_its_message or test_a_write_that_names_no_key_raises_before_any_copy or test_a_restore_failure_of_each_kind_names_the_copy or test_session_start_reports_a_record_read_that_fails
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 234 items / 215 deselected / 19 selected
+
+src\payload\test\test_setup_hooks.py ...............F...                 [100%]
+
+================================== FAILURES ===================================
+__ test_a_restore_failure_of_each_kind_names_the_copy[lock-fill-interrupted] __
+src\payload\test\test_setup_hooks.py:3980: in test_a_restore_failure_of_each_kind_names_the_copy
+    assert raised is interrupt, f"raised {raised!r}, not the interrupt"
+E   AssertionError: raised GitWriteError('git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is missing after it; the restore of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39734\\test_a_restore_failure_of_each4\\project\\.git\\config failed: interrupted; the copy is D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39734\\test_a_restore_failure_of_each4\\project\\.git\\config.framework-backup-v5885jod'), not the interrupt
+E   assert GitWriteError('git config --local core.hooksPath .githooks failed: the prior setting remote.*.fetch, remote.*.url is m...emp\\pytest-of-bestem\\pytest-39734\\test_a_restore_failure_of_each4\\project\\.git\\config.framework-backup-v5885jod') is SimulatedInterrupt()
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_restore_failure_of_each_kind_names_the_copy[lock-fill-interrupted]
+================ 1 failed, 18 passed, 215 deselected in 20.03s ================
+exit=1

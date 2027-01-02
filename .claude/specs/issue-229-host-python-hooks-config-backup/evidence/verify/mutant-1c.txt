@@ -1,0 +1,468 @@
+# mutant 1c: setup_hooks.changed_settings returns None (a missing or changed prior setting is never damage)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k damaging_write_is_restored or guarded_write_keeps
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [43 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                              [100%]
+================================== FAILURES ===================================
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/test_a_damaging_write_is_resto1/project/.git/framework-hooks; core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-g from the local scope, which outranks the local D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/test_a_damaging_write_is_resto1/project/.git/framework-hooks
+E   assert b'[core]\n\tr...39669/popen-g' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     At index 130 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33m\t[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33m[[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1644 core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-g from the local scope, which outranks the local D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/test_a_damaging_write_is_resto1/project/.git/framework-hooks
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local push.default nothing; git config --local --get push.default lists no value after git config --local push.default nothing
+E   assert b'[core]\n\tr...w1/test_a_dam' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m setup_hooks:setup_hooks.py:1644 git config --local --get push.default lists no value after git config --local push.default nothing
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3294: in assert_failed_as_reported
+    assert isinstance(outcome.error, module.GitWriteError), f"enable raised {outcome.error!r}"
+E   AssertionError: enable raised NotEffectiveError('core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-g from the local scope')
+E   assert False
+E    +  where False = isinstance(NotEffectiveError('core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-g from the local scope'), <class 'setup_hooks_under_test_10.GitWriteError'>)
+E    +    where NotEffectiveError('core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-g from the local scope') = FormOutcome(status=1, text='core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/p...ore.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-g from the local scope')).error
+E    +    and   <class 'setup_hooks_under_test_10.GitWriteError'> = <module 'setup_hooks_under_test_10' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py'>.GitWriteError
+_ test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: command-line-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-committed-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3294: in assert_failed_as_reported
+    assert isinstance(outcome.error, module.GitWriteError), f"enable raised {outcome.error!r}"
+E   AssertionError: enable raised PushDefaultError('git config --local --get push.default lists no value after git config --local push.default nothing')
+E   assert False
+E    +  where False = isinstance(PushDefaultError('git config --local --get push.default lists no value after git config --local push.default nothing'), <class 'setup_hooks_under_test_13.GitWriteError'>)
+E    +    where PushDefaultError('git config --local --get push.default lists no value after git config --local push.default nothing') = FormOutcome(status=1, text='git config --local --get push.default lists no value after git config --local push.default...PushDefaultError('git config --local --get push.default lists no value after git config --local push.default nothing')).error
+E    +    and   <class 'setup_hooks_under_test_13.GitWriteError'> = <module 'setup_hooks_under_test_13' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-229\\src\\payload\\scripts\\setup_hooks.py'>.GitWriteError
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath .githooks; GIT HOOKS NOT ENABLED: git config --type=path -z --show-scope --get-all core.hooksPath lists no value after git config --local core.hooksPath .githooks. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py
+E     
+E   assert b'[core]\n\tr... = true\n\tho' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     At index 130 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33m\t[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33m[[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: enable-no-commit-install exited 0, not 1: ''
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-truncated-to-half] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-committed-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-section-removed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-committed-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-committed-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-committed-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3431: in test_a_damaging_write_is_restored_and_fails
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+E   AssertionError: the config file was not restored after git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw0/test_a_damaging_write_is_resto17/project/.git/framework-hooks; GIT HOOKS NOT ENABLED: core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/py from the local scope. Run: python D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\scripts\setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E   assert b'[core]\n\tr...-of-bestem/py' == b'[core]\n\tr...es/origin/*\n'
+E     
+E     At index 130 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33m\t[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33m[[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-url-changed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-committed-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to .githooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-no-commit-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw0/test_a_damaging_write_is_resto18/project/.git/framework-hooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-be... set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-no-commit-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/test_a_damaging_write_is_resto19/project/.git/framework-hooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-be... set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-truncated-to-half] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-no-commit-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw0/test_a_damaging_write_is_resto19/project/.git/framework-hooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-be... set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-section-removed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-no-commit-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/test_a_damaging_write_is_resto20/project/.git/framework-hooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-be... set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_ test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-url-changed] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3430: in test_a_damaging_write_is_restored_and_fails
+    assert_failed_as_reported(outcome=outcome, case=case, key=key, module=module)
+src\payload\test\test_setup_hooks.py:3292: in assert_failed_as_reported
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+E   AssertionError: session-start-no-commit-install exited 0, not 1: 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw0/test_a_damaging_write_is_resto20/project/.git/framework-hooks; no value was set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n'
+E   assert 0 == 1
+E    +  where 0 = FormOutcome(status=0, text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-be... set\nGIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with\n', error=None).status
+_____ test_a_guarded_write_keeps_every_prior_setting_or_restores_the_file _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:3710: in test_a_guarded_write_keeps_every_prior_setting_or_restores_the_file
+    @hypothesis.given(case=guarded_write_cases())
+                   ^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_setup_hooks.py:3749: in test_a_guarded_write_keeps_every_prior_setting_or_restores_the_file
+    assert not changed, f"{step} reported no damage, yet the prior settings {changed} changed: {case}"
+E   AssertionError: git config --local --replace-all framework.gitHookCommand python3 reported no damage, yet the prior settings ['branch.main.remote', 'core.ignorecase', 'core.symlinks'] changed: GuardedWriteCase(sections=(DrawnSection(name='branch', subsection='main', entries=(('remote', 'origin'),)),), write='framework.gitHookCommand', damage=TruncationDamage(dropped=None))
+E   assert not ['branch.main.remote', 'core.ignorecase', 'core.symlinks']
+E   (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_guarded_write_keeps_every_prior_setting_or_restores_the_file(
+E       guarded_write_world=GuardedWriteWorld(world=<src.payload.test.test_setup_hooks.World object at 0x000002E1DA3891C0>,
+E        project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/setup-hooks-guarded-write-property0/project'),
+E        common=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39669/popen-gw1/setup-hooks-guarded-write-property0/project/.git'),
+E        base_config=b'[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n'),
+E       case=GuardedWriteCase(sections=(DrawnSection(name='branch',
+E          subsection='main',
+E          entries=(('remote', 'origin'),)),),
+E        write='framework.gitHookCommand',
+E        damage=TruncationDamage(dropped=None)),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-committed-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-push.default-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[command-line-no-commit-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-committed-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-push.default-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[enable-no-commit-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-committed-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-core.hooksPath-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-truncated-to-half]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-section-removed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_damaging_write_is_restored_and_fails[session-start-no-commit-install-framework.gitHookCommand-remote-url-changed]
+FAILED src/payload/test/test_setup_hooks.py::test_a_guarded_write_keeps_every_prior_setting_or_restores_the_file
+======================= 43 failed in 160.64s (0:02:40) ========================
+exit=1

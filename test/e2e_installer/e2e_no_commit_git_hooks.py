@@ -1,6 +1,7 @@
 """End-to-end check of the no-commit git hooks (issue #179, ``tasks.md`` T-10; AC-1.3, AC-1.6, AC-1.9, AC-2.1, AC-2.2,
-AC-2.3, AC-2.8, AC-3.1, AC-3.2, AC-4.1, AC-4.3, AC-5.2 and AC-6.1; design § Testing Strategy "End to end"), and of the
-leak guard and the ``push.default`` setting (issue #176, ``change.md`` T-3; AC-1 and AC-3, its Tests' E2E line).
+AC-2.3, AC-2.8, AC-3.1, AC-3.2, AC-4.1, AC-4.3, AC-5.2 and AC-6.1; design § Testing Strategy "End to end"), of the
+leak guard and the ``push.default`` setting (issue #176, ``change.md`` T-3; AC-1 and AC-3, its Tests' E2E line), and of
+the hook-command line (issue #229, ``tasks.md`` 2.5; AC-1.3 and UB-3).
 
 ``test/e2e_installer/pytest.ini`` collects this module beside ``e2e_git_hooks.py``, whose pattern it follows; the
 default collection never does. At import it loads two helper modules by path, each under a ``sys.modules`` key of this
@@ -31,7 +32,9 @@ directory of pytest's ``tmp_path_factory``:
 The sequence (``NoCommitSequence``):
 
 1. ``setup_hooks.py --hook-source <checkout>/templates/githooks``, from the target's top; it also sets the local
-   ``push.default`` to ``nothing`` (#176 AC-3).
+   ``push.default`` to ``nothing`` (#176 AC-3) and records the hook command in the local ``framework.gitHookCommand``
+   (#229 AC-1.1). Right after it, ``git config --local --get framework.gitHookCommand``, the hooks' own read of the
+   record (#229 design § The header), without the fixture's options.
 2. ``git config --get core.hooksPath``, read right before each judged command, without the fixture's options.
 3. ``module.py``, holding ``import os`` and ``x=1`` (ruff's profile would remove the import and reformat the
    assignment), is added; then the judged ``git commit -m <message>``.
@@ -55,15 +58,15 @@ The sequence (``NoCommitSequence``):
 Every fixture git call carries ``UpdateProject.identity``'s options (hooks off) and an empty ``core.excludesFile``.
 Every judged command is a literal argument list with no ``-c`` option and no ``--no-verify``, run with no option of the
 fixture's. A failed fixture call stops the sequence and is recorded as its problem; a judged command, the setup step,
-the session start and the status reads are recorded, never asserted, so every row reports what it saw. Each row
-first judges that its command ran under the framework hook directory, so a row never passes on hooks git ran without
-the framework. On ``windows-latest`` the framework hooks start the ``#!/bin/sh`` hooks through design C2's Windows rule
-(Git for Windows ``sh.exe`` on ``PATH``); on ``ubuntu-latest`` the kernel starts them.
+the record read, the session start and the status reads are recorded, never asserted, so every row reports what it
+saw. Each row first judges that its command ran under the framework hook directory, so a row never passes on hooks
+git ran without the framework. On ``windows-latest`` the framework hooks start the ``#!/bin/sh`` hooks through design
+C2's Windows rule (Git for Windows ``sh.exe`` on ``PATH``); on ``ubuntu-latest`` the kernel starts them.
 
 Rows:
 
 * ``test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree`` (AC-1.3, AC-1.6, AC-1.9; #176 AC-3, review
-  iteration-01 B1).
+  iteration-01 B1; #229 AC-1.3, UB-3).
 * ``test_the_commit_runs_the_targets_hooks_and_leaves_the_file_as_written`` (AC-2.1, AC-2.8, AC-3.1, AC-3.2).
 * ``test_a_failing_target_hook_refuses_the_commit`` (AC-2.3).
 * ``test_a_linked_worktree_commit_runs_the_same_hooks`` (AC-6.1).
@@ -289,11 +292,26 @@ BRANCH_MERGE_KEY = f"branch.{TRUNK}.merge"
 JUDGED_BARE_PUSH_ARGS: Tuple[str, ...] = ("push",)
 JUDGED_LEAK_PUSH_ARGS: Tuple[str, ...] = ("push", ORIGIN, LEAK_BRANCH)
 
+# --- The hook command (issue #229, design C2 and C4, § Data "The record") -------------------------------------------
+#: The local key the setup records the selected command in (#229 design § Data "The record").
+RECORD_KEY = "framework.gitHookCommand"
+#: The candidate commands in their order (#229 design C2 `HOOK_COMMANDS`, the copy of hooklib's `HOOK_INTERPRETERS`):
+#: the values a selected command can be.
+CANDIDATE_COMMANDS: Tuple[str, ...] = ("python", "python3")
+#: The line the no-commit setup prints after `LINE_PUSH_DEFAULT`, naming the command it recorded (#229 AC-1.3, design
+#: C4 `LINE_COMMAND`).
+LINE_COMMAND = "framework.gitHookCommand: set the local value to {command}, the command the git hooks start with"
+#: What the expected `LINE_COMMAND` names where the record read right after setup printed no value.
+UNREAD_COMMAND = "<the recorded command>"
+#: The hooks' own read of the record (#229 design § The header), run right after setup without the fixture's options.
+READ_RECORD: Tuple[str, ...] = ("config", "--local", "--get", RECORD_KEY)
+
 # --- The steps the sequence records ---------------------------------------------------------------------------------
 STEP_INSTALL_MODE = f"install_mode.py {VERB_SET} {OPTION_MODE} {MODE_NO_COMMIT}"
 STEP_EXCLUDE = f"install_mode.py {VERB_EXCLUDE}"
 STEP_SETUP = f"setup_hooks.py {OPTION_HOOK_SOURCE} <checkout>/templates/githooks"
 STEP_SESSION_START = f"setup_hooks.py {OPTION_SESSION_START}"
+STEP_RECORD_READ = f"git config --local --get {RECORD_KEY} right after setup"
 STEP_STATUS_TARGET = "git status --porcelain --untracked-files=all in the target"
 STEP_STATUS_LINKED = "git status --porcelain --untracked-files=all in the linked worktree"
 JUDGED_MODULE = "step 3, git commit -m (module.py)"
@@ -483,8 +501,8 @@ def write_isolation(*, root: Path) -> Isolation:
 
 class WorldGit:
     """Every git call of the world, each from an absolute directory inside it, with the isolation's mapping. A fixture
-    call carries `UpdateProject.identity`'s options and an empty `core.excludesFile`; a plain call (the reading of
-    `core.hooksPath` and the judged commands) carries none."""
+    call carries `UpdateProject.identity`'s options and an empty `core.excludesFile`; a plain call (the readings of
+    `core.hooksPath` and of the record, and the judged commands) carries none."""
 
     def __init__(self, *, base: Path, isolation: Isolation) -> None:
         assert base.is_absolute(), f"the world's base {base} is not an absolute path"
@@ -537,8 +555,8 @@ class WorldGit:
         return completed.stdout if completed.returncode == GIT_SUCCESS else None
 
     def plain(self, *, cwd: Path, args: Sequence[str]) -> Step:
-        """`git <args>` exactly, no option of the fixture's: the reading of `core.hooksPath` and the judged
-        commands."""
+        """`git <args>` exactly, no option of the fixture's: the readings of `core.hooksPath` and of the record, and
+        the judged commands."""
         assert self.inside(path=cwd), f"git {' '.join(args)} would run in {cwd}, outside the world {self.base}"
         return run_child(argv=[GIT_PROGRAM, *args], cwd=cwd, environment=self.isolation.environment())
 
@@ -702,10 +720,12 @@ class NoCommitSequence:
             write_bytes(path=self.layout.target / SCRIPTS_DIR_NAME / name, data=STAND_IN_TEXT)
 
     def set_up(self) -> None:
-        """Step 1, recorded with the target's files before and after it and the framework hook directory's names."""
+        """Step 1, recorded with the record read right after it, the target's files before and after it and the
+        framework hook directory's names."""
         self.record.tree_before_setup = tree_files(top=self.layout.target)
         argv = (sys.executable, str(SETUP_SCRIPT), OPTION_HOOK_SOURCE, str(HOOK_SOURCE))
         self.record.steps[STEP_SETUP] = self.child(argv=argv)
+        self.record.steps[STEP_RECORD_READ] = self.git.plain(cwd=self.layout.target, args=READ_RECORD)
         self.record.tree_after_setup = tree_files(top=self.layout.target)
         hooks = self.layout.framework_hooks
         if hooks.is_dir():
@@ -1036,6 +1056,21 @@ def printed_lines_failures(*, world: World, key: str, phrase: str, following: Se
     return failures
 
 
+def recorded_command_of(*, world: World) -> Tuple[str, List[str]]:
+    """The command the record holds right after setup, `UNREAD_COMMAND` where its read printed no value; and a failure
+    where that read was not recorded, did not exit 0 or printed a value that is not a candidate command (#229 AC-1.3:
+    the command setup recorded, a selected command)."""
+    step = world.record.steps.get(STEP_RECORD_READ)
+    if step is None:
+        return UNREAD_COMMAND, [f"{STEP_RECORD_READ} is not recorded{stopped(world=world)}"]
+    value = step.output.rstrip(GIT_LINE_ENDS) if step.status == GIT_SUCCESS else ""
+    if value in CANDIDATE_COMMANDS:
+        return value, []
+    return value or UNREAD_COMMAND, [
+        f"{STEP_RECORD_READ} reads {value!r}, not one of {list(CANDIDATE_COMMANDS)}: {step.described()}"
+    ]
+
+
 def one_line_failures(*, world: World, key: str, phrase: str) -> List[str]:
     """The step `key` exited 0 and printed one line, which names the framework hook directory and `phrase` (AC-5.2)."""
     return printed_lines_failures(world=world, key=key, phrase=phrase, following=())
@@ -1122,15 +1157,16 @@ def status_unchanged_failures(*, world: World) -> List[str]:
 
 
 def test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree(world: LazyWorld) -> None:
-    """AC-1.3, AC-1.6, AC-1.9, #176 AC-3 (review iteration-01 B1): setup exits 0 and prints the set line, which names
-    the framework hook directory and `commit-msg`, then `LINE_PUSH_DEFAULT` and nothing else; every value step 2 reads
-    is `<common>/framework-hooks`, which holds `pre-commit`, `pre-push` and `commit-msg`; setup leaves the target's
-    files and bytes as they were; no `.githooks/`, `.pre-commit-config.yaml` or `.secrets.baseline` exists in either
-    work tree, and step 8 prints nothing in either."""
+    """AC-1.3, AC-1.6, AC-1.9, #176 AC-3 (review iteration-01 B1), #229 AC-1.3 and UB-3: setup exits 0 and prints the
+    set line, which names the framework hook directory and `commit-msg`, then `LINE_PUSH_DEFAULT`, then `LINE_COMMAND`
+    naming the command the record holds right after it, a candidate command, and nothing else; every value step 2
+    reads is `<common>/framework-hooks`, which holds `pre-commit`, `pre-push` and `commit-msg`; setup leaves the
+    target's files and bytes as they were; no `.githooks/`, `.pre-commit-config.yaml` or `.secrets.baseline` exists in
+    either work tree, and step 8 prints nothing in either."""
     built = world.result()
-    failures = printed_lines_failures(
-        world=built, key=STEP_SETUP, phrase=HOOK_COMMIT_MSG, following=(LINE_PUSH_DEFAULT,)
-    )
+    command, failures = recorded_command_of(world=built)
+    following = (LINE_PUSH_DEFAULT, LINE_COMMAND.format(command=command))
+    failures.extend(printed_lines_failures(world=built, key=STEP_SETUP, phrase=HOOK_COMMIT_MSG, following=following))
     failures.extend(framework_directory_failures(world=built))
     failures.extend(work_tree_failures(world=built))
     assert failures == [], report(failures=failures)

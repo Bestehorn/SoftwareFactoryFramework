@@ -1,0 +1,29 @@
+# mutant 1b: setup_hooks._restored_error skips _restore; end-to-end module (AC-5.2 row)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_hook_command.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+test\e2e_installer\e2e_hook_command.py .F                                [100%]
+
+================================== FAILURES ===================================
+___________ test_a_damaging_write_leaves_the_config_file_as_it_was ____________
+test\e2e_installer\e2e_hook_command.py:510: in test_a_damaging_write_leaves_the_config_file_as_it_was
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39662\hook-command-e2e0\clone\.git\config holds b'[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n\thooksPath = .githooks\n[remote "origin"]\n\turl = D:/Users/bestem/AppData/Loca' after the driver, not b'[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n\thooksPath = .githooks\n[remote "origin"]\n\turl = D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39662/hook-command-e2e0/remote.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch "main"]\n\tremote = origin\n\tmerge = refs/heads/main\n[framework]\n\tgitHookCommand = python3\n' as right before it: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-c', "# The driver of test/e2e_installer/e2e_hook_command.py (issue #229, AC-5.2). It loads the setup step its first argument\n# names by path and puts a LocalGit subclass in its place, as test_setup_hooks.py PushDefaultRunners does: right after\n# the damaged write exits 0, the subclass truncates the config file to half. It configures logging as the setup step's\n# __main__ does and exits with main(argv=[]), from the work tree's top, its working directory.\nimport importlib.util\nimport logging\nimport sys\nfrom pathlib import Path\n\nMODULE_NAME = 'setup_hooks_under_the_damaging_driver'\nDAMAGED_WRITE = ('config', '--local', 'core.hooksPath', '.githooks')\nCONFIG = Path.cwd() / '.git' / 'config'\nGIT_SUCCESS = 0\nSPEC = importlib.util.spec_from_file_location(name=MODULE_NAME, location=sys.argv[1])\nSETUP = importlib.util.module_from_spec(spec=SPEC)\nsys.modules[MODULE_NAME] = SETUP\nSPEC.loader.exec_module(module=SETUP)\n\n\nclass TruncatingGit(SETUP.LocalGit):\n    def run(self, *, step, arguments):\n        answer = super().run(step=step, arguments=arguments)\n        if tuple(arguments) == DAMAGED_WRITE and answer.returncode == GIT_SUCCESS:\n            data = CONFIG.read_bytes()\n            CONFIG.write_bytes(data=data[: len(data) // 2])\n        return answer\n\n\nSETUP.LocalGit = TruncatingGit\nlogging.basicConfig(level=logging.INFO, format='%(message)s')\nsys.exit(SETUP.main(argv=[]))\n", 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39662\\hook-command-e2e0\\clone\\scripts\\setup_hooks.py'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39662\hook-command-e2e0\clone: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     git config --local core.hooksPath .githooks failed: the prior setting branch.*.merge, branch.*.remote, framework.githookcommand, remote.*.fetch is missing after it, the prior setting remote.*.url holds another value after it; restored D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39662\hook-command-e2e0\clone\.git\config from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39662\hook-command-e2e0\clone\.git\config.framework-backup-gy1r0a39
+E     
+E   assert ['D:\\Users\\...p-gy1r0a39\n'] == []
+E     
+E     Left contains one more item: "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39662\\hook-command-e2e0\\clone\\.git\\config holds...pData\\Local\\Temp\\pytest-of-bestem\\pytest-39662\\hook-command-e2e0\\clone\\.git\\config.framework-backup-gy1r0a39\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_hook_command.py::test_a_damaging_write_leaves_the_config_file_as_it_was
+=================== 1 failed, 1 passed in 113.32s (0:01:53) ===================
+exit=1

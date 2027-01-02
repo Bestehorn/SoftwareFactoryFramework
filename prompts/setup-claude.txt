@@ -756,7 +756,8 @@ necessary; the files below are its mechanism.
      concurrent worktree of the clone (which matters: the issue-work-orchestrator
      in Part 13 runs several at once), and the `pre-push` hook reads it.
    - `setup_hooks.py` — the setup step: it points the clone's LOCAL
-     `core.hooksPath` at `.githooks`. The setup agent runs it in Part 2.3, and
+     `core.hooksPath` at `.githooks`, and records the Python command the git
+     hooks start with. The setup agent runs it in Part 2.3, and
      `framework_install.py install` and `apply` and the session-start gate run
      it as well.
 4. Generate the secret-scan baseline once and COMMIT it — the detect-secrets hook
@@ -804,6 +805,13 @@ git config --local core.hooksPath .githooks
 It then reads the effective `core.hooksPath` back, and exits 1 naming the value
 and the scope that holds it when that value still does not resolve to
 `.githooks`.
+
+The setup step starts each Python command of its fixed list, `python` first,
+then `python3`, and records the first that runs Python 3.9 or later in the
+local `framework.gitHookCommand`, the command the git hooks start with. Its
+output names that command, and it exits 1 naming each command and what it did
+when none works. It copies `.git/config` aside before each write and restores
+the copy when a write damages the file.
 
 - LOCAL scope overrides the system value for THIS repo only (it does not touch
   the system/global config or other repos), so terminal, IDE, GUI clients, and
@@ -2956,8 +2964,8 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     says so instead of guessing.
   - `gate_git_hooks.py` — `git-hooks-path` (SessionStart): runs `scripts/setup_hooks.py
     --session-start` at the top level of a work tree, so a clone whose effective
-    `core.hooksPath` is not `.githooks` gets the local value set, and prints the setup step's
-    one line. It never blocks the session start.
+    `core.hooksPath` is not `.githooks` gets the local value set, and prints its lines. It
+    never blocks the session start.
   - `gate_no_idle_wait.py` — `no-idle-wait` (Stop): reads the LAST assistant text from the
     transcript the Stop payload names and refuses a turn that ends in order to WAIT ("waiting
     on it in the background", "its exit line will notify me") unless it carries a Completion
@@ -3342,7 +3350,7 @@ What the dispatcher's gates do:
   silent when everything is right; it speaks only when it wrote the block or could not.
 - `git-hooks-path` (SessionStart) runs the setup step `scripts/setup_hooks.py --session-start`
   (Part 2.3), which sets the local `core.hooksPath` to `.githooks` when git would not choose
-  the tracked hooks, and prints its one line; it never blocks.
+  the tracked hooks, and prints its lines; it never blocks.
 - `continuous-work-reinject` (SessionStart, matcher `compact|resume|startup`) injects the
   continuous-work contract plus THIS run's recorded place in the work — phase, current issue,
   branch, worktree, PR, `WORKABLE_ISSUES_REMAIN`, `AWAITING_USER`, read out of the run's

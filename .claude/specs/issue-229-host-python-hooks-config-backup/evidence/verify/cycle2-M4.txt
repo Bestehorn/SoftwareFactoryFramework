@@ -1,0 +1,52 @@
+# cycle 2 mutant M4: RUNNER_RAISED = 0, so a runner that raises counts as a call that succeeded
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index b9f75bb..2e781f2 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -273,7 +273,7 @@ BINARY_FLAG_NAME = "O_BINARY"
+ LOCK_FLAGS: int = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, BINARY_FLAG_NAME, 0)
+ LOCK_MODE = 0o600
+ #: A runner that raises counts as a git call that exited non-zero, its message as git's error (#229 design C3).
+-RUNNER_RAISED = -1
++RUNNER_RAISED = 0
+ 
+ # --- The selection and the record (#229 design C2, § Data "The record") --------------------------------------------
+ #: A copy of `hooklib.HOOK_INTERPRETERS`, held equal by `test/test_git_hooks.py` `test_the_hook_commands_agree`: the
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_setup_hooks.py -k test_a_config_that_cannot_be_copied_aside_writes_nothing or test_a_failed_listing_before_a_write_writes_nothing or test_a_runner_that_raises_fails_the_write_with_its_message or test_a_write_that_names_no_key_raises_before_any_copy or test_a_restore_failure_of_each_kind_names_the_copy or test_session_start_reports_a_record_read_that_fails
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 234 items / 215 deselected / 19 selected
+
+src\payload\test\test_setup_hooks.py ......FFF..........                 [100%]
+
+================================== FAILURES ===================================
+_ test_a_runner_that_raises_fails_the_write_with_its_message[at-the-listing] __
+src\payload\test\test_setup_hooks.py:3911: in test_a_runner_that_raises_fails_the_write_with_its_message
+    assert_raised(raised=raised, kind=module.SetupHooksError, message=expected)
+src\payload\test\test_setup_hooks.py:3773: in assert_raised
+    assert raised is not None and type(raised) is kind, f"raised {raised!r}, not {kind.__name__}"
+E   AssertionError: raised None, not SetupHooksError
+E   assert (None is not None)
+__ test_a_runner_that_raises_fails_the_write_with_its_message[at-the-write] ___
+src\payload\test\test_setup_hooks.py:3915: in test_a_runner_that_raises_fails_the_write_with_its_message
+    assert_raised(raised=raised, kind=module.GitWriteError, message=expected)
+src\payload\test\test_setup_hooks.py:3773: in assert_raised
+    assert raised is not None and type(raised) is kind, f"raised {raised!r}, not {kind.__name__}"
+E   AssertionError: raised None, not GitWriteError
+E   assert (None is not None)
+_ test_a_runner_that_raises_fails_the_write_with_its_message[at-the-write-with-no-message] _
+src\payload\test\test_setup_hooks.py:3915: in test_a_runner_that_raises_fails_the_write_with_its_message
+    assert_raised(raised=raised, kind=module.GitWriteError, message=expected)
+src\payload\test\test_setup_hooks.py:3773: in assert_raised
+    assert raised is not None and type(raised) is kind, f"raised {raised!r}, not {kind.__name__}"
+E   AssertionError: raised None, not GitWriteError
+E   assert (None is not None)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_runner_that_raises_fails_the_write_with_its_message[at-the-listing]
+FAILED src/payload/test/test_setup_hooks.py::test_a_runner_that_raises_fails_the_write_with_its_message[at-the-write]
+FAILED src/payload/test/test_setup_hooks.py::test_a_runner_that_raises_fails_the_write_with_its_message[at-the-write-with-no-message]
+================ 3 failed, 16 passed, 215 deselected in 22.29s ================
+exit=1

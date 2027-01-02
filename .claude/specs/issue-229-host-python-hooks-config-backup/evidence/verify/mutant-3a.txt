@@ -1,0 +1,66 @@
+# mutant 3a: both templates' header line 2 execs "python" and ignores framework.gitHookCommand; unit rows
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py test/test_git_hooks_texts.py -k hooks_start_with_the_recorded_command or first_two_lines_are_the_header or starts_with_the_header or byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+.FFFF                                                                    [100%]
+================================== FAILURES ===================================
+______________ test_the_first_two_lines_are_the_header[pre-push] ______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:1733: in test_the_first_two_lines_are_the_header
+    assert first_two == expected, f"the first two lines of {name} are {first_two!r}, not {expected!r}"
+E   AssertionError: the first two lines of pre-push are (b'#!/bin/sh', b'\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "python" "$0" "$@" # \'\'\''), not (b'#!/bin/sh', b'\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "${c:-python}" "$0" "$@" # \'\'\'')
+E   assert (b'#!/bin/sh'...$@" # \'\'\'') == (b'#!/bin/sh'...$@" # \'\'\'')
+E     
+E     At index 1 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m:; c=$(git config --local --get framework.gitHookCommand); exec [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33m$0[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33m$@[39;49;00m[33m"[39;49;00m[33m # [39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33m\'[39;49;00m[33m\'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_the_first_two_lines_are_the_header[pre-commit] _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:1733: in test_the_first_two_lines_are_the_header
+    assert first_two == expected, f"the first two lines of {name} are {first_two!r}, not {expected!r}"
+E   AssertionError: the first two lines of pre-commit are (b'#!/bin/sh', b'\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "python" "$0" "$@" # \'\'\''), not (b'#!/bin/sh', b'\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "${c:-python}" "$0" "$@" # \'\'\'')
+E   assert (b'#!/bin/sh'...$@" # \'\'\'') == (b'#!/bin/sh'...$@" # \'\'\'')
+E     
+E     At index 1 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m:; c=$(git config --local --get framework.gitHookCommand); exec [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33m$0[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33m$@[39;49;00m[33m"[39;49;00m[33m # [39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m\'[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33m\'[39;49;00m[33m\'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_each_githooks_template_starts_with_the_header ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:454: in test_each_githooks_template_starts_with_the_header
+    assert not gaps, (
+E   AssertionError: #229 AC-2.1: a file of templates/githooks/ does not start with the two lines of #229 design § The header, ('#!/bin/sh', '\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "${c:-python}" "$0" "$@" # \'\'\''):
+E     templates/githooks/pre-commit: the first two lines are ('#!/bin/sh', '\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "python" "$0" "$@" # \'\'\'')
+E     templates/githooks/pre-push: the first two lines are ('#!/bin/sh', '\'\'\'\':; c=$(git config --local --get framework.gitHookCommand); exec "python" "$0" "$@" # \'\'\'')
+E   assert not ['templates/githooks/pre-commit: the first two lines are (\'#!/bin/sh\', \'\\\'\\\'\\\'\\\':; c=$(git config --local -...'\\\'\\\'\\\'\\\':; c=$(git config --local --get framework.gitHookCommand); exec "python" "$0" "$@" # \\\'\\\'\\\'\')']
+_______________ test_the_hooks_start_with_the_recorded_command ________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:2277: in test_the_hooks_start_with_the_recorded_command
+    assert committed.returncode == EXIT_OK, f"with {key} {PROGRAM_PYTHON3} the commit failed on {search_path}: {shown}"
+E   AssertionError: with framework.gitHookCommand python3 the commit failed on D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39686\popen-gw1\test_the_hooks_start_with_the_0\python3-only\Scripts;C:\Program Files\Git\mingw64\bin;C:\Program Files\Git\usr\bin;C:\Windows\System32: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/githooks-copy/pre-commit: line 2: exec: python: not found
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/githooks-copy', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/githooks-copy/pre-push: line 2: exec: python: not found
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/remote.git'
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39686/popen-gw1/test_t...em/pytest-39686/popen-gw1/test_the_hooks_start_with_the_0/githooks-copy/pre-commit: line 2: exec: python: not found\n').returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_the_first_two_lines_are_the_header[pre-push]
+FAILED test/test_git_hooks.py::test_the_first_two_lines_are_the_header[pre-commit]
+FAILED test/test_git_hooks_texts.py::test_each_githooks_template_starts_with_the_header
+FAILED test/test_git_hooks.py::test_the_hooks_start_with_the_recorded_command
+======================== 4 failed, 1 passed in 37.29s =========================
+exit=1

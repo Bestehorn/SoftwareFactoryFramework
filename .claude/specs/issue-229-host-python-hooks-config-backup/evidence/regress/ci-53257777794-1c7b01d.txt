@@ -1,0 +1,69 @@
+$ python scripts/github_wrapper.py ci runs --sha 1c7b01d99e21e1d1149feccd97233ac3c5ffcd3a
+run 53257777794, workflow ci, event pull_request, branch issue-229-host-python-hooks-config-backup, status queued
+
+$ python scripts/github_wrapper.py wait-run 53257777794 --timeout-seconds 540   (attempt 1)
+{"run_id": 53257777794, "status": "completed", "conclusion": "failure", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53257777794"}
+wait-exit=10
+
+$ python scripts/github_wrapper.py get-jobs 53257777794   (attempt 1)
+164929522326   completed    success      installer-e2e (windows-latest)
+164929522496   completed    success      verify (lint)
+164929522537   completed    success      installer-e2e (ubuntu-latest)
+164929522554   completed    success      verify (types)
+164929522577   completed    success      forge
+164929522602   completed    success      verify (tests)
+164929522603   completed    success      verify (security)
+164929522636   completed    success      forge-gitlab
+164929522660   completed    failure      e2e
+164933023084   completed    failure      report
+
+$ python scripts/github_wrapper.py get-logs 53257777794 --failed-only   (attempt 1, lines quoted from the complete log)
+e2e:     E   forge_ephemeral.ForgeCommandError: Creating this run's repository bestehorn-sff-test/sff-test-20270102060523-55c1badc059949b6a4a7862c0e7fd508 failed: the product wrapper exited 1: ERROR: GitHub API POST "https://api.github.com/orgs/bestehorn-sff-test/repos" failed: HTTP 500
+e2e:     ERROR test/e2e/e2e_keeper_update.py::test_the_keeper_tick_files_the_framework_update - forge_ephemeral.ForgeCommandError: (as above)
+e2e:     ========================= 2 passed, 1 error in 13.52s ==========================
+report:  CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+report:  e2e job: failure
+1 failure across 2 jobs -> 1 root cause: a GitHub HTTP 500 to the e2e fixture's repository creation (decisions DL-023).
+
+$ python scripts/github_wrapper.py rerun 53257777794 --failed-only
+Rerun requested for run 53257777794/rerun-failed-jobs
+exit=0
+
+$ python scripts/github_wrapper.py wait-run 53257777794 --timeout-seconds 540   (attempt 2)
+{"run_id": 53257777794, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53257777794"}
+wait-exit=0
+
+$ python scripts/github_wrapper.py get-run 53257777794
+"head_sha": "1c7b01d99e21e1d1149feccd97233ac3c5ffcd3a", "status": "completed", "conclusion": "success", "run_attempt": 2  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py get-jobs 53257777794   (attempt 2)
+164933846310   completed    success      e2e
+164933847628   completed    success      verify (security)
+164933848113   completed    success      forge
+164933848378   completed    success      verify (types)
+164933880198   completed    success      verify (lint)
+164933893867   completed    success      forge-gitlab
+164933897187   completed    success      installer-e2e (ubuntu-latest)
+164933897865   completed    success      verify (tests)
+164933904218   completed    success      installer-e2e (windows-latest)
+164934287969   completed    success      report
+
+$ python scripts/github_wrapper.py get-logs 53257777794   (attempt 2: e2e and report; lines quoted from the complete log)
+e2e:     ============================== 3 passed in 29.68s ==============================
+e2e:     CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+report:  CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+
+$ python scripts/github_wrapper.py call actions/download-job-logs-for-workflow-run --path job_id=<id>   (attempt 1 jobs not re-run; lines quoted from the complete logs)
+verify (tests) 164929522602:                   TOTAL  102191   3969    96%
+verify (tests) 164929522602:                   ====================== 12239 passed in 370.42s (0:06:10) =======================
+verify (tests) 164929522602:                   CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+installer-e2e (windows-latest) 164929522326:   test\e2e_installer\e2e_hook_command.py ..                                [ 35%]
+installer-e2e (windows-latest) 164929522326:   ======================= 62 passed in 134.60s (0:02:14) ========================
+installer-e2e (ubuntu-latest) 164929522537:    test/e2e_installer/e2e_hook_command.py ..                                [ 35%]
+installer-e2e (ubuntu-latest) 164929522537:    ============================= 62 passed in 41.79s ==============================
+forge 164929522577:                            ======================== 59 passed in 586.80s (0:09:46) ========================
+forge-gitlab 164929522636:                     ======================== 52 passed in 334.53s (0:05:34) ========================
+verify (lint) 164929522496:                    CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types) 164929522554:                   CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security) 164929522603:                CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+no line of either attempt's logs holds SKIPPED or XFAIL.

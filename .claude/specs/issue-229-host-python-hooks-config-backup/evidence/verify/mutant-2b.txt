@@ -1,0 +1,336 @@
+# mutant 2b: setup_hooks.write_record returns before writing (the selected command is never recorded); unit rows
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py src/hooks/tests/test_gate_git_hooks.py -k each_form_records or replaces_an_earlier_record or session_start_records_the_first or selecting_and_recording or hands_on_both_lines
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [18 items]
+
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+================================== FAILURES ===================================
+_ test_each_form_records_the_first_working_candidate[enable-committed-install] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4261: in test_each_form_records_the_first_working_candidate
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: enable-committed-install {'python': 'not-found', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'store-alias', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'cannot-start', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'times-out', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'not-found'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'store-alias'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'cannot-start'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'times-out'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'older-than-3.9'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'exits-non-zero'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'working', 'python3': 'prints-no-version'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'older-than-3.9', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'exits-non-zero', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     enable-committed-install {'python': 'prints-no-version', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E   assert not ["enable-committed-install {'python': 'not-found', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-comma...mitted-install {'python': 'working', 'python3': 'store-alias'}: exited 0 (''), the record ['not-a-hook-command']", ...]
+_ test_the_command_line_replaces_an_earlier_record[command-line-committed-install-an-earlier-python3] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4295: in test_the_command_line_replaces_an_earlier_record
+    assert world.records(project=project) == [members[0]], f"{case.label()} over {earlier}"
+E   AssertionError: command-line-committed-install over ('python3',)
+E   assert ['python3'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_command_line_replaces_an_earlier_record[command-line-committed-install-two-values] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4295: in test_the_command_line_replaces_an_earlier_record
+    assert world.records(project=project) == [members[0]], f"{case.label()} over {earlier}"
+E   AssertionError: command-line-committed-install over ('python3', 'not-a-hook-command')
+E   assert ['python3', '...hook-command'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mnot-a-hook-command[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_command_line_replaces_an_earlier_record[command-line-no-commit-install-an-earlier-python3] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4295: in test_the_command_line_replaces_an_earlier_record
+    assert world.records(project=project) == [members[0]], f"{case.label()} over {earlier}"
+E   AssertionError: command-line-no-commit-install over ('python3',)
+E   assert ['python3'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_command_line_replaces_an_earlier_record[command-line-no-commit-install-two-values] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4295: in test_the_command_line_replaces_an_earlier_record
+    assert world.records(project=project) == [members[0]], f"{case.label()} over {earlier}"
+E   AssertionError: command-line-no-commit-install over ('python3', 'not-a-hook-command')
+E   assert ['python3', '...hook-command'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mnot-a-hook-command[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_each_form_records_the_first_working_candidate[command-line-committed-install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4261: in test_each_form_records_the_first_working_candidate
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: command-line-committed-install {'python': 'not-found', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'store-alias', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'cannot-start', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'times-out', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'not-found'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'store-alias'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'cannot-start'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'times-out'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'older-than-3.9'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'exits-non-zero'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'working', 'python3': 'prints-no-version'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'older-than-3.9', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'exits-non-zero', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-committed-install {'python': 'prints-no-version', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E   assert not ["command-line-committed-install {'python': 'not-found', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook...mitted-install {'python': 'working', 'python3': 'store-alias'}: exited 0 (''), the record ['not-a-hook-command']", ...]
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir0\fake-commands\python3 printed no-version-here, not a Python version
+_ test_the_command_line_replaces_an_earlier_record[enable-committed-install-an-earlier-python3] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4295: in test_the_command_line_replaces_an_earlier_record
+    assert world.records(project=project) == [members[0]], f"{case.label()} over {earlier}"
+E   AssertionError: enable-committed-install over ('python3',)
+E   assert ['python3'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_command_line_replaces_an_earlier_record[enable-committed-install-two-values] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4295: in test_the_command_line_replaces_an_earlier_record
+    assert world.records(project=project) == [members[0]], f"{case.label()} over {earlier}"
+E   AssertionError: enable-committed-install over ('python3', 'not-a-hook-command')
+E   assert ['python3', '...hook-command'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mnot-a-hook-command[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_records_the_first_working_candidate[committed-install-no-record] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4406: in test_session_start_records_the_first_working_candidate
+    assert world.records(project=project) == [members[-1]]
+E   AssertionError: assert [] == ['python3']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_records_the_first_working_candidate[committed-install-first-candidate-recorded] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4406: in test_session_start_records_the_first_working_candidate
+    assert world.records(project=project) == [members[-1]]
+E   AssertionError: assert ['python'] == ['python3']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_records_the_first_working_candidate[committed-install-non-candidate-recorded] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4406: in test_session_start_records_the_first_working_candidate
+    assert world.records(project=project) == [members[-1]]
+E   AssertionError: assert ['not-a-hook-command'] == ['python3']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mnot-a-hook-command[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_records_the_first_working_candidate[no-commit-install-no-record] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4406: in test_session_start_records_the_first_working_candidate
+    assert world.records(project=project) == [members[-1]]
+E   AssertionError: assert [] == ['python3']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_records_the_first_working_candidate[no-commit-install-first-candidate-recorded] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4406: in test_session_start_records_the_first_working_candidate
+    assert world.records(project=project) == [members[-1]]
+E   AssertionError: assert ['python'] == ['python3']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_records_the_first_working_candidate[no-commit-install-non-candidate-recorded] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4406: in test_session_start_records_the_first_working_candidate
+    assert world.records(project=project) == [members[-1]]
+E   AssertionError: assert ['not-a-hook-command'] == ['python3']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mnot-a-hook-command[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_the_gate_hands_on_both_lines_of_the_setup_child[committed] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1142: in test_the_gate_hands_on_both_lines_of_the_setup_child
+    assert world.command_records(project=project) == [command], report
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert [] == ['python']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_the_gate_hands_on_both_lines_of_the_setup_child[no-commit] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1142: in test_the_gate_hands_on_both_lines_of_the_setup_child
+    assert world.command_records(project=project) == [command], report
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39674/popen-gw1/test_the_gate_hands_on_both_li1/project/.git/framework-hooks, replacing the global value global-hooks
+E     GIT HOOKS: set the local framework.gitHookCommand to python, the command the git hooks start with
+E     
+E     --- stderr
+E     
+E   assert [] == ['python']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_each_form_records_the_first_working_candidate[command-line-no-commit-install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229\src\payload\test\test_setup_hooks.py:4261: in test_each_form_records_the_first_working_candidate
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: command-line-no-commit-install {'python': 'not-found', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'store-alias', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'cannot-start', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'times-out', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'not-found'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'store-alias'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'cannot-start'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'times-out'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'older-than-3.9'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'exits-non-zero'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'working', 'python3': 'prints-no-version'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'older-than-3.9', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'exits-non-zero', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E     command-line-no-commit-install {'python': 'prints-no-version', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook-command']
+E   assert not ["command-line-no-commit-install {'python': 'not-found', 'python3': 'working'}: exited 0 (''), the record ['not-a-hook...commit-install {'python': 'working', 'python3': 'store-alias'}: exited 0 (''), the record ['not-a-hook-command']", ...]
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: not found on PATH; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python is the Microsoft Store alias; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python could not start: simulated: this fake candidate cannot start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python did not finish within 5 seconds; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python runs Python 3.8, older than 3.9; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python exited 2: simulated: the interpreter failed to start; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: not found on PATH
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\WindowsApps\python3 is the Microsoft Store alias
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 could not start: simulated: this fake candidate cannot start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 did not finish within 5 seconds
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 runs Python 3.8, older than 3.9
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 exited 2: simulated: the interpreter failed to start
+[31m[1mERROR   [0m setup_hooks:setup_hooks.py:1644 no Python command on this PATH runs Python 3.9 or later: python: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python printed no-version-here, not a Python version; python3: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39674\popen-gw0\test_each_form_records_the_fir1\fake-commands\python3 printed no-version-here, not a Python version
+_____________ test_selecting_and_recording_change_no_tracked_file _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:4321: in test_selecting_and_recording_change_no_tracked_file
+    assert world.records(project=project) == [command]
+E   AssertionError: assert ['not-a-hook-command'] == ['python']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mnot-a-hook-command[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_each_form_records_the_first_working_candidate[enable-committed-install]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_replaces_an_earlier_record[command-line-committed-install-an-earlier-python3]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_replaces_an_earlier_record[command-line-committed-install-two-values]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_replaces_an_earlier_record[command-line-no-commit-install-an-earlier-python3]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_replaces_an_earlier_record[command-line-no-commit-install-two-values]
+FAILED src/payload/test/test_setup_hooks.py::test_each_form_records_the_first_working_candidate[command-line-committed-install]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_replaces_an_earlier_record[enable-committed-install-an-earlier-python3]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_replaces_an_earlier_record[enable-committed-install-two-values]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_records_the_first_working_candidate[committed-install-no-record]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_records_the_first_working_candidate[committed-install-first-candidate-recorded]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_records_the_first_working_candidate[committed-install-non-candidate-recorded]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_records_the_first_working_candidate[no-commit-install-no-record]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_records_the_first_working_candidate[no-commit-install-first-candidate-recorded]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_records_the_first_working_candidate[no-commit-install-non-candidate-recorded]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_hands_on_both_lines_of_the_setup_child[committed]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_hands_on_both_lines_of_the_setup_child[no-commit]
+FAILED src/payload/test/test_setup_hooks.py::test_each_form_records_the_first_working_candidate[command-line-no-commit-install]
+FAILED src/payload/test/test_setup_hooks.py::test_selecting_and_recording_change_no_tracked_file
+======================= 18 failed in 238.19s (0:03:58) ========================
+exit=1

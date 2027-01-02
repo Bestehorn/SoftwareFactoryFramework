@@ -12,9 +12,8 @@ A name this issue adds to hooklib is read only after an `assert hasattr(...)` na
 keyword of `write_json_atomic` only after an assertion on its signature, so before the implementation lands the
 module collects and each new case fails on an assertion, never on an import or attribute error.
 
-Issue #209 (design C4) adds the `names` keyword of `hook_interpreter`, so the git-hook gate asks for its one
-interpreter through the same resolver; each case that passes it asserts the keyword on the signature first, the same
-way.
+Issue #209 (design C4) adds the `names` keyword of `hook_interpreter`, which limits the resolver to the names it is
+given; each case that passes it asserts the keyword on the signature first, the same way.
 """
 
 from __future__ import annotations
@@ -165,7 +164,7 @@ def test_the_resolver_prefers_python_then_python3() -> None:
 
 
 # =========================================================================================================
-# The `names` keyword: the git-hook gate asks for its one interpreter (issue #209, design C4; AC-3.4, AC-3.5)
+# The `names` keyword: the resolver resolves only the names it is given (issue #209, design C4)
 # =========================================================================================================
 
 BOTH_REAL = {lookup(name=PYTHON): REAL_PYTHON, lookup(name=PYTHON3): REAL_PYTHON3}

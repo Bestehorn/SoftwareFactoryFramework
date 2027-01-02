@@ -34,7 +34,7 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `scripts/suite_semaphore.py` | Always (the host-wide cap on concurrent suites: `max(1, cores // 4)` slots per user, OS file locks the kernel releases on exit; `run_tests.py` takes a slot, a synth or `npm test` runs under `python scripts/suite_semaphore.py run -- <cmd>`; `selftest` proves it on the host) |
 | `scripts/run_checks.py` | Always (runs every check, reports every failure; CI calls this) |
 | `scripts/ci_outage_mode.py` | Always (declares/clears the CI-outage marker the pre-push hook reads) |
-| `scripts/setup_hooks.py` | Always (ENABLES the git hooks per clone: in a committed install it points the local `core.hooksPath` at the tracked `.githooks`; in a no-commit install `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` copies the hook program into `<git common dir>/framework-hooks/` with its mirror copies, records the value it replaced in the chain record `framework-hooks-chain.json`, and points the local `core.hooksPath` at that absolute directory; `framework_install.py install` and `apply` (committed only), the setup prompts' Part 2.3, `prompts/update.txt` step 3 and the session-start gate run it) |
+| `scripts/setup_hooks.py` | Always (ENABLES the git hooks per clone: in a committed install it points the local `core.hooksPath` at the tracked `.githooks`; in a no-commit install `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` copies the hook program into `<git common dir>/framework-hooks/` with its mirror copies, records the value it replaced in the chain record `framework-hooks-chain.json`, and points the local `core.hooksPath` at that absolute directory; in either mode it records the Python command the git hooks start with, the first of `python` and `python3` that runs Python 3.9 or later, in the local `framework.gitHookCommand`, which both hook files' two-line `#!/bin/sh` header starts, and copies `.git/config` aside before each write, restoring it when a write damages the file; `framework_install.py install` and `apply` (committed only), the setup prompts' Part 2.3, `prompts/update.txt` step 3 and the session-start gate run it) |
 | `scripts/framework_settings.py` | Always (the settings accessor; the hooks, the wrappers and the steward read through it) |
 | `scripts/install_mode.py` | Always (the install-mode record's reader, the no-commit path's local writes and the companion commands `companion bind`, `companion show` and `companion commit`, setup-claude's Rules 6, 8 and 9 and setup-kiro's Rules 7 and 8) |
 | `scripts/github_wrapper.py` | GitHub-hosted projects (includes the REQUIRED blocking `wait-run`, and `enqueue-pr` / `dequeue-pr` / `queue-status` delegating to the merge steward) |
@@ -56,7 +56,13 @@ file, which takes its stage from its own name and runs the framework
 root's venv tools. The setup step, `scripts/setup_hooks.py` (from
 `src/payload/scripts/`), points `core.hooksPath` at `.githooks` once per
 clone (overriding any system-level hooks dir such as git-defender) and,
-outside Windows, ensures the hooks are executable.
+outside Windows, ensures the hooks are executable. In either install mode
+it also records the Python command the git hooks start with, the first of
+`python` and `python3` that runs Python 3.9 or later, in the local
+`framework.gitHookCommand`, which both hook files' two-line `#!/bin/sh`
+header starts (`python` where nothing is recorded), and copies
+`.git/config` aside before each write, restoring it when a write damages
+the file.
 `framework_install.py install` and `apply` run it after their last
 write, the setup prompts run it in Part 2.3, `prompts/update.txt` runs
 the staged copy in step 3, and the session-start gate repairs a clone
