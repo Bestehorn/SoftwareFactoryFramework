@@ -26,15 +26,15 @@ python scripts/run_tests.py src/payload/test/test_setup_hooks.py src/payload/tes
 python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
-- [ ] 1.1 TEST: design § Testing Strategy AC-4.1 and AC-4.2 and P1, over the writes `core.hooksPath` (each mode) and
+- [x] 1.1 TEST: design § Testing Strategy AC-4.1 and AC-4.2 and P1, over the writes `core.hooksPath` (each mode) and
   `push.default` and over the three forms; P1 drives `_write_config(git=, common=, arguments=)` with a `DamagingGit`,
   the step C3 defines, never a form. Red: every row that expects a copy or a restore (no write makes a copy today).
   Passes before: the planted-`config.lock` case and `test_an_undamaged_write_leaves_no_copy`. — Files:
   `src/payload/test/test_setup_hooks.py` — Validates: AC-4.1, AC-4.2 — Pair: 1.3
-- [ ] 1.2 TEST: `test_plan_and_plan_only_write_no_git_config` also asserts that no `config.framework-backup-*` exists
+- [x] 1.2 TEST: `test_plan_and_plan_only_write_no_git_config` also asserts that no `config.framework-backup-*` exists
   in the common directory. Passes before. — Files: `src/payload/test/test_framework_installer_commands.py`
   — Validates: UB-5 — Pair: 1.3
-- [ ] 1.3 IMPL: C3 with § Data "The copy" and "Prior settings": `_write_config(*, git, common, arguments)` steps 1 to
+- [x] 1.3 IMPL: C3 with § Data "The copy" and "Prior settings": `_write_config(*, git, common, arguments)` steps 1 to
   6, `common` through its callers, `_restore` steps 1 to 4, the messages of § Error handling for a write,
   `GitWriteError`'s `restored` and `copy`; the docstrings of `GitWriteError` and FILES. — Files:
   `src/payload/scripts/setup_hooks.py` — Validates: AC-4.1, AC-4.2, UB-5 — Pair: 1.1, 1.2
@@ -43,29 +43,29 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 
 Commands: those of wave 1.
 
-- [ ] 2.1 TEST: design § Testing Strategy AC-1.1 to AC-3.4 and P2, with fake `lookup_command` and `run_probe`;
+- [x] 2.1 TEST: design § Testing Strategy AC-1.1 to AC-3.4 and P2, with fake `lookup_command` and `run_probe`;
   AC-4.2's row and P1 gain the record write, and so does AC-4.1's row (its `CopyCheckingGit` counts `--replace-all
   framework.gitHookCommand` as a write); `World.project()` writes the record `host_command()` (this module's) first;
   `host_command()` and every `setup_hooks` name these rows add are read inside a row, never at import
   (`test/test_git_hooks.py` loads this module at import). Red: the new rows, and every row whose world writes the
   record, on the assertion that `select_command` is defined. — Files: `src/payload/test/test_setup_hooks.py`
   — Validates: AC-1.1 to AC-1.3, AC-2.2, AC-3.1 to AC-3.4, AC-4.2, UB-1 — Pair: 2.6
-- [ ] 2.2 TEST: `test_install_fails_where_no_candidate_works` (design AC-3.1). Red: on the assertion that
+- [x] 2.2 TEST: `test_install_fails_where_no_candidate_works` (design AC-3.1). Red: on the assertion that
   `setup_hooks` defines `lookup_command` and `run_probe`. — Files:
   `src/payload/test/test_framework_installer_commands.py` — Validates: AC-3.1 — Pair: 2.6
-- [ ] 2.3 TEST: the gate module's project fixtures write the record `host_command()` first (AC-3.4), the gate
+- [x] 2.3 TEST: the gate module's project fixtures write the record `host_command()` first (AC-3.4), the gate
   module's own `host_command()`, built on `setup_hooks.select_command` loaded by path, not `test_setup_hooks.py`'s;
   `test_the_setup_childs_probes_fit_within_its_bound`. Red: that row and the rows whose fixture writes the record, on
   the assertion that `setup_hooks` defines `select_command` and `PROBE_TIMEOUT_SECONDS`. — Files:
   `src/hooks/tests/test_gate_git_hooks.py` — Validates: AC-3.4, UB-1, UB-6 — Pair: 2.6
-- [ ] 2.4 TEST: design "C2's copies" (`test_the_hook_commands_agree`, `test_both_path_lookups_agree`) and "The PATH
+- [x] 2.4 TEST: design "C2's copies" (`test_the_hook_commands_agree`, `test_both_path_lookups_agree`) and "The PATH
   with one working candidate" (`python3_only_path`, `test_the_one_candidate_path_runs_only_python3`). Red: the two
   agreement rows. Passes before: the one-candidate row. — Files: `test/test_git_hooks.py`, `test/git_hook_stubs.py`
   — Validates: AC-1.1, AC-1.2; the PATH of AC-2.1 and AC-5.1 — Pair: 2.6
-- [ ] 2.5 TEST: the setup lines after the set line are the `push.default` line, then `LINE_COMMAND`. Red: nothing
+- [x] 2.5 TEST: the setup lines after the set line are the `push.default` line, then `LINE_COMMAND`. Red: nothing
   follows the `push.default` line today. — Files: `test/e2e_installer/e2e_no_commit_git_hooks.py` — Validates:
   AC-1.3, UB-3 — Pair: 2.6
-- [ ] 2.6 IMPL: C2 (`HOOK_COMMANDS` to `write_record`, the seams read at call time) and C4 (`enable` selecting before
+- [x] 2.6 IMPL: C2 (`HOOK_COMMANDS` to `write_record`, the seams read at call time) and C4 (`enable` selecting before
   any check or write and recording last, `EnableResult.command`, `LINE_COMMAND`, `session_start`'s `_reselect` and
   exit codes), the messages of § Error handling for the selection and the record, the module docstring, USAGE, FILES,
   EXIT CODES and `_parser`'s `--session-start` help. — Files: `src/payload/scripts/setup_hooks.py` — Validates:
@@ -85,16 +85,16 @@ python scripts/run_tests.py src/hooks/tests src/payload/test/test_setup_hooks.py
 python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
-- [ ] 3.1 TEST: design "Pins this change restates or removes" for `test_git_hooks.py`, and AC-2.1's
+- [x] 3.1 TEST: design "Pins this change restates or removes" for `test_git_hooks.py`, and AC-2.1's
   `test_the_hooks_start_with_the_recorded_command`. Red: that row and `test_the_first_two_lines_are_the_header` (line
   one is `#!/usr/bin/env python`). Passes before: the byte-identical, parse and standard-library rows, and the UB-2
   and UB-3 hook rows, which run through the header once 3.5 lands. — Files: `test/test_git_hooks.py` — Validates:
   AC-2.1, UB-2, UB-3, UB-4 — Pair: 3.5
-- [ ] 3.2 TEST: the same section for `test_git_hooks_texts.py`. Red:
+- [x] 3.2 TEST: the same section for `test_git_hooks_texts.py`. Red:
   `test_each_githooks_template_starts_with_the_header`. Passes before: the restated shell-script row and
   `test_the_row_ships_in_the_shared_tree`. — Files: `test/test_git_hooks_texts.py` — Validates: AC-2.1, UB-4
   — Pair: 3.5
-- [ ] 3.3 TEST: the same section for the gate module (`test_the_gate_hands_on_both_lines_of_the_setup_child`, one row
+- [x] 3.3 TEST: the same section for the gate module (`test_the_gate_hands_on_both_lines_of_the_setup_child`, one row
   per mode, in place of the interpreter rows, naming 2.3's `host_command()`), and `test_hook_interpreter.py`'s
   docstring and `names` section comment. `test_the_gate_hands_on_both_lines_of_the_setup_child` runs with the gate's
   `lib.hook_interpreter` replaced, through `monkeypatch`, by a fake that raises `HookInterpreterNotFoundError` naming
@@ -102,26 +102,26 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
   appends `INTERPRETER_LINE`). Passes before: every other row. — Files:
   `src/hooks/tests/test_gate_git_hooks.py`, `src/hooks/tests/test_hook_interpreter.py` — Validates: AC-3.2, AC-3.4,
   UB-1, UB-6 — Pair: 3.6
-- [ ] 3.4 TEST: `test/e2e_installer/e2e_hook_command.py` (new), design "The end-to-end module", each step's exit
+- [x] 3.4 TEST: `test/e2e_installer/e2e_hook_command.py` (new), design "The end-to-end module", each step's exit
   status recorded and asserted by its row; `e2e_git_hooks.py` as "Pins this change restates or removes" states (the
   foreign hooks' two lines built from `setup_hooks.RECORD_KEY` and `HOOK_COMMANDS[0]`, as
   `test_the_first_two_lines_are_the_header` builds them). Red: the AC-5.1 row (its commit fails: the hook starts
   `python`). Passes before: the AC-5.2 row (waves 1 and 2 built the restore) and `e2e_git_hooks.py`'s rows (no
   foreign hook runs). — Files: `test/e2e_installer/e2e_hook_command.py`, `test/e2e_installer/e2e_git_hooks.py`,
   `test/git_hook_stubs.py` (`python3_only_path`, DL-019) — Validates: AC-5.1, AC-5.2, AC-2.1, UB-2 — Pair: 3.5
-- [ ] 3.5 IMPL: C1 and § The header: lines one and two exactly as quoted, "HOW GIT STARTS IT", `path_lookup`'s
+- [x] 3.5 IMPL: C1 and § The header: lines one and two exactly as quoted, "HOW GIT STARTS IT", `path_lookup`'s
   docstring naming its copy; nothing else changes, no `MSYS2_ARG_CONV_EXCL`, both files byte-identical, their modes
   kept. — Files: `templates/githooks/pre-commit`, `templates/githooks/pre-push` — Validates: AC-2.1, AC-5.1, UB-2,
   UB-3, UB-4 — Pair: 3.1, 3.2, 3.4
-- [ ] 3.6 IMPL: C5 (the interpreter names and the imports only they used go; `run` hands on the child's standard
+- [x] 3.6 IMPL: C5 (the interpreter names and the imports only they used go; `run` hands on the child's standard
   output for its exit 0 and 1; `SETUP_TIMEOUT_SECONDS` stays; the docstring restated) and C2's `hooklib.py` comment
   line and `hook_interpreter` docstring. — Files: `src/hooks/gate_git_hooks.py`, `src/hooks/hooklib.py` — Validates:
   AC-3.2, AC-3.3, AC-3.4, UB-6 — Pair: 3.3
-- [ ] 3.7 IMPL: C6 for the prompts: Part 2.2's clause and Part 2.3's paragraph in both setup prompts, no added
+- [x] 3.7 IMPL: C6 for the prompts: Part 2.2's clause and Part 2.3's paragraph in both setup prompts, no added
   Part 2.3 sentence naming `python scripts/setup_hooks.py`; the gate descriptions' "its lines"; `update.txt` step 3's
   clause. — Files: `prompts/setup-claude.txt`, `prompts/setup-kiro.txt`, `prompts/update.txt` — Validates: AC-1.3,
   UB-1 — Pair: none; the wave's text modules are its guards
-- [ ] 3.8 IMPL: C6 for `templates/README.md` (its row and its Git hooks pattern paragraph) and the map's git-hooks
+- [x] 3.8 IMPL: C6 for `templates/README.md` (its row and its Git hooks pattern paragraph) and the map's git-hooks
   passage (the one that begins "The no-commit git hooks (issue #179)"; the once-per-clone bullet stays for the
   promotion run), the map under its cap. — Files: `docs/forLLMConsumption.md`, `templates/README.md` — Validates:
   AC-1.3, UB-1 — Pair: none; guards as 3.7
