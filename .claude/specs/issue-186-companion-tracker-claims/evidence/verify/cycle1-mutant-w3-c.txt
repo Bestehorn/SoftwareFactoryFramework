@@ -1,0 +1,23 @@
+W3-C mutant: auto-work.md non-negotiable 3 Companion bound sentence loses 'and the backlog is the companion's open issues'
+command: python scripts/run_tests.py --workers 1 test/test_companion_texts.py -k companion_tracker_at_each_site
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py -k companion_tracker_at_each_site
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 38 items / 33 deselected / 5 selected
+
+test\test_companion_texts.py ..F..                                       [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_tracker_at_each_site[clients/claude/commands/auto-work.md] _
+test\test_companion_texts.py:1428: in test_the_companion_tracker_at_each_site
+    assert not gaps, (
+E   AssertionError: AC-7.1, UB-2, UB-6: clients/claude/commands/auto-work.md does not run its tracker steps on the companion as design C7 states:
+E     no Companion bound text of it says 'open issues'
+E   assert not ["no Companion bound text of it says 'open issues'"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_tracker_at_each_site[clients/claude/commands/auto-work.md]
+================= 1 failed, 4 passed, 33 deselected in 0.89s ==================
+exit=1

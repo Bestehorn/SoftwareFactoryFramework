@@ -1,0 +1,148 @@
+# mutant W2-H2: gate_filing._files_on_the_companion always answers False (companion-mode wrapper creates get the no-commit refusal)
+diff --git a/src/hooks/gate_filing.py b/src/hooks/gate_filing.py
+index 461ed90..794ff94 100644
+--- a/src/hooks/gate_filing.py
++++ b/src/hooks/gate_filing.py
+@@ -885,7 +885,7 @@ def _files_on_the_companion(*, ctx: lib.Context, calls: Sequence[CreateCall]) ->
+     """Whether these create calls file on the companion (issue #186 design C6): every one is a wrapper script's and
+     the project directory is in companion mode, where the wrapper sends a create to the companion. A `gh` or `glab`
+     create call files on the clone's remote, the target, so one among them keeps the no-commit refusal."""
+-    return all(call.wrapper for call in calls) and lib.companion_mode(project_dir=ctx.project_dir, host=ctx.host)
++    return False
+ 
+ 
+ def _judge_call(*, call: CreateCall, rule: str) -> Optional[lib.Decision]:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_filing.py -k companion_mode_judges_a_create_by_its_provenance
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 219 items / 215 deselected / 4 selected
+
+src\hooks\tests\test_gate_filing.py FF..                                 [100%]
+
+================================== FAILURES ===================================
+_ test_companion_mode_judges_a_create_by_its_provenance[wrapper-creates-judged-as-with-no-record] _
+src\hooks\tests\test_gate_filing.py:1364: in test_companion_mode_judges_a_create_by_its_provenance
+    assert_decided_as_with_no_record(project=project)
+src\hooks\tests\test_gate_filing.py:1318: in assert_decided_as_with_no_record
+    assert not changed, (
+E   AssertionError: 95 of 95 wrapper samples decided otherwise in companion mode:
+E     allow/double-quoted-absolute-path-with-space | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/single-quoted-absolute-path-with-space | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/equals-joined-double-quoted | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/equals-joined-unquoted-relative | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/unquoted-relative | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/backslash-newline-continuation | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/backslash-crlf-continuation | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/repeated-flag-last-provenance-complete | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/then-and-chained-comment-call-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/then-semicolon-chained-git-commit-dash-F-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/then-or-chained-comment-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/then-piped-to-tee-dash-F-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/then-newline-separated-comment-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/redirect-2-to-1-then-flag | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/create-after-a-pipe | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/inline-provenance-in-body | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/inline-provenance-and-a-provenance-free-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/gitlab-wrapper-description-equals-inline-provenance | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/cd-into-the-directory-holding-the-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/absolute-cd-then-activate-then-create | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/bash-c-string-with-a-provenance-complete-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/eval-nested-three-deep-provenance-complete | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/hash-inside-a-word-starts-no-comment | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     allow/continuation-inside-the-flag-word | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/double-quoted-absolute-path-with-space | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/single-quoted-absolute-path-with-space | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/equals-joined-double-quoted | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/equals-joined-unquoted-relative | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/unquoted-relative | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/repeated-flag-last-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/then-and-chained-comment-provenance-complete | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/then-and-chained-second-create-provenance-complete | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/then-newline-separated-comment-provenance-complete | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/then-piped-comment-provenance-complete | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/good-then-redirect-2-to-1-then-last-flag-bad | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/name-with-hash | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/name-with-plus | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/title-mentions-the-flag-real-body-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/title-mentions-the-flag-no-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inline-body-without-provenance | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/quoted-create-word | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/flag-as-the-last-word | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/repeated-flag-last-as-last-word-after-provenance-complete-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/create-after-a-pipe | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/second-line-starts-with-a-text-tool | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/comment-with-apostrophe-provenance-free-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/comment-with-apostrophe-repeated-flag-last-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/comment-with-apostrophe-dash-F-inside-a-label-is-no-flag | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/comment-with-apostrophe-body-file-inside-a-label-is-no-flag | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/backtick-in-the-title | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/after-an-echo | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/after-a-printf-writing-the-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/provenance-only-in-the-title | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/provenance-only-in-a-chained-comment | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/second-create-call-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/cd-into-the-directory-holding-a-provenance-free-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/absolute-cd-then-activate-then-create-provenance-free | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/cd-inside-a-subshell-moves-nothing | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/single-quoted-inline-body-with-a-backtick | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/after-a-heredoc-feeding-another-command | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-bash-c-string | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-an-sh-lc-string | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-an-eval | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-powershell-command | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-cmd-c-string | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/venv-interpreter-exe | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/py-launcher-with-a-version | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/interpreter-option-with-a-value | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/behind-timeout | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-an-if | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-brace-group | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/script-run-directly | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/assignment-and-env-prefix | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/windows-separator-in-the-script-path | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/gitlab-wrapper-issue-create | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-command-substitution | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-substitution-in-double-quotes | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-process-substitution | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-substitution-after-a-cd | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/after-a-heredoc-commit-message-in-a-substitution | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/quotes-backticks-and-parentheses-inside-a-substitution | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/escaped-quote-keeps-the-title-open | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/spaced-wrapper-path-after-the-interpreter | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/comment-holding-a-variable-after-a-provenance-free-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/wrapper-inside-a-case-inside-a-substitution | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/after-an-arithmetic-shift | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/arithmetic-shift-in-the-title | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/four-parameters-in-the-title | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/wrapper-inside-a-substitution-inside-arithmetic | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     block/inside-a-parameter-default | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     fail-open/quoted-missing-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     fail-open/unquoted-missing-body-file | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     fail-open/command-substitution-body | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     fail-open/variable-body | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E     fail-open/relative-body-file-after-a-cd-whose-directory-expands | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker."
+E   assert not ['allow/double-quoted-absolute-path-with-space | stderr: "BLOCKED by issue-filing-gate: this clone is a no-commit inst..."BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target\'s tracker."', ...]
+_ test_companion_mode_judges_a_create_by_its_provenance[a-wrapper-create-naming-the-target-item-is-allowed] _
+src\hooks\tests\test_gate_filing.py:1366: in test_companion_mode_judges_a_create_by_its_provenance
+    assert_target_line_creates_allowed(project=project)
+src\hooks\tests\test_gate_filing.py:1341: in assert_target_line_creates_allowed
+    assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)
+src\hooks\tests\test_gate_filing.py:156: in assert_verified_allow
+    assert decision.exit_code == ALLOW, f"wrongly refused: {command!r}\n{decision.stderr}"
+E   AssertionError: wrongly refused: 'python scripts/github_wrapper.py create-issue --title "t" --body-file target-github.md'
+E     BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing is filed on the target's tracker.
+E     Of the fix-first evaluation (.claude/rules/issue-filing-discipline.md) two routes are left:
+E       - a small and clear defect: fix it now, in the current change;
+E       - anything else: one findings-ledger row, written with
+E           python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="BLOCKED by issue-filing-gate: this clone is a no-commit install, so nothing i...r row, written with\n      python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W\n").exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_companion_mode_judges_a_create_by_its_provenance[wrapper-creates-judged-as-with-no-record]
+FAILED src\hooks\tests\test_gate_filing.py::test_companion_mode_judges_a_create_by_its_provenance[a-wrapper-create-naming-the-target-item-is-allowed]
+================= 2 failed, 2 passed, 215 deselected in 2.17s =================
+exit=1

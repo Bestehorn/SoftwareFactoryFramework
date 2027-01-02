@@ -1,0 +1,76 @@
+# mutant W2-M12: github_wrapper._refuse_the_target_as_claims also refuses a claims place answering another full_name (the companion's DL-012 check applied to the team place)
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..31d223d 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -825,7 +825,7 @@ def _refuse_the_target_as_claims(
+     except GitHubAPIError as error:
+         problem = str(error)
+     else:
+-        if not comparison.same:
++        if not comparison.same and _companion_name_problem(answer=comparison.answer, companion=Route(owner=place.owner, repo=place.repo, claims_place=None)) is None:
+             return
+         raise GitHubAPIError(message=CLAIMS_TARGET_REFUSAL.format(verb=verb, place=place.full_name, record=record))
+     raise GitHubAPIError(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_team_claims.py -k claims_place_answering_another_name
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 153 items / 149 deselected / 4 selected
+
+src\payload\test\test_github_wrapper_team_claims.py FFFF                 [100%]
+
+================================== FAILURES ===================================
+_ test_a_claims_place_answering_another_name_runs_the_claims_verbs[start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:1455: in test_a_claims_place_answering_another_name_runs_the_claims_verbs
+    assert_sent_as(run=run, control=control)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:969: in assert_sent_as
+    assert run.exit_code == control.exit_code, compared
+E   AssertionError: exit 2; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r']; log ["start-issue: the claims place team/claims (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39773\\test_a_claims_place_answering_0\\another-name\\.git\\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written"]; the control: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "claims": "team/claims",\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/team/claims/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_0...-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written",)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_0...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 start-issue: the claims place team/claims (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39773\test_a_claims_place_answering_0\another-name\.git\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written
+_ test_a_claims_place_answering_another_name_runs_the_claims_verbs[release-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:1455: in test_a_claims_place_answering_another_name_runs_the_claims_verbs
+    assert_sent_as(run=run, control=control)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:969: in assert_sent_as
+    assert run.exit_code == control.exit_code, compared
+E   AssertionError: exit 2; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r']; log ["release-issue: the claims place team/claims (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39773\\test_a_claims_place_answering_1\\another-name\\.git\\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written"]; the control: exit 0; stdout '{\n  "number": 5,\n  "claims": "team/claims",\n  "claimed": false\n}\n'; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'DELETE https://api.github.com/repos/team/claims/labels/sff-claim-5']; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_1...-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written",)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_1...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 release-issue: the claims place team/claims (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39773\test_a_claims_place_answering_1\another-name\.git\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written
+_ test_a_claims_place_answering_another_name_runs_the_claims_verbs[claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:1455: in test_a_claims_place_answering_another_name_runs_the_claims_verbs
+    assert_sent_as(run=run, control=control)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:969: in assert_sent_as
+    assert run.exit_code == control.exit_code, compared
+E   AssertionError: exit 2; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r']; log ["claim-check: the claims place team/claims (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39773\\test_a_claims_place_answering_2\\another-name\\.git\\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written"]; the control: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3,\n  "claims": "team/claims"\n}\n'; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log []
+E   assert 2 == 3
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_2...-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written",)).exit_code
+E    +  and   3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_2...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 claim-check: the claims place team/claims (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39773\test_a_claims_place_answering_2\another-name\.git\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written
+_ test_a_claims_place_answering_another_name_runs_the_claims_verbs[list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:1455: in test_a_claims_place_answering_another_name_runs_the_claims_verbs
+    assert_sent_as(run=run, control=control)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_team_claims.py:969: in assert_sent_as
+    assert run.exit_code == control.exit_code, compared
+E   AssertionError: exit 2; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r']; log ["list-claims: the claims place team/claims (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39773\\test_a_claims_place_answering_3\\another-name\\.git\\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written"]; the control: exit 0; stdout '[\n  {\n    "number": 3,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  },\n  {\n    "number": 7,\n    "description": "Claimed by hand for the release"\n  },\n  {\n    "number": 12,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  }\n]\n'; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/team/claims/labels?per_page=100', 'GET https://api.github.com/repos/team/claims/labels?per_page=100&page=2']; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_3...-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written",)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39773/test_a_claims_place_answering_3...Credential', 'user-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), messages=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 list-claims: the claims place team/claims (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39773\test_a_claims_place_answering_3\another-name\.git\framework-install-mode.json) is the target; a team's claims live in a repository that is not the target; nothing was written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_claims_place_answering_another_name_runs_the_claims_verbs[start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_claims_place_answering_another_name_runs_the_claims_verbs[release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_claims_place_answering_another_name_runs_the_claims_verbs[claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_claims_place_answering_another_name_runs_the_claims_verbs[list-claims]
+================ 4 failed, 149 deselected in 142.26s (0:02:22) ================
+exit=1

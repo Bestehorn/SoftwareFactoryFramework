@@ -1,0 +1,79 @@
+# mutant W2-M8: github_wrapper.TRACKER_HANDLERS drops cmd_checklist (checklist classified as a pull-request verb)
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..95eab95 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -473,7 +473,6 @@ TRACKER_HANDLERS: FrozenSet[object] = frozenset(
+         cmd_create_issue,
+         cmd_update_issue,
+         cmd_reopen_issue,
+-        cmd_checklist,
+         cmd_label_create,
+     }
+ )
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py src/payload/test/test_github_wrapper_no_commit.py -k every_tracker_verb_runs_on_the_companion or every_subcommand_is_classified
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 413 items / 384 deselected / 29 selected
+
+src\payload\test\test_github_wrapper_companion.py ...................... [ 75%]
+..FFF.                                                                   [ 96%]
+src\payload\test\test_github_wrapper_no_commit.py F                      [100%]
+
+================================== FAILURES ===================================
+_______ test_every_tracker_verb_runs_on_the_companion[checklist-count] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:942: in test_every_tracker_verb_runs_on_the_companion
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:874: in assert_run_on_the_companion
+    assert_after_the_identity_reads(run=run, world=world)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:865: in assert_after_the_identity_reads
+    assert sent_paths(run=run)[:2] == expected, (
+E   AssertionError: the run does not start with the identity reads [('GET', '/repos/o/r'), ('GET', '/repos/upstream/project')]: exit 0; stdout '{"issue": 5, "ticked": 1, "total": 3, "unticked": ["wire the parser", "docs"]}\n'; requests ['GET https://api.github.com/repos/upstream/project/issues/5']; steward []; log []
+E   assert [('GET', '/re...ct/issues/5')] == [('GET', '/re...eam/project')]
+E     
+E     At index 0 diff: ('GET', '/repos/upstream/project/issues/5') != ('GET', '/repos/o/r')
+E     Right contains one more item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+________ test_every_tracker_verb_runs_on_the_companion[checklist-tick] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:942: in test_every_tracker_verb_runs_on_the_companion
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests []; steward []; log ["checklist: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39755\\test_every_tracker_verb_runs_o25\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]; the control: exit 0; stdout '{"issue": 5, "item": "wire", "ticked": 2, "total": 3, "unticked": ["docs"]}\n'; requests ['GET https://api.github.com/repos/o/r/issues/5', 'PATCH https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39755/test_every_tracker_verb_runs_o2...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1218, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39755/test_every_tracker_verb_runs_o2...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1218 checklist: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39755\test_every_tracker_verb_runs_o25\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+____ test_every_tracker_verb_runs_on_the_companion[checklist-untick-file] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:942: in test_every_tracker_verb_runs_on_the_companion
+    assert_run_on_the_companion(run=run, control=control, world=TRACKER_WORLD)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:873: in assert_run_on_the_companion
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+E   AssertionError: not the control's exit code: exit 2; stdout ''; requests []; steward []; log ["checklist: this clone is a no-commit install (D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39755\\test_every_tracker_verb_runs_o26\\target\\.git\\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent"]; the control: exit 0; stdout '{"issue": 9, "item": "Keep \\"both quotes\\", it\'s `wait-run` at $HOME\\\\bin", "ticked": 1, "total": 2, "unticked": ["Keep \\"both quotes\\", it\'s `wait-run` at $HOME\\\\bin"]}\n'; requests ['GET https://api.github.com/repos/o/r/issues/9', 'PATCH https://api.github.com/repos/o/r/issues/9', 'GET https://api.github.com/repos/o/r/issues/9']; steward []; log []
+E   assert 2 == 0
+E    +  where 2 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39755/test_every_tracker_verb_runs_o2...odeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\scripts\github_wrapper.py, 1218, "%s">,)).exit_code
+E    +  and   0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39755/test_every_tracker_verb_runs_o2...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1218 checklist: this clone is a no-commit install (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39755\test_every_tracker_verb_runs_o26\target\.git\framework-install-mode.json): a work session writes nothing to the target's tracker and lands no pull request; nothing was sent
+_____________________ test_every_subcommand_is_classified _____________________
+src\payload\test\test_github_wrapper_no_commit.py:948: in test_every_subcommand_is_classified
+    assert_the_tracker_class(wrapper=wrapper, leaves=leaves)
+src\payload\test\test_github_wrapper_no_commit.py:874: in assert_the_tracker_class
+    assert held == expected_held, f"{TRACKER_HANDLERS_NAME} holds {sorted(held)}, not {sorted(expected_held)}"
+E   AssertionError: TRACKER_HANDLERS holds ['cmd_assign', 'cmd_claim_check', 'cmd_comment_issue', 'cmd_create_issue', 'cmd_get_issue', 'cmd_get_issue_comments', 'cmd_issue_claims', 'cmd_issue_list', 'cmd_issue_search', 'cmd_label_add', 'cmd_label_create', 'cmd_label_remove', 'cmd_list_issues', 'cmd_release_issue', 'cmd_reopen_issue', 'cmd_start_issue', 'cmd_update_issue'], not ['cmd_assign', 'cmd_checklist', 'cmd_claim_check', 'cmd_comment_issue', 'cmd_create_issue', 'cmd_get_issue', 'cmd_get_issue_comments', 'cmd_issue_claims', 'cmd_issue_list', 'cmd_issue_search', 'cmd_label_add', 'cmd_label_create', 'cmd_label_remove', 'cmd_list_issues', 'cmd_release_issue', 'cmd_reopen_issue', 'cmd_start_issue', 'cmd_update_issue']
+E   assert {'cmd_assign'...omments', ...} == {'cmd_assign'...t_issue', ...}
+E     
+E     Extra items in the right set:
+E     'cmd_checklist'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_every_tracker_verb_runs_on_the_companion[checklist-count]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_every_tracker_verb_runs_on_the_companion[checklist-tick]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_every_tracker_verb_runs_on_the_companion[checklist-untick-file]
+FAILED src/payload/test/test_github_wrapper_no_commit.py::test_every_subcommand_is_classified
+=========== 4 failed, 25 passed, 384 deselected in 66.02s (0:01:06) ===========
+exit=1

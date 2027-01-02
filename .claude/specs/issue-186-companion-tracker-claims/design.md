@@ -336,7 +336,7 @@ companion is bound; `install_mode.py`'s `framework-root.json` entry names the wr
 | Condition | Exit | Standard error |
 |---|---|---|
 | Marker set, the target not a test one (UB-5) | 2 | today's marker line |
-| A root record naming no usable root | 2 | today's `_bind_framework_root` line |
+| A root record naming no usable root | 2 (GitLab 1, as today) | today's `_bind_framework_root` line |
 | A tracker write; the `install_mode` import fails, or the mode record is unreadable | 2 | today's `IMPORT_FAILED_*` or `UNREADABLE_*` line |
 | A tracker read; either of those | — | none: it reads the target, as today |
 | The checkout is not the top of a git checkout, or has no `origin` (AC-3.2) | 2 | `{verb}: the companion {checkout} cannot be named: it has no origin; nothing was sent` (or `it is not the top of a git checkout`) |
@@ -372,7 +372,7 @@ companion is bound; `install_mode.py`'s `framework-root.json` entry names the wr
 
 ## Deviations flagged
 
-- Every tracker verb now imports `install_mode` and reads the mode record (one `git rev-parse`) in every install; in
+- Every tracker verb now imports `install_mode` and reads the mode record in every install; in
   companion mode also the root record, `git rev-parse --show-toplevel` and `git remote get-url origin` in the checkout
   (GitLab: and the working directory's `origin`), and the two identity reads. #191 did this for the claim check and the
   list verb.
@@ -530,10 +530,12 @@ It deploys with the next release and its promotion (`prompts/update.txt`). No re
 no migration: a bound no-commit clone is in companion mode from its first run after the promotion, and an unbound one
 behaves as today. The claim gate runs the companion checkout's copy of the wrapper (`ctx.framework_root`, C5): while
 that copy is older than this release, its claim check reads target issue N, and the target copy's start verb still
-claims companion issue N. Each refusal is one `ERROR:` line naming the verb, the checkout or the companion, and the
+claims companion issue N. Each refusal is one line (GitHub prefixes it `ERROR:`) naming the verb, the checkout or the
+companion, and the
 problem; the handlers' output names the companion's issues. `install_mode.py companion show` names the checkout, and
 each refusal after the companion is named names its `<owner>/<repo>` (GitLab its project path) as the grammar read it.
-Rollback is a revert: nothing was recorded, so the previous release's no-commit refusals return.
+Rollback is a revert: nothing was recorded, so the previous release's no-commit refusals return, and a run claimed in
+companion mode and resumed after it reads its N on the target.
 
 ## Acceptance Criteria Mapping
 
@@ -549,12 +551,12 @@ Rollback is a revert: nothing was recorded, so the previous release's no-commit 
 | AC-4.2 | C2, C6 | `test_companion_mode_judges_a_create_by_its_provenance` (`test_gate_filing.py`); the agreement property |
 | AC-5.1 | C2, C5 | `test_companion_mode_runs_one_claim_check` (`test_delivery_gates.py`); `test_the_companion_mode_reader_agrees_with_install_mode`; `test_the_companion_mode_reader_starts_no_process` (`test/test_install_mode_agreement.py`); `test_a_gate_started_from_the_target_logs_under_the_companion` (`test/e2e_installer/e2e_companion.py`, the `installer-e2e` job) |
 | AC-6.1 | C7 | `test_the_companion_issue_closes_at_the_end_state` |
-| AC-7.1 | C7 | `test_the_companion_tracker_at_each_site`, one case per AC-7.1 site (the first five C7 rows) |
+| AC-7.1 | C7 | `test_the_companion_tracker_at_each_site`, one case per AC-7.1 site (the first five C7 rows); `test_the_companion_tracker_sites_keep_their_reviewed_text`, each site's Companion bound texts word for word (DL-030) |
 | AC-7.2 | C7 | `test_the_pull_request_body_names_the_target_item` |
 | AC-7.3 | C7 | `test_the_rules_make_the_companion_the_record`; `test_the_intake_files_on_the_companion_naming_the_target_item` |
 | AC-8.1 | C3, C4 | `test_the_marker_refuses_a_companion_that_is_not_a_test_one` |
 | AC-9.1 | C8 | `test_a_companion_session_writes_only_the_companion_and_one_pull_request` (both forges) |
-| UB-1 | C1 to C7 | `test_a_committed_record_sends_as_before`, `test_an_install_without_install_mode_sends_as_before` and `test_a_failing_install_mode_import_refuses_naming_it` (GitLab `test_a_committed_record_sends_as_before`, `test_no_install_mode_beside_the_script_sends_as_before`, `test_an_import_of_install_mode_that_raises_refuses_naming_it`; each gains tracker-read rows); `test_bound_companion_is_none_outside_no_commit` (`test_install_mode_companion.py`) |
+| UB-1 | C1 to C7 | `test_a_committed_record_sends_as_before`, `test_an_install_without_install_mode_sends_as_before` and `test_a_failing_install_mode_import_refuses_naming_it` (GitLab `test_a_committed_record_sends_as_before`, `test_no_install_mode_beside_the_script_sends_as_before`, `test_an_import_of_install_mode_that_raises_refuses_naming_it`; each gains tracker-read rows); `test_bound_companion_is_none_outside_no_commit` (`test_install_mode_companion.py`); `test_a_tracker_verb_outside_a_clone_takes_the_target_route` and `test_an_unusable_root_record_refuses_a_tracker_read_and_write` (both forges' `_companion_checkout` except branches, DL-030) |
 | UB-2 | C3 to C7 | `test_every_refused_verb_exits_2_and_sends_nothing`, `test_reads_and_pushes_are_unchanged_in_no_commit`, `test_no_commit_allows_the_worktree_without_running_the_wrapper`, `test_no_commit_blocks_every_create_call`, `test_no_commit_work_texts.py` (pass before); `test_a_claims_place_answering_another_name_runs_the_claims_verbs` (`test_github_wrapper_team_claims.py`: a place whose `repos/get` answers another `full_name` and its own `id`) |
 | UB-3 | C3, C4, C6 | `test_the_committed_start_cases_hold_on_the_companion`; `test_companion_mode_judges_a_create_by_its_provenance` |
 | UB-4 | C3, C4 | `test_refused_pull_request_verbs_stay_refused_in_companion_mode` (passes before) |
@@ -607,9 +609,14 @@ Rollback is a revert: nothing was recorded, so the previous release's no-commit 
   GitLab a system note), its details shown only to the companion's readers; AC-9.1 leaves system notes out → ledger.
 - Commits on the target branch say `Refs #X` (work-issue Step 6, DOCUMENT), a target issue in companion mode; AC-7.2
   covers the pull request body only → ledger (DL-007).
-- A run claimed before the promotion, or a teammate not yet promoted, numbers X on the target → ledger.
+- A run claimed before the promotion or resumed after a rollback, or a teammate not yet promoted, numbers X on the
+  other tracker → ledger.
 - No step refreshes the companion checkout's runtime copy → ledger.
 - A former name another repository or project claims while the checkout's `origin` names it takes its writes → ledger.
+- The diff review's residuals (DL-031), each → ledger: the filing gate's companion-mode refusal of a `gh`/`glab` create
+  names no wrapper create on the companion; only unit tests prove the claim gate's exit-0 and exit-3 verdicts against a
+  companion (AC-9.1 runs the claim, not the check); an `origin` of `ssh://git@ssh.github.com:443/<owner>/<repo>.git` is
+  refused, nothing sent; an issue verb given a target pull-request number addresses the companion's item of that number.
 
 ## User Prompts
 

@@ -1,0 +1,184 @@
+# mutant W2-M4: github_wrapper._refuse_the_target_as_companion drops the by-name refusal before any request
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..1d6bba8 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -1035,7 +1035,7 @@ def _refuse_the_target_as_companion(
+     companion answer that does not hold its `origin`'s name (`_companion_name_problem`). Nothing is written."""
+     shown = checkout.as_posix()
+     target_refusal = COMPANION_TARGET_REFUSAL.format(verb=verb, checkout=shown, companion=companion.full_name)
+-    if companion.full_name.casefold() == f"{owner}{PLACE_SEPARATOR}{repo}".casefold():
++    if False:
+         raise GitHubAPIError(message=target_refusal)
+     problem: Optional[str] = None
+     try:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k companion_that_is_the_target
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 248 deselected / 18 selected
+
+src\payload\test\test_github_wrapper_companion.py FFFFFFFFFFFF......     [100%]
+
+================================== FAILURES ===================================
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-get-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t0/companion (upstream/project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t0/companion (upstream/project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-comment-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t1/companion (upstream/project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t1/companion (upstream/project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t2/companion (upstream/project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t2/companion (upstream/project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t3/companion (upstream/project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t3/companion (upstream/project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t4/companion (upstream/project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t4/companion (upstream/project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t5/companion (upstream/project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/upstream/project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t5/companion (upstream/project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-get-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/UPSTREAM/Project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t6/companion (UPSTREAM/Project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/UPSTREAM/Project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 get-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t6/companion (UPSTREAM/Project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-comment-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/UPSTREAM/Project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t7/companion (UPSTREAM/Project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/UPSTREAM/Project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 comment-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t7/companion (UPSTREAM/Project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/UPSTREAM/Project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t8/companion (UPSTREAM/Project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/UPSTREAM/Project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 start-issue: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t8/companion (UPSTREAM/Project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/UPSTREAM/Project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t9/companion (UPSTREAM/Project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/UPSTREAM/Project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 claim-check: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t9/companion (UPSTREAM/Project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/UPSTREAM/Project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t10/companion (UPSTREAM/Project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/UPSTREAM/Project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 list-claims: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t10/companion (UPSTREAM/Project) is the target; nothing was written
+_ test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1366: in test_a_companion_that_is_the_target_refuses_every_tracker_verb
+    assert_read_only(run=run, paths=reads)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:892: in assert_read_only
+    assert sent_paths(run=run) == expected, f"the refusal sent not {expected}: {outcome_of(run=run)}"
+E   AssertionError: the refusal sent not []: exit 2; stdout ''; requests ['GET https://api.github.com/repos/UPSTREAM/Project', 'GET https://api.github.com/repos/upstream/project']; steward []; log ['call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t11/companion (UPSTREAM/Project) is the target; nothing was written']
+E   assert [('GET', '/re...eam/project')] == []
+E     
+E     Left contains 2 more items, first extra item: ('GET', '/repos/UPSTREAM/Project')
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    github_wrapper:github_wrapper.py:1219 call: the companion D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39751/test_a_companion_that_is_the_t11/companion (UPSTREAM/Project) is the target; nothing was written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-call-issues-get]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_a_companion_that_is_the_target_refuses_every_tracker_verb[the-target-in-other-case-call-issues-get]
+================ 12 failed, 6 passed, 248 deselected in 45.22s ================
+exit=1

@@ -1,0 +1,208 @@
+# mutant W2-M5: github_wrapper._companion_name_problem always answers None (DL-012 full_name check removed)
+diff --git a/src/payload/scripts/github_wrapper.py b/src/payload/scripts/github_wrapper.py
+index f912a84..665b06a 100644
+--- a/src/payload/scripts/github_wrapper.py
++++ b/src/payload/scripts/github_wrapper.py
+@@ -1017,6 +1017,7 @@ def _refuse_another_destination(*, args: argparse.Namespace, verb: str, companio
+ def _companion_name_problem(*, answer: Mapping[str, Any], companion: Route) -> Optional[str]:
+     """Issue #186 design C3 step 6 (DL-012): why the companion's `repos/get` answer does not hold the name its `origin`
+     names: no string `full_name`, or one that differs from the companion's, case folded; None where it holds it."""
++    return None
+     name = answer.get(FIELD_FULL_NAME)
+     if not isinstance(name, str):
+         return NO_STRING_NAME.format(which=WHICH_COMPANION, field=FIELD_FULL_NAME)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_github_wrapper_companion.py -k uncompared_companion or companion_named_in_other_case
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 266 items / 196 deselected / 70 selected
+
+src\payload\test\test_github_wrapper_companion.py ...................... [ 31%]
+..............................FFFFFFFFFFFFFFFFFF                         [100%]
+
+================================== FAILURES ===================================
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-get-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": "- [ ] transport\\n- [x] design",\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r4...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-comment-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r4...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '[\n  {\n    "number": 5,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  },\n  {\n    "number": 9,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  }\n]\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/labels?per_page=100']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": null,\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5",\n  "assignees": []\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-get-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": "- [ ] transport\\n- [x] design",\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-comment-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '[\n  {\n    "number": 5,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  },\n  {\n    "number": 9,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  }\n]\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/labels?per_page=100']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": null,\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5",\n  "assignees": []\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r5...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-get-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": "- [ ] transport\\n- [x] design",\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-comment-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "id": 9201,\n  "body": "Implemented: `wait-run` exits 11 on a timeout.",\n  "user": {\n    "login": "octocat"\n  },\n  "html_url": "https://github.com/o/r/issues/5#issuecomment-9201"\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'POST https://api.github.com/repos/o/r/issues/5/comments']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-start-issue] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/user', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'POST https://api.github.com/repos/o/r/issues/5/comments', 'POST https://api.github.com/repos/o/r/issues/5/labels', 'POST https://api.github.com/repos/o/r/issues/5/assignees', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-claim-check] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 3; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/o/r/labels/sff-claim-5']; steward []; log []
+E   assert 3 == 2
+E    +  where 3 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-list-claims] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '[\n  {\n    "number": 5,\n    "host": "worker-a.example",\n    "run": "a1b2c3d4"\n  },\n  {\n    "number": 9,\n    "host": "worker-b",\n    "run": "e5f6a7b8"\n  }\n]\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/labels?per_page=100']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+_ test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-call-issues-get] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:1469: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_github_wrapper_companion.py:883: in assert_refused
+    assert run.exit_code == fx.EXIT_REFUSED, f"not refused with exit 2: {outcome_of(run=run)}"
+E   AssertionError: not refused with exit 2: exit 0; stdout '{\n  "number": 5,\n  "title": "Wrapper rewrite",\n  "state": "open",\n  "body": null,\n  "labels": [\n    {\n      "name": "enhancement"\n    }\n  ],\n  "html_url": "https://github.com/o/r/issues/5",\n  "assignees": []\n}\n'; requests ['GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/upstream/project', 'GET https://api.github.com/repos/o/r/issues/5']; steward []; log []
+E   assert 0 == 2
+E    +  where 0 = Run(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39752/test_an_uncompared_companion_r6...r-agent': 'software-factory-github-wrapper/1.0', 'x-github-api-version': '2022-11-28'})), steward_calls=(), records=()).exit_code
+E    +  and   2 = fx.EXIT_REFUSED
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-another-name-call-issues-get]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-no-name-call-issues-get]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-get-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-comment-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-start-issue]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-claim-check]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-list-claims]
+FAILED src/payload/test/test_github_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[companion-answering-a-number-as-its-name-call-issues-get]
+========== 18 failed, 52 passed, 196 deselected in 156.92s (0:02:36) ==========
+exit=1

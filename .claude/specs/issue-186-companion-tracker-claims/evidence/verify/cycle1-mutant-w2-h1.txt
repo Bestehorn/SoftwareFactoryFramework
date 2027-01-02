@@ -1,0 +1,78 @@
+# mutant W2-H1: gate_claim.run drops 'and not lib.companion_mode(...)' (companion mode allowed without a claim check)
+diff --git a/src/hooks/gate_claim.py b/src/hooks/gate_claim.py
+index 6772c1f..81a922e 100644
+--- a/src/hooks/gate_claim.py
++++ b/src/hooks/gate_claim.py
+@@ -59,7 +59,6 @@ def run(ctx: lib.Context) -> lib.Decision:
+     if (
+         lib.no_commit_install(project_dir=project)
+         and lib.recorded_claims_place(project_dir=project) is None
+-        and not lib.companion_mode(project_dir=project, host=ctx.host)
+     ):
+         # No claim exists to check in a no-commit install without a claims place or a companion (issue #172 design
+         # C4); one with a claims place is team mode (issue #191 design C5), and one in companion mode claims on the
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_delivery_gates.py -k companion_mode_runs_one_claim_check or no_commit_allows_the_worktree_without_running_the_wrapper
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 153 items / 146 deselected / 7 selected
+
+src\hooks\tests\test_delivery_gates.py ....FFF                           [100%]
+
+================================== FAILURES ===================================
+_ test_companion_mode_runs_one_claim_check[no-claims-place-unclaimed-blocks] __
+src\hooks\tests\test_delivery_gates.py:1392: in test_companion_mode_runs_one_claim_check
+    assert found == ([CLAIM_CHECK_ARGV], [(COMPANION_LABEL, CLAIM_CHECK_ARGV, arena.resolve())]), (
+E   AssertionError: unclaimed-blocks: (the processes the gate started, the wrapper calls) should be one claim-check, by the companion's wrapper in the arena, in companion mode; started [], found ([], []), the gate said ''
+E   assert ([], []) == ([['issue', '..._c3/arena'))])
+E     
+E     At index 0 diff: [] != [['issue', 'claim-check', '7']]
+E     Use -v to get more diff
+__ test_companion_mode_runs_one_claim_check[no-claims-place-claimed-allows] ___
+src\hooks\tests\test_delivery_gates.py:1392: in test_companion_mode_runs_one_claim_check
+    assert found == ([CLAIM_CHECK_ARGV], [(COMPANION_LABEL, CLAIM_CHECK_ARGV, arena.resolve())]), (
+E   AssertionError: claimed-allows: (the processes the gate started, the wrapper calls) should be one claim-check, by the companion's wrapper in the arena, in companion mode; started [], found ([], []), the gate said ''
+E   assert ([], []) == ([['issue', '..._c4/arena'))])
+E     
+E     At index 0 diff: [] != [['issue', 'claim-check', '7']]
+E     Use -v to get more diff
+_ test_companion_mode_runs_one_claim_check[no-claims-place-usage-error-allows-with-the-note] _
+src\hooks\tests\test_delivery_gates.py:1392: in test_companion_mode_runs_one_claim_check
+    assert found == ([CLAIM_CHECK_ARGV], [(COMPANION_LABEL, CLAIM_CHECK_ARGV, arena.resolve())]), (
+E   AssertionError: usage-error-allows-with-the-note: (the processes the gate started, the wrapper calls) should be one claim-check, by the companion's wrapper in the arena, in companion mode; started [], found ([], []), the gate said ''
+E   assert ([], []) == ([['issue', '..._c5/arena'))])
+E     
+E     At index 0 diff: [] != [['issue', 'claim-check', '7']]
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_delivery_gates.py::test_companion_mode_runs_one_claim_check[no-claims-place-unclaimed-blocks]
+FAILED src\hooks\tests\test_delivery_gates.py::test_companion_mode_runs_one_claim_check[no-claims-place-claimed-allows]
+FAILED src\hooks\tests\test_delivery_gates.py::test_companion_mode_runs_one_claim_check[no-claims-place-usage-error-allows-with-the-note]
+================ 3 failed, 4 passed, 146 deselected in 19.14s =================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_companion.py -o addopts= -k test_a_gate_started_from_the_target_logs_under_the_companion
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 7 items / 6 deselected / 1 selected
+
+test\e2e_installer\e2e_companion.py F                                    [100%]
+
+================================== FAILURES ===================================
+________ test_a_gate_started_from_the_target_logs_under_the_companion _________
+test\e2e_installer\e2e_companion.py:1590: in test_a_gate_started_from_the_target_logs_under_the_companion
+    assert failures == [], report(failures=failures)
+E   AssertionError: a PreToolUse event through the launcher from target is not recorded; the sequence stopped: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39766\\companion-e2e0\\target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39766/companion-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39766/companion-e2e0/no-excludes', 'worktree', 'add', '--quiet', '-b', 'issue-1-a', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39766/companion-e2e0/target-issue-1-a'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39766\companion-e2e0\target did not end within 60 s
+E     the companion's decision log is not recorded; the sequence stopped: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39766\\companion-e2e0\\target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39766/companion-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39766/companion-e2e0/no-excludes', 'worktree', 'add', '--quiet', '-b', 'issue-1-a', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39766/companion-e2e0/target-issue-1-a'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39766\companion-e2e0\target did not end within 60 s
+E   assert ['a PreToolUs... within 60 s'] == []
+E     
+E     Left contains 2 more items, first extra item: "a PreToolUse event through the launcher from target is not recorded; the sequence stopped: ['git', '-C', 'D:\\\\Users...:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39766\\companion-e2e0\\target did not end within 60 s"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_companion.py::test_a_gate_started_from_the_target_logs_under_the_companion
+================= 1 failed, 6 deselected in 125.27s (0:02:05) =================
+exit=1

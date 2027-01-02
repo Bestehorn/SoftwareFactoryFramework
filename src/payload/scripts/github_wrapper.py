@@ -176,11 +176,11 @@ and list-claims lists the place's claim labels. Before any of them runs, with no
 place whose name does not start with sff-test- is refused, nothing sent; a place that is not <owner>/<name> is refused,
 nothing sent; and the place and then the target are read with repos/get, a place whose id is the target's, or either
 read failing or answering no integer id, refused. Each exits 2 with one line naming the verb and the place. The claim
-check and the list verb read the record too (one git rev-parse process): no record, a committed record, no claims
-place, an unreadable record or claims member and a failing import leave them reading the target. Every other
-subcommand but a tracker verb (below) is classified from its parsed arguments alone, reading no record and starting no
-process; no install_mode.py beside this script, a directory git names no clone for, no record and a committed record
-change nothing.
+check and the list verb read the record too (one git rev-parse process per read; a verb the no-commit refusal also
+judges reads it twice): no record, a committed record, no claims place, an unreadable record or claims member and a
+failing import leave them reading the target. Every other subcommand but a tracker verb (below) is classified from its
+parsed arguments alone, reading no record and starting no process; no install_mode.py beside this script, a directory
+git names no clone for, no record and a committed record change nothing.
 Companion mode (issue #186 design C3): where the no-commit clone's root record also names a companion checkout
 (written by install_mode.py companion bind, read by install_mode's bound_companion), every tracker verb runs its
 committed body on the companion, the <owner>/<name> on github.com that the checkout's origin names, writes included
@@ -196,10 +196,10 @@ refused, nothing sent; a write call whose path values name another repository th
 sent; a companion that is the target by name is refused, nothing sent; then the companion and the target are read with
 repos/get, and equal ids, either read failing or answering no integer id, and a companion answering a full_name its
 origin does not hold are refused. Each exits 2 with one line naming the verb and the companion, never the origin URL.
-A tracker verb reads the mode record (one git rev-parse process) in every install, and in companion mode the
-checkout's top and origin (two more): no install_mode.py, a directory git names no clone for, no record, a committed
-record and no root record leave it on the target; a failing import and an unreadable record refuse a tracker write as
-above and leave a tracker read on the target.
+A tracker verb reads the mode record (one git rev-parse process per read; a verb the no-commit refusal also judges
+reads it twice) in every install, and in companion mode the checkout's top and origin (two more): no install_mode.py,
+a directory git names no clone for, no record, a committed record and no root record leave it on the target; a failing
+import and an unreadable record refuse a tracker write as above and leave a tracker read on the target.
 
 This wrapper is the project's mandated entry point for all GitHub API
 operations (see .kiro/steering/use-git-wrapper-scripts.md). Direct use

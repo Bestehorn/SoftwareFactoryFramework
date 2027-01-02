@@ -239,3 +239,30 @@
 **Evidence:** `qa_log.md` Q001; `docs/findings-ledger.md` row "companion issue reopen".
 **Supersedes:** none
 **Artifacts touched:** docs/findings-ledger.md, decisions/decision-log.md
+
+## DL-029 — 2027-01-02T03:46:32Z — issue-work-orchestrator — phase:PR-CI
+
+**Decision:** PR 235's first run (53242525812) failed one test outside the change, so its failed jobs are re-run with no code change; a second run is the cost chosen.
+**Driver:** 1 failure across 2 jobs (forge, and report, which reads it) → 1 cause: `forge_framework_update_ask.py::test_mode_opens_a_settings_pr`, where GitHub answered HTTP 500 to `POST .../pulls` on the correct ephemeral target; the other 59 forge tests passed, including both companion sessions and three other pull-request creations.
+**Alternatives considered:** resending a failed `POST /pulls` in the transport (by design it resends only an idempotent method answered 502, 503 or 504, and a 500 is not one; a change outside this ask).
+**Evidence:** `src/payload/scripts/github_api/transport.py` `TRANSIENT_STATUSES`; the diff `origin/main...HEAD` touches neither the transport nor `framework_update`; run 53242525812 jobs 164880902549 (forge) and 164884616196 (report).
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-030 — 2027-01-02T05:59:51Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof-gate cycle 1 is REFUTED on F1 and F2 (cycle 1 of 3); both are reworked in tests only: F1 by a word-for-word pin of each tracker site's Companion bound texts, F2 by tests of the three untested `_companion_checkout` except branches, each red on a named mutant.
+**Driver:** `evidence/verify/verifier-report.md` F1 (mutant W3-B left 80 passing), F2 (github_wrapper NotAGitRepositoryError and CompanionRecordError branches, gitlab_wrapper InstallModeError branch).
+**Alternatives considered:** an owner-word check per site (a looser pin; a reworded owner phrase other than "target's" would still pass).
+**Evidence:** `evidence/verify/verifier-report.md`; captures `evidence/verify/cycle1-mutant-w3-b.txt`.
+**Supersedes:** none
+**Artifacts touched:** test/test_companion_texts.py, src/payload/test/test_github_wrapper_companion.py, src/payload/test/test_gitlab_wrapper_companion.py, decisions/decision-log.md
+
+## DL-031 — 2027-01-02T05:59:51Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Diff review iteration 01 is READY on all six lanes (0 A, 0 B); its D items are applied as restatements (design exit code, Operability and Rollback sentences, two docstrings, one rewrap) and its C items and residuals go to the findings ledger; no second review iteration.
+**Driver:** review/<lane>/diff-iteration-01.md for spec-review, devops, best-practice, security, standards and test-architect; `proportionality.md` scope freeze.
+**Alternatives considered:** none
+**Evidence:** `review/review-latest.md` (diff iteration 01); ledger rows "companion filing refusal", "companion claim-check forge", "companion ssh origin", "companion issue numbers", "forge product POST 5xx".
+**Supersedes:** none
+**Artifacts touched:** design.md, docs/findings-ledger.md, src/payload/scripts/github_wrapper.py, src/hooks/gate_filing.py, src/hooks/hooklib.py, review/review-latest.md

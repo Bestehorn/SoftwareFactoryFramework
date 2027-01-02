@@ -1,0 +1,63 @@
+# F.1 step 6: the CI verdict of run 53242525812 on 61d7362
+## command 1
+$ python scripts/github_wrapper.py ci runs --sha 61d73629584a6923b68b5c43a44c55b4a08f2da9   (after attempt 2)
+{"runs": [{"id": 53242525812, "workflow": "ci", "branch": "issue-186-companion-tracker-claims", "head_sha": "61d73629584a6923b68b5c43a44c55b4a08f2da9", "event": "pull_request", "status": "success", "created_at": "2027-01-02T03:32:16Z", "url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53242525812"}], "cut": null}  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py wait-run 53242525812 --timeout-seconds 540   (attempt 1)
+{"run_id": 53242525812, "status": "completed", "conclusion": "failure", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53242525812"}
+wait-exit=10
+
+$ python scripts/github_wrapper.py get-jobs 53242525812   (attempt 1)
+164880902549   completed    failure      forge
+164880902746   completed    success      installer-e2e (ubuntu-latest)
+164880902755   completed    success      forge-gitlab
+164880902756   completed    success      verify (lint)
+164880902766   completed    success      verify (types)
+164880902784   completed    success      installer-e2e (windows-latest)
+164880902804   completed    success      e2e
+164880902820   completed    success      verify (security)
+164880902857   completed    success      verify (tests)
+164884616196   completed    failure      report
+
+$ python scripts/github_wrapper.py get-logs 53242525812   (attempt 1, lines quoted from the complete log)
+verify (tests):                   ====================== 12823 passed in 352.84s (0:05:52) =======================
+e2e:                              test/e2e/e2e_session_hooks.py .                                          [100%]
+e2e:                              ============================== 3 passed in 32.85s ==============================
+installer-e2e (ubuntu-latest):    test/e2e_installer/e2e_companion.py .......                              [ 20%]
+installer-e2e (ubuntu-latest):    ============================= 60 passed in 36.88s ==============================
+installer-e2e (windows-latest):   test\e2e_installer\e2e_companion.py .......                              [ 20%]
+installer-e2e (windows-latest):   ======================= 60 passed in 140.61s (0:02:20) ========================
+forge-gitlab:                     test/forge_gitlab/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request PASSED
+forge-gitlab:                     ======================== 53 passed in 404.48s (0:06:44) ========================
+forge:                            test/forge/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request PASSED
+forge:                            FAILED test/forge/forge_framework_update_ask.py::test_mode_opens_a_settings_pr - AssertionError: machine A's step did not exit 0: exit 1
+forge:                              create-pr exited 1: ERROR: GitHub API POST "https://api.github.com/repos/bestehorn-sff-test/sff-test-20270102033307-083811fa7ed841dbaa7516394981f596/pulls" failed: HTTP 500
+forge:                            =================== 1 failed, 59 passed in 625.53s (0:10:25) ===================
+1 failure across 2 jobs (forge; report reads it) -> 1 root cause: GitHub HTTP 500 on POST /pulls, outside the diff (DL-029)
+
+$ python scripts/github_wrapper.py rerun 53242525812 --failed-only
+Rerun requested for run 53242525812/rerun-failed-jobs
+
+$ python scripts/github_wrapper.py wait-run 53242525812 --timeout-seconds 540   (attempt 2)
+{"run_id": 53242525812, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53242525812"}
+wait-exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53242525812   (attempt 2)
+164885575104   completed    success      forge
+164885576527   completed    success      installer-e2e (ubuntu-latest)
+164885576590   completed    success      forge-gitlab
+164885577156   completed    success      verify (security)
+164885577622   completed    success      verify (tests)
+164885617047   completed    success      installer-e2e (windows-latest)
+164885625534   completed    success      e2e
+164885626104   completed    success      verify (types)
+164885629567   completed    success      verify (lint)
+164888970993   completed    success      report
+
+$ python scripts/github_wrapper.py get-run 53242525812   (attempt 2)
+"head_sha": "61d73629584a6923b68b5c43a44c55b4a08f2da9", "conclusion": "success", "run_attempt": 2  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py get-logs 53242525812   (attempt 2, lines quoted from the complete log)
+forge:                            test/forge/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request
+forge:                            ======================== 60 passed in 599.43s (0:09:59) ========================
+report:                           CHECK SUMMARY - 7 passed, 0 failed, 0 skipped

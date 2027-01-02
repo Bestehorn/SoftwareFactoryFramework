@@ -26,6 +26,11 @@ but those of ``test_pull_request_verbs_address_the_target`` and
 ``test_refused_pull_request_verbs_stay_refused_in_companion_mode`` is red on its exit status, its requests or its log
 line; those two pass before (design § Acceptance Criteria Mapping).
 
+Two rows hold the other branches of design C3 step 2 (UB-1, UB-2): a working directory git names no clone for takes
+the target's route as a committed clone of it does, and a root record naming no usable root when the companion read
+meets it (the product's ``install_mode.Clone.at`` behind a stand-in that rewrites the record first, since
+``_bind_framework_root`` refuses such a record before the route is decided) refuses the verb with the record's message.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_github_wrapper_companion.py`` (no network).
 """
 
@@ -805,12 +810,15 @@ def run_companion_mode(
     target: Repository = UPSTREAM,
     companion: Optional[Companion] = None,
     record: bytes = COMPANION_RECORD,
+    in_a_clone: bool = True,
 ) -> Run:
     """``row`` in companion mode: a ``git init`` target clone whose ``origin`` names ``target``, holding the row's
     files, no credential, the mode record ``record`` and a root record naming the checkout ``companion`` is built as
-    (by default ``o/r``'s), against a host holding ``routes``."""
+    (by default ``o/r``'s), against a host holding ``routes``. ``in_a_clone`` false: the same files in a directory
+    with no ``git init``, whose ``.git`` holds no repository."""
     root = harness.tmp_path / TARGET_DIR
-    git_init(root=root)
+    if in_a_clone:
+        git_init(root=root)
     shape = companion_of(repository=GOLDEN) if companion is None else companion
     checkout = build_companion(place=harness.tmp_path / COMPANION_DIR, companion=shape)
     project = fx.Project(credential=None, config=fx.git_config(origin=target.origin()), files=row.files)
@@ -1534,3 +1542,101 @@ def test_the_committed_start_cases_hold_on_the_companion(case: Any, harness: Har
         if path.startswith(REPOSITORY_PATH_PREFIX) and not path.startswith(f"{GOLDEN.path}/")
     ]
     assert elsewhere == [], f"a start sent to another repository than the companion: {outcome_of(run=run)}"
+
+
+# --- UB-1, UB-2: design C3 step 2's other branches (no clone; a root record naming no usable root) ------------------
+
+INSTALL_MODE_MODULE = "install_mode"
+INSTALL_MODE_SCRIPT = SCRIPTS_DIR / f"{INSTALL_MODE_MODULE}.py"
+#: The attribute of `install_mode.Clone` a row replaces: the first step of the companion read (`_companion_checkout`).
+CLONE_AT = "at"
+#: The directories git searches no higher than, set to `tmp_path` as `test_install_mode.py` sets it.
+CEILING_VARIABLE = "GIT_CEILING_DIRECTORIES"
+#: The directory a root record names once it names no usable root: nothing creates it.
+REMOVED_DIR = "removed"
+#: `framework_settings.framework_roots`'s refusal of a root record naming no usable root (`MESSAGE_ROOT_NOT_USABLE`),
+#: the message `_bind_framework_root` logs and `install_mode.CompanionRecordError` carries; `{record}` the record.
+ROOT_NOT_USABLE_LINE = (
+    "{record}: the framework root {root} is not a directory named by an absolute path with no part ending in a space "
+    "or a period"
+)
+#: A tracker read and a tracker write.
+READ_AND_WRITE = (pytest.param(GET_ISSUE, id="get-issue"), pytest.param(COMMENT_ISSUE, id="comment-issue"))
+
+
+def product_install_mode(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The ``install_mode`` the entry script imports (``_install_mode_module``: ``import install_mode`` from its own
+    directory), asserted to be the product script and kept in ``sys.modules`` until the test ends, as
+    ``test_run_checks.install_clone_stand_in`` keeps it."""
+    monkeypatch.syspath_prepend(path=str(SCRIPTS_DIR))
+    module = importlib.import_module(name=INSTALL_MODE_MODULE)
+    location = Path(str(module.__file__)).resolve()
+    assert location == INSTALL_MODE_SCRIPT.resolve(), f"`import {INSTALL_MODE_MODULE}` loads {location}"
+    monkeypatch.setitem(dic=sys.modules, name=INSTALL_MODE_MODULE, value=module)
+    return module
+
+
+def unusable_after_the_bind(*, monkeypatch: pytest.MonkeyPatch, removed: Path) -> None:
+    """For the rest of the test, the companion read meets a root record naming ``removed``, no directory: the stand-in
+    for ``install_mode.Clone.at`` rewrites the working directory's root record to name it, as ``root_record`` writes
+    one, and then answers as the product's ``Clone.at``. ``main`` runs ``_bind_framework_root`` on the same record
+    first and refuses one naming no usable root there (spec review C4), so ``_companion_checkout`` meets such a
+    record only where it is replaced between the two reads: this is that record."""
+    install_mode = product_install_mode(monkeypatch=monkeypatch)
+    product_clone_at = install_mode.Clone.at
+
+    def clone_at(cls: type, *, root: Path) -> Any:
+        del cls  # the product's Clone.at is bound to the class already
+        (root / GIT_DIR_NAME / ROOT_RECORD_FILENAME).write_bytes(data=root_record(checkout=removed))
+        return product_clone_at(root=root)
+
+    monkeypatch.setattr(target=install_mode.Clone, name=CLONE_AT, value=classmethod(clone_at))
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=READ_AND_WRITE)
+def test_a_tracker_verb_outside_a_clone_takes_the_target_route(row: Row, harness: Harness) -> None:
+    """UB-1, UB-2 (design C3 step 2: no clone is step 1's route): in a working directory git names no clone for, its
+    ``.git`` holding the ``config`` naming the target ``upstream/project``, the mode record and a root record naming
+    the companion ``o/r``'s checkout but no repository (``GIT_CEILING_DIRECTORIES`` keeps git inside ``tmp_path``), a
+    tracker read and a tracker write exit, print and send exactly what a committed clone of the target does: no
+    identity read, nothing to the companion, the write not refused. An ``install_mode`` error that ``main`` lets
+    escape fails the row on its assertion."""
+    harness.monkeypatch.setenv(name=CEILING_VARIABLE, value=str(harness.tmp_path))
+    install_mode = product_install_mode(monkeypatch=harness.monkeypatch)
+    resolved = row.resolved()
+    routes = tracker_routes(routes=resolved.routes)
+    control = run_control(harness=harness, row=resolved, origin=UPSTREAM.origin(), routes=routes)
+    assert_the_control_ran(control=control)
+
+    try:
+        run = run_companion_mode(harness=harness, row=resolved, routes=routes, in_a_clone=False)
+    except install_mode.InstallModeError as error:
+        raise AssertionError(f"main let {type(error).__name__} escape: {error}") from error
+
+    with pytest.raises(expected_exception=install_mode.NotAGitRepositoryError):
+        install_mode.Clone.at(root=run.root)
+    assert run.exit_code == control.exit_code, f"not the control's exit code: {compared(run=run, control=control)}"
+    assert request_keys(requests=run.requests) == request_keys(requests=control.requests), (
+        f"not the control's requests: {compared(run=run, control=control)}"
+    )
+    assert run.stdout == control.stdout, f"not the control's output: {compared(run=run, control=control)}"
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=READ_AND_WRITE)
+def test_an_unusable_root_record_refuses_a_tracker_read_and_write(row: Row, harness: Harness) -> None:
+    """UB-1, UB-2 (design C3 step 2, § Error handling: a root record naming no usable root gets today's
+    ``_bind_framework_root`` line): where the companion read meets a root record naming no usable root
+    (``unusable_after_the_bind``), a tracker read and a tracker write exit 2 with one log record, the record's
+    ``CompanionRecordError`` message naming the record and the root it holds, and send nothing."""
+    removed = harness.tmp_path / REMOVED_DIR
+    unusable_after_the_bind(monkeypatch=harness.monkeypatch, removed=removed)
+    resolved = row.resolved()
+
+    run = run_companion_mode(harness=harness, row=resolved, routes=tracker_routes(routes=resolved.routes))
+
+    assert_sent_nothing(run=run)
+    record = run.root / GIT_DIR_NAME / ROOT_RECORD_FILENAME
+    named = removed.resolve().as_posix()
+    assert_one_line(
+        run=run, expected={ROOT_NOT_USABLE_LINE.format(record=text, root=named) for text in path_texts(path=record)}
+    )

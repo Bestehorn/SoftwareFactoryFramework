@@ -263,3 +263,10 @@ deleted from git; what changes is what a session loads.
 | 2027-01-02 | pre-promotion claims | A run claimed before the promotion, or a teammate not yet promoted, numbers X on the target | issue-186 design.md Residuals | outside the frozen scope | open |
 | 2027-01-02 | companion runtime copy | No step refreshes the companion checkout's runtime copy | issue-186 design.md Residuals | outside the frozen scope | open |
 | 2027-01-02 | companion former name | A former name another repository claims while the checkout's origin names it takes the companion's writes | issue-186 design.md Residuals | outside the frozen scope | open |
+| 2027-01-02 | companion filing refusal | In companion mode the filing gate's refusal of a gh/glab create names no wrapper create on the companion | issue-186 diff review spec-review C1 | AC-4.2 fixes the refusal text | open |
+| 2027-01-02 | companion claim-check forge | Only unit tests prove the claim gate's exit-0 and exit-3 verdicts against a companion | issue-186 diff review devops C2 | AC-9.1 runs the claim, not the check | open |
+| 2027-01-02 | companion ssh origin | A companion origin on ssh.github.com:443 is refused, nothing sent: only the github.com host is read | issue-186 diff review best-practice BP-C1 | a safe refusal; out of scope | open |
+| 2027-01-02 | companion issue numbers | In companion mode an issue verb given a target PR number addresses the companion's item of that number | issue-186 diff review best-practice BP-C2 | no client text does it | open |
+| 2027-01-02 | forge product POST 5xx | GitHub 500 on mode auto's create-pr failed forge_framework_update_ask; #215's recovery covers fixtures only | run 53242525812 att 1; issue-186 DL-029 | one observation; see #215 DL-001 | open |
+| 2027-01-02 | forge fixtures | supersedes the 2026-12-31 row: create_ephemeral's POST answered HTTP 500 and failed the e2e job | run 53257777794 att 1; issue-229 DL-023 | one issue with the create-pr 500 | promoted #236 |
+| 2027-01-02 | forge product POST 5xx | supersedes the 2027-01-02 open row of this subject | issue 236 | two observed 5xx POST failures, one root cause | promoted #236 |

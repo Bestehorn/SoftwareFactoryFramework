@@ -32,6 +32,11 @@ Red before C4: every row but ``test_pull_request_verbs_address_the_target`` and
 ``test_refused_pull_request_verbs_stay_refused_in_companion_mode``, which pass before, fails on its exit code, its
 requests or its log record (today a tracker read goes to the target and a tracker write gets the no-commit line).
 
+``test_an_unusable_root_record_refuses_a_tracker_read_and_write`` holds design C4 step 2's raise of any other
+``install_mode`` error: a root record naming no usable root when the companion read meets it (the product's
+``install_mode.Clone.at`` behind a stand-in that rewrites the record first, since ``_bind_framework_root`` refuses such
+a record before the route is decided) exits 1 with the record's message and nothing sent.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_companion.py`` (needs git on PATH; no network).
 """
 
@@ -926,10 +931,13 @@ def assert_as_committed(*, run: Run, control: Run, exit_code: int, companion: st
     assert naming_project(requests=run.requests[len(identity) :], project=TARGET_PATH) == [], outcome_of(run=run)
 
 
-def assert_refused(*, run: Run, texts: Sequence[str], requests: Sequence[Tuple[str, str]] = ()) -> None:
-    """Design § Error handling: exit 2, exactly ``requests`` sent (none unless given), no steward, nothing printed, and
-    exactly one log record holding every one of ``texts``; no log record holds the token."""
-    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+def assert_refused(
+    *, run: Run, texts: Sequence[str], requests: Sequence[Tuple[str, str]] = (), exit_code: int = EXIT_REFUSED
+) -> None:
+    """Design § Error handling: exit ``exit_code`` (2 unless given), exactly ``requests`` sent (none unless given), no
+    steward, nothing printed, and exactly one log record holding every one of ``texts``; no log record holds the
+    token."""
+    assert run.exit_code == exit_code, outcome_of(run=run)
     assert sent(run=run) == list(requests), f"the requests sent: {outcome_of(run=run)}"
     assert run.steward_calls == (), f"a refusal started the steward: {outcome_of(run=run)}"
     assert run.stdout == "", outcome_of(run=run)
@@ -1603,3 +1611,65 @@ def test_refused_pull_request_verbs_stay_refused_in_companion_mode(
     run = world.bound(argv=argv, answers=identity_answers(), record=record)
 
     assert_refused(run=run, texts=(verb_words(argv=argv), *phrases, world.shown_record))
+
+
+# --- UB-1, UB-2: design C4 step 2's raise (any other install_mode error) ------------------------------------------
+
+SCRIPTS_DIR = HERE.parent / "scripts"
+INSTALL_MODE_MODULE = "install_mode"
+INSTALL_MODE_SCRIPT = SCRIPTS_DIR / f"{INSTALL_MODE_MODULE}.py"
+#: The attribute of `install_mode.Clone` the row replaces: the first step of the companion read (`_companion_checkout`).
+CLONE_AT = "at"
+#: The directory a root record names once it names no usable root: nothing creates it.
+REMOVED_DIR = "removed"
+#: The parts of `framework_settings.framework_roots`'s refusal of a root record naming no usable root,
+#: `<record>: the framework root <root> <MESSAGE_ROOT_NOT_USABLE>`: the message `_bind_framework_root` raises and
+#: `install_mode.CompanionRecordError` carries.
+PHRASE_FRAMEWORK_ROOT = "the framework root"
+PHRASE_ROOT_NOT_USABLE = "is not a directory named by an absolute path with no part ending in a space or a period"
+
+
+def product_install_mode(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The ``install_mode`` the entry script imports (``_install_mode_module``: ``import install_mode`` from its own
+    directory), asserted to be the product script and kept in ``sys.modules`` until the test ends, as
+    ``test_run_checks.install_clone_stand_in`` keeps it."""
+    monkeypatch.syspath_prepend(path=str(SCRIPTS_DIR))
+    module = importlib.import_module(name=INSTALL_MODE_MODULE)
+    location = Path(str(module.__file__)).resolve()
+    assert location == INSTALL_MODE_SCRIPT.resolve(), f"`import {INSTALL_MODE_MODULE}` loads {location}"
+    monkeypatch.setitem(dic=sys.modules, name=INSTALL_MODE_MODULE, value=module)
+    return module
+
+
+def unusable_after_the_bind(*, monkeypatch: pytest.MonkeyPatch, removed: Path) -> None:
+    """For the rest of the test, the companion read meets a root record naming ``removed``, no directory: the stand-in
+    for ``install_mode.Clone.at`` rewrites the working directory's root record to name it (``write_root_record``) and
+    then answers as the product's ``Clone.at``. ``_run`` runs ``_bind_framework_root`` on the same record first and
+    refuses one naming no usable root there, so ``_companion_checkout`` meets such a record only where it is replaced
+    between the two reads: this is that record."""
+    install_mode = product_install_mode(monkeypatch=monkeypatch)
+    product_clone_at = install_mode.Clone.at
+
+    def clone_at(cls: type, *, root: Path) -> Any:
+        del cls  # the product's Clone.at is bound to the class already
+        write_root_record(clone=root, checkout=removed)
+        return product_clone_at(root=root)
+
+    monkeypatch.setattr(target=install_mode.Clone, name=CLONE_AT, value=classmethod(clone_at))
+
+
+@pytest.mark.parametrize(argnames="verb", argvalues=CASE_VERBS)
+def test_an_unusable_root_record_refuses_a_tracker_read_and_write(verb: TrackerVerb, world: World) -> None:
+    """UB-1, UB-2 (design C4 step 2: any other ``install_mode`` error, a root record naming no usable root among them,
+    raises ``GitLabAPIError`` with its message; § Error handling: GitLab exits 1, as today): where the companion read
+    meets a root record naming no usable root (``unusable_after_the_bind``), a tracker read and a tracker write exit 1
+    (``_report``) with nothing sent and one log record, the record's ``CompanionRecordError`` message naming the record
+    and the root it holds."""
+    removed = world.base / REMOVED_DIR
+    unusable_after_the_bind(monkeypatch=world.monkeypatch, removed=removed)
+
+    run = world.bound(argv=verb.argv, answers=identity_answers())
+
+    record = world.target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    texts = (shown(checkout=record), PHRASE_FRAMEWORK_ROOT, removed.resolve().as_posix(), PHRASE_ROOT_NOT_USABLE)
+    assert_refused(run=run, texts=texts, exit_code=EXIT_API_ERROR)

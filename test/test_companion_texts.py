@@ -45,7 +45,7 @@ The oracles of design D9 and D10, a parametrized test taking one row per section
   ``## DOCUMENT``; the conductor's ``# Conventions``; the auto-work ``- Commit the reviewed spec artifacts`` bullet.
   Today's text, the branch taken on exit 10, is pinned by ``test/test_remote_sync_texts.py``.
 
-Issue #186 adds five tests, from design C7 and the AC-4.1, AC-6.1 and AC-7.1 to AC-7.3 rows of its § Correctness
+Issue #186 adds six tests, from design C7 and the AC-4.1, AC-6.1 and AC-7.1 to AC-7.3 rows of its § Correctness
 Properties:
 
 - ``test_the_companion_issue_closes_at_the_end_state`` (AC-6.1, provisional while Q001 is unanswered): at each of four
@@ -77,6 +77,11 @@ Properties:
   <run id>`` with the site's issue letter; at the orchestrator, auto-work and close-session ``open issues``; at
   work-issue and the orchestrator ``issue-intake-agent``; at work-issue the ``Target:`` line and both forges' read
   records, ``call issues/get`` and ``call plan#retrieve-a-project-issue``.
+- ``test_the_companion_tracker_sites_keep_their_reviewed_text`` (AC-7.1, UB-2, UB-6): for every place of every row
+  above, the place's Companion bound texts, each folded with its backticks kept, are word for word the ones reviewed
+  against design C7 (``TRACKER_SITE_BOUND_TEXTS``, one ``*_BOUND`` constant per text), so a rewording that keeps every
+  phrase of a row but runs a step on the target's tracker, or negates it, fails, naming the place and the first
+  sentence where the two texts part.
 - ``test_the_pull_request_body_names_the_target_item`` (AC-7.2): a sentence of the Companion bound text of the
   work-issue block and of the orchestrator section says ``Refs <target item URL>``, and none says ``Refs #`` but right
   after "in place of", C7's words for the reference the URL replaces.
@@ -651,6 +656,71 @@ CLOSE_SESSION_STEP_2_UNBOUND = "- Step 2 reads nothing; its row says `no-commit:
 CLOSE_SESSION_STEP_7_UNBOUND = (
     "- Step 7 comments on nothing and closes nothing; its row is \N{WHITE HEAVY CHECK MARK} `no-commit: nothing "
     "written to the tracker`."
+)
+
+# AC-7.1, UB-2, UB-6: each AC-7.1 place's Companion bound text (`_companion_bound_texts`), folded with its backticks
+# kept, as reviewed against design C7. The site rows sample phrases, and a rewording that keeps each phrase but names
+# the target's tracker passes them (the verifier's mutant W3-B); these pin the words, and with them whose tracker each
+# step runs on.
+WORK_ISSUE_BLOCK_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): every tracker step a committed "
+    "install runs on issue X runs on companion issue X through the wrapper, and each sub-bullet below takes the place "
+    "of what the bullets above state for its step. - Step 1 reads companion issue X as written, and X's target item, "
+    "its URL from X's `Target:` line, with a `call` of a read record whose `--path` values name the target: GitHub "
+    "`call issues/get` (`owner`, `repo`, `issue_number`) or `get-pr <n>`, GitLab `call plan#retrieve-a-project-issue` "
+    "(`id`, `issue_iid`) or `mr get <iid>`. X with no `Target:` line, or whose `Target:` URL names no issue or pull "
+    "request of the target, has no target item: Step 1 reads none and Step 7's body carries no `Refs` line. - The "
+    "claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on companion "
+    "issue X, whatever `get --claims` prints, and a refused start releases the lock. It is released with "
+    "`release-issue <X> --run-id <run id>` (GitLab `issue release <X> --run-id <run id>`) right before the lock is "
+    "removed, and Step 3's gate checks that claim. - Steps 4 to 7 put the labels, the phase notes, every question and "
+    "answer, DOCUMENT's writeup and the checklist ticks on companion issue X, and a defect goes to "
+    "`issue-intake-agent`, with X's `Target:` URL where X has one, which files on the companion. - Step 7's body "
+    "names X's target item with `Refs <target item URL>` in place of `Refs #X`, and names no companion issue. - At "
+    "the end-state row the session comments on companion issue X with the pull request's URL, then closes X. - The "
+    "escalation comments on companion issue X."
+)
+ORCHESTRATOR_NO_COMMIT_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the work-issue block's Companion "
+    "bound bullet applies to every phase, and each sub-bullet below takes the place of what the bullets above state "
+    "for its phase. - LOAD_ISSUES and SELECT read the companion's open issues. SELECT step 4 claims with `start-issue "
+    "<N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) as a committed install claims, and the claim "
+    "is released with `release-issue <N> --run-id <run id>` (GitLab `issue release <N> --run-id <run id>`) right "
+    "before the lock is removed. - CLASSIFY, FIX and DOCUMENT put their questions, notes and ticks on companion issue "
+    "N, and discipline C files through `issue-intake-agent`, with N's `Target:` URL where N has one. - PR step 4 uses "
+    "the work-issue block's body, `Refs <target item URL>` in place of `Refs #X`. - At the end-state row the session "
+    "comments on companion issue N with the pull request's URL, then closes N."
+)
+NON_NEGOTIABLE_3_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is the lock and then "
+    "`start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) on companion issue N, whatever "
+    "`get --claims` prints, and the backlog is the companion's open issues."
+)
+LIVE_UPDATES_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the notes, questions and answers "
+    "go on companion issue N."
+)
+AMBIGUOUS_DROP_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the specifics and the question "
+    "are commented on companion issue N, and the claim is released with `release-issue <N> --run-id <run id>` (GitLab "
+    "`issue release <N> --run-id <run id>`) right before the lock is dropped."
+)
+RESUME_STEP_5_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is re-claimed on "
+    "companion issue N with `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`), the "
+    "claiming run's `RUN_ID:` as `<run id>`, and nothing is re-enqueued."
+)
+DEFINITION_OF_DONE_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session "
+    "comments on companion issue N with the pull request's URL, then closes N."
+)
+CLOSE_SESSION_STEP_2_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads the companion's open "
+    "issues as written."
+)
+CLOSE_SESSION_STEP_7_BOUND = (
+    "**Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N of the run: at "
+    "the end-state row the session comments on companion issue N with the pull request's URL, then closes N."
 )
 
 
@@ -1428,6 +1498,52 @@ def test_the_companion_tracker_at_each_site(row: SiteRow) -> None:
     assert not gaps, (
         f"{AC_7_1}, {UB_2}, {UB_6}: {row.where} does not run its tracker steps on the companion as design C7 states:\n"
         + LINE_FEED.join(gaps)
+    )
+
+
+# Each AC-7.1 place's reviewed Companion bound texts, in their order, and every place of every site row.
+TRACKER_SITE_BOUND_TEXTS = {
+    WORK_ISSUE_NO_COMMIT_BLOCK: (WORK_ISSUE_BLOCK_BOUND,),
+    ORCHESTRATOR_NO_COMMIT: (ORCHESTRATOR_NO_COMMIT_BOUND,),
+    AUTO_WORK_NON_NEGOTIABLE_3: (NON_NEGOTIABLE_3_BOUND,),
+    AUTO_WORK_LIVE_UPDATES: (LIVE_UPDATES_BOUND,),
+    AUTO_WORK_AMBIGUOUS_DROP: (AMBIGUOUS_DROP_BOUND,),
+    CONTINUE_WORK_STEP_5: (RESUME_STEP_5_BOUND,),
+    CONTINUE_WORK_DONE: (DEFINITION_OF_DONE_BOUND,),
+    CLOSE_SESSION_STEP_2_BULLET: (CLOSE_SESSION_STEP_2_BOUND,),
+    CLOSE_SESSION_STEP_7_BULLET: (CLOSE_SESSION_STEP_7_BOUND,),
+}
+TRACKER_SITE_PLACES = tuple(place for row in TRACKER_SITE_ROWS for place in row.places)
+
+
+def _reviewed_bound_text_gaps(*, section: Section) -> list[str]:
+    """The gap lines, empty when the Companion bound texts of the place ``section``, each folded with its backticks
+    kept, are word for word the reviewed ones of ``TRACKER_SITE_BOUND_TEXTS``, else naming the first sentence where
+    the two part."""
+    reviewed = TRACKER_SITE_BOUND_TEXTS.get(section)
+    if reviewed is None:
+        return ["no reviewed Companion bound text is pinned for it in TRACKER_SITE_BOUND_TEXTS"]
+    found = tuple(_folded(text=bound) for bound in _companion_bound_texts(text=section.found()))
+    if found == reviewed:
+        return []
+    reviewed_sentence, found_sentence = _first_differing_sentences(kept=BLANK.join(reviewed), found=BLANK.join(found))
+    return [
+        f"its {len(found)} Companion bound texts are not the {len(reviewed)} reviewed against design C7 "
+        "(TRACKER_SITE_BOUND_TEXTS)",
+        f"first differing sentence, reviewed: {reviewed_sentence!r}",
+        f"first differing sentence, found:    {found_sentence!r}",
+    ]
+
+
+@pytest.mark.parametrize(
+    argnames="place", argvalues=TRACKER_SITE_PLACES, ids=[place.section.where for place in TRACKER_SITE_PLACES]
+)
+def test_the_companion_tracker_sites_keep_their_reviewed_text(place: Place) -> None:
+    gaps = _reviewed_bound_text_gaps(section=place.section)
+    assert not gaps, (
+        f"{AC_7_1}, {UB_2}, {UB_6}: {place.section.where}: its Companion bound text, which names whose tracker each "
+        "step runs on, is not the text reviewed against design C7; re-review the change against design C7 and update "
+        "TRACKER_SITE_BOUND_TEXTS:\n" + LINE_FEED.join(gaps)
     )
 
 

@@ -9,9 +9,8 @@ and `no_commit_install`, issue #172 design C1; `recorded_claims_place`, the team
 C2). Together they tell companion mode (`companion_mode`, issue #186 design C2): a no-commit install whose root
 record names a usable root, the companion checkout `install_mode.py companion bind` recorded. Each record has readers
 outside the hook runtime that carry their own copy of its reading; the section of each names them and the test that
-holds this copy to their answers. In a
-no-commit install the SESSION verdict also closes an issue row at `NO_COMMIT_END_STATE` (`session_verdict_problems`
-with `no_commit`, design C4).
+holds this copy to their answers. In a no-commit install the SESSION verdict also closes an issue row at
+`NO_COMMIT_END_STATE` (`session_verdict_problems` with `no_commit`, design C4).
 
 WHY PYTHON. The hooks were bash. Registered in exec form (`"command": "bash"`), the harness resolved `bash`
 on the Windows PATH and found the WSL launcher alias, so on hosts without a WSL distribution every hook

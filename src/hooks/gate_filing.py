@@ -870,8 +870,9 @@ def _refusal(*, missing: Sequence[str], rule: str) -> lib.Decision:
 
 
 def _no_commit_refusal(*, rule: str) -> lib.Decision:
-    """The block of every create call in a no-commit install, whatever its provenance lines (issue #172 AC-1.3), but
-    of a command whose create calls file on the companion (`_files_on_the_companion`, issue #186 AC-4.2)."""
+    """The block of every create call in a no-commit install, whatever its provenance lines (issue #172 AC-1.3); `run`
+    does not return it for a command whose create calls all file on the companion (`_files_on_the_companion`, issue
+    #186 AC-4.2)."""
     return lib.block(
         f"BLOCKED by {HOOK}: this clone is a no-commit install, so nothing is filed on the target's tracker.\n"
         f"Of the fix-first evaluation ({rule}) two routes are left:\n"

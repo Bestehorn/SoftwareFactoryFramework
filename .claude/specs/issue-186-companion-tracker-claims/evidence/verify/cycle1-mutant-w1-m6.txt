@@ -1,0 +1,35 @@
+# mutant W1-M6: close-session.md's AC-6.1 sentence says the companion issue is left open instead of closed
+diff --git a/clients/claude/commands/close-session.md b/clients/claude/commands/close-session.md
+index d8620eb..73284c0 100644
+--- a/clients/claude/commands/close-session.md
++++ b/clients/claude/commands/close-session.md
+@@ -51,7 +51,7 @@ replace the parts of the steps they name; every other part reads as written:
+ - Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
+   - **Companion bound** (`python scripts/install_mode.py companion show` exits 0), for each issue N
+     of the run: at the end-state row the session comments on companion issue N with the pull
+-    request's URL, then closes N.
++    request's URL, then leaves N open.
+ 
+ **Read `.claude/docs/run-identity.md` BEFORE this run's first state write.** It is the
+ binding contract for run identity, the seeded fields, the release vocabulary, and the gate
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py -k companion_issue_closes_at_the_end_state
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 38 items / 34 deselected / 4 selected
+
+test\test_companion_texts.py ...F                                        [100%]
+
+================================== FAILURES ===================================
+_ test_the_companion_issue_closes_at_the_end_state[clients/claude/commands/close-session.md no-commit block Step 7] _
+test\test_companion_texts.py:1365: in test_the_companion_issue_closes_at_the_end_state
+    assert not gaps, (
+E   AssertionError: AC-6.1 (provisional, Q001): clients/claude/commands/close-session.md no-commit block Step 7 does not close the companion issue at the end state as design C7 states:
+E     no sentence of its Companion bound text holds "at the end-state row the session comments on companion issue N with the pull request's URL, then closes N" as a whole clause, from its start or a punctuation mark to the sentence's end; its sentences are ["**Companion bound** (python scripts/install_mode.py companion show exits 0), for each issue N of the run: at the end-state row the session comments on companion issue N with the pull request's URL, then leaves N open."]
+E   assert not ['no sentence of its Companion bound text holds "at the end-state row the session comments on companion issue N with t...n: at the end-state row the session comments on companion issue N with the pull request\'s URL, then leaves N open."]']
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_the_companion_issue_closes_at_the_end_state[clients/claude/commands/close-session.md no-commit block Step 7]
+================= 1 failed, 3 passed, 34 deselected in 0.84s ==================
+exit=1

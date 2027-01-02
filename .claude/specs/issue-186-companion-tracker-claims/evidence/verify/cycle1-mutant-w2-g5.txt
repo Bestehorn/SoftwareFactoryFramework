@@ -1,0 +1,462 @@
+# mutant W2-G5: gitlab_wrapper._compare_with_target accepts any path_with_namespace the companion answers (DL-012 check removed)
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..62268d6 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -1049,7 +1049,7 @@ def _compare_with_target(*, transport: Transport, companion: str, target: Any, c
+         if companion_id == target_id:
+             raise GitLabNoCommitRefusedError(message=same)
+         name = answer.get(issue.FIELD_PATH_WITH_NAMESPACE)
+-        if isinstance(name, str) and name.casefold() == companion.casefold():
++        if True:
+             return
+         field = issue.FIELD_PATH_WITH_NAMESPACE
+         problem = NAME_NOT_HELD.format(name=name) if isinstance(name, str) else NO_STRING_NAME.format(field=field)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k uncompared_companion
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 364 items / 220 deselected / 144 selected
+
+src\payload\test\test_gitlab_wrapper_companion.py ......FF......FF...... [ 15%]
+FF......FF......FF......FF......FF......FF......FF......FF......FF...... [ 65%]
+FF......FF......FF......FF......FF......FF......FF                       [100%]
+
+================================== FAILURES ===================================
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-list-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues?per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/.../projects/group%2Fsff-test-companion/issues?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues?per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-list-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues?per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/.../projects/group%2Fsff-test-companion/issues?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues?per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-show-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-show-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-search-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/search?scope=issues&search=parser&search_type=basic&per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/search?scope=issues&search=parser&search_type=basic&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...cope=issues&search=parser&search_type=basic&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/search?scope=issues&search=parser&search_type=basic&per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-search-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/search?scope=issues&search=parser&search_type=basic&per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/search?scope=issues&search=parser&search_type=basic&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...cope=issues&search=parser&search_type=basic&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/search?scope=issues&search=parser&search_type=basic&per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-create-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...le.com/api/v4/projects/group%2Fsff-test-companion/issues answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-create-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...le.com/api/v4/projects/group%2Fsff-test-companion/issues answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-comment-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-comment-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-start-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-start-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-release-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/sff-claim-7?include_ancestor_groups=false']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...mpanion/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-release-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/sff-claim-7?include_ancestor_groups=false']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...mpanion/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/sff-claim-7?include_ancestor_groups=false answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-claim-check-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-claim-check-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-claims-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-claims-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...ude_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?include_ancestor_groups=false&search=sff-claim-&per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-add-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-add-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-remove-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-remove-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-assign-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/user']; steward []; logged ['GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...), messages=('GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-assign-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/user']; steward []; logged ['GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...), messages=('GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/user answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-close-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-close-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 PUT https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-reopen-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[issue-reopen-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[label-list-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/.../projects/group%2Fsff-test-companion/labels?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[label-list-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?per_page=100']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/.../projects/group%2Fsff-test-companion/labels?per_page=100 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels?per_page=100 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[label-create-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/blocked']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/blocked answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/labels/blocked answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/blocked answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[label-create-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/blocked']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/blocked answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/labels/blocked answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/labels/blocked answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-read-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-read-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7']; steward []; logged ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/....com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7 answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-write-the-companion-answers-a-path-its-origin-does-not-hold] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+_ test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-write-the-companion-answers-no-string-path] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1391: in test_an_uncompared_companion_refuses_every_tracker_verb
+    assert_refused(run=run, texts=texts, requests=identity_requests()[:reads])
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:932: in assert_refused
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+E   AssertionError: exit 1; stdout ''; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion', 'GET https://gitlab.example.com/api/v4/projects/group%2Ftarget', 'POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes']; steward []; logged ['POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}']
+E   assert 1 == 2
+E    +  where 1 = Run(exit_code=1, stdout='', stderr='', requests=(RecordedRequest(method='GET', url='https://gitlab.example.com/api/v4/...pi/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden', '{"message": "403 Forbidden"}')).exit_code
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 POST https://gitlab.example.com/api/v4/projects/group%2Fsff-test-companion/issues/7/notes answered 403: 403 Forbidden
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1125 {"message": "403 Forbidden"}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-list-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-list-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-show-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-show-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-search-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-search-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-create-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-create-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-comment-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-comment-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-start-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-start-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-release-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-release-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-claim-check-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-claim-check-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-claims-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-claims-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-add-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-add-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-remove-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-label-remove-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-assign-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-assign-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-close-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-close-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-reopen-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[issue-reopen-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[label-list-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[label-list-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[label-create-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[label-create-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-read-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-read-the-companion-answers-no-string-path]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-write-the-companion-answers-a-path-its-origin-does-not-hold]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_uncompared_companion_refuses_every_tracker_verb[call-tracker-write-the-companion-answers-no-string-path]
+========= 36 failed, 108 passed, 220 deselected in 163.87s (0:02:43) ==========
+exit=1
