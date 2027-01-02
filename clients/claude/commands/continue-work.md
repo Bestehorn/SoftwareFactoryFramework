@@ -101,6 +101,10 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    that claims place under the claiming run's id, and it is released with
    `release-issue <N> --run-id <run id>` / `issue release <iid> --run-id <run id>` (the claiming
    run's `RUN_ID:` as `<run id>`) right before the issue's local lock is removed.
+   **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the claim is
+   re-claimed on companion issue N with `start-issue <N> --run-id <run id>` (GitLab
+   `issue start <N> --run-id <run id>`), the claiming run's `RUN_ID:` as `<run id>`, and nothing
+   is re-enqueued.
 
 **Re-apply the session title once** (Claude desktop app; `.claude/docs/session-title.md` is the rule): from the
 reconciled state — the subject from `SESSION_ISSUES` (or `MODE`, or `CURRENT_SPEC`), the activity from `Phase` in

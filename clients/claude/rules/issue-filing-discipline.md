@@ -80,7 +80,12 @@ with "do not file it".
 --finding F --evidence E --why W [--status open]` — never by editing the file — and committed in
 the change they came from, before its push, never as a ledger-only PR; in a no-commit install
 the `issue-filing-gate` gate refuses every create, and with no companion bound a row stays
-uncommitted in the hidden ledger. A row is one line of at most 240 bytes: a POINTER, never the
+uncommitted in the hidden ledger. **Companion bound**
+(`python scripts/install_mode.py companion show` exits 0), the companion's tracker is the
+record: claims, notes, questions and answers, checklists, filing and closing run on the
+companion's issues through the wrapper as in a committed install (the `issue-filing-gate`
+gate judges a wrapper create by its provenance lines), and the target takes only the pull
+request. A row is one line of at most 240 bytes: a POINTER, never the
 analysis. The analysis lives in the decision log or the issue, and the row names where; the
 tool rejects an oversize row (exit 2) and creates the file on first use. `Status` is `open`,
 `promoted #N` or `enforced <path>` (a test, hook or rule line).

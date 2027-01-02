@@ -37,6 +37,8 @@ run state, your scope is the current working tree.
 replace the parts of the steps they name; every other part reads as written:
 - Step 1's done is the end state, `pull request open — target CI green`.
 - Step 2 reads nothing; its row says `no-commit: the tracker list is the maintainers'`.
+  - **Companion bound** (`python scripts/install_mode.py companion show` exits 0): Step 2 reads
+    the companion's open issues as written.
 - Step 3 runs no `framework_update_issue.py file`.
 - Step 4's remedy for an unignored never-commit file is `python scripts/install_mode.py exclude <entry>`.
 - Step 6 keeps what work-issue's close-out keeps — the worktree, the local branch, the remote branch

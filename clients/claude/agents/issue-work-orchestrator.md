@@ -293,8 +293,17 @@ committed install none of it applies, and every phase reads as written.
   `Status: COMPLETED`; a loop marks X `pull request open` in `issue_queue.md` and continues at refresh → LOAD_ISSUES.
 - QUEUE, HAND_OFF, MERGE_CLEANUP and RESOLVE are not run. Each no-commit issue's close-out keeps its worktree, branch,
   remote branch where one exists and lock, and pushes nothing.
-- **Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session
-  comments on companion issue N with the pull request's URL, then closes N.
+- **Companion bound** (`python scripts/install_mode.py companion show` exits 0): the work-issue block's Companion bound
+  bullet applies to every phase, and each sub-bullet below takes the place of what the bullets above state for its
+  phase.
+  - LOAD_ISSUES and SELECT read the companion's open issues. SELECT step 4 claims with
+    `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`) as a committed install claims,
+    and the claim is released with `release-issue <N> --run-id <run id>` (GitLab
+    `issue release <N> --run-id <run id>`) right before the lock is removed.
+  - CLASSIFY, FIX and DOCUMENT put their questions, notes and ticks on companion issue N, and discipline C files
+    through `issue-intake-agent`, with N's `Target:` URL where N has one.
+  - PR step 4 uses the work-issue block's body, `Refs <target item URL>` in place of `Refs #X`.
+  - At the end-state row the session comments on companion issue N with the pull request's URL, then closes N.
 
 # The Outer Loop (issue lifecycle)
 

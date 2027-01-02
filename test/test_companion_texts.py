@@ -43,7 +43,8 @@ The oracles of design D9 and D10, a parametrized test taking one row per section
   ``## DOCUMENT``; the conductor's ``# Conventions``; the auto-work ``- Commit the reviewed spec artifacts`` bullet.
   Today's text, the branch taken on exit 10, is pinned by ``test/test_remote_sync_texts.py``.
 
-Issue #186 adds one test, from design C7 and the AC-6.1 row of its § Correctness Properties:
+Issue #186 adds five tests, from design C7 and the AC-4.1, AC-6.1 and AC-7.1 to AC-7.3 rows of its § Correctness
+Properties:
 
 - ``test_the_companion_issue_closes_at_the_end_state`` (AC-6.1, provisional while Q001 is unanswered): at each of four
   places, one sentence of the place's Companion bound text holds C7's sentence, ``END_STATE_CLOSE_SENTENCE`` (the one
@@ -59,6 +60,32 @@ Issue #186 adds one test, from design C7 and the AC-6.1 row of its § Correctnes
   it from the ``no companion bound`` of the unbound sentences: from the lead to the end of its sentence or, where the
   lead opens a bullet, to the end of that bullet, its sub-bullets included. A lead the sentence does not open with
   leads nothing, and a sentence of a Companion bound text never spans two paragraphs or two bullets of any depth.
+- ``test_the_companion_tracker_at_each_site`` (AC-7.1, UB-2, UB-6): one row per AC-7.1 site, the first five rows of
+  C7, with the places its row names: the work-issue block and the orchestrator section as above; auto-work's
+  non-negotiable ``3. **CLAIM EVERY ISSUE`` inside ``# The five non-negotiables``, its ``- Keep issue N itself updated
+  live`` bullet inside ``# Surviving a full context window`` and the ambiguous-issue drop, the item ``2. **A single
+  batched escalation**`` inside ``# When you may stop``, each numbered item to the next one; continue-work's ``5.
+  Resume the recorded outer phase`` and its definition of done, each to the end of its paragraph; the close-session
+  block's Step 2 and Step 7 bullets. A bullet ends at the next bullet at the line start, so it keeps its sub-bullets.
+  Each place holds a Companion bound text, and its text with no companion bound (``_unbound_text``: its prose without
+  its Companion bound texts, a bullet with its marker, whitespace folded and backticks kept) is this change's base,
+  pinned per place (``*_UNBOUND``). Only the site's Companion bound texts, taken together, are searched for its row's
+  phrases: at every site ``companion show`` and ``companion issue``; at work-issue, the orchestrator, auto-work and
+  continue-work both forges' start spans, at the first three both release spans, each ``<verb> <letter> --run-id
+  <run id>`` with the site's issue letter; at the orchestrator, auto-work and close-session ``open issues``; at
+  work-issue and the orchestrator ``issue-intake-agent``; at work-issue the ``Target:`` line and both forges' read
+  records, ``call issues/get`` and ``call plan#retrieve-a-project-issue``.
+- ``test_the_pull_request_body_names_the_target_item`` (AC-7.2): a sentence of the Companion bound text of the
+  work-issue block and of the orchestrator section says ``Refs <target item URL>``, and none says ``Refs #`` but right
+  after "in place of", C7's words for the reference the URL replaces.
+- ``test_the_rules_make_the_companion_the_record`` (AC-7.3): one sentence of the "The goal:" paragraph of
+  ``issue-tracking.md``, and one of the ``**Rows are written ONLY with**`` paragraph of ``issue-filing-discipline.md``'s
+  ``## The findings ledger``, each holds "companion's tracker is the record", the claims, notes, questions and answers,
+  checklists, filing and closing, and "the target takes only the pull request".
+- ``test_the_intake_files_on_the_companion_naming_the_target_item`` (AC-4.1, AC-7.3): one sentence of the intake's
+  ``# Issue Mechanism Detection`` holds ``companion show``, ``gh``, ``glab``, ``never``, ``issue search``,
+  ``create-issue`` and ``issue create`` (AC-7.3); one sentence of its ``# Drafting Phase`` holds ``Target: <target
+  item URL>``, ``after`` and ``provenance lines`` (AC-4.1).
 
 A section is found by its heading or opening words: each cut runs from its start, which occurs exactly once in the
 text cut so far, to the first match of its end after it, else to the end of that text, and a section with nothing
@@ -94,14 +121,22 @@ SPEC_CONDUCTOR = "clients/claude/agents/spec-conductor.md"
 AUTO_WORK = "clients/claude/commands/auto-work.md"
 CONTINUE_WORK = "clients/claude/commands/continue-work.md"
 CLOSE_SESSION = "clients/claude/commands/close-session.md"
+ISSUE_TRACKING = "clients/claude/rules/issue-tracking.md"
+ISSUE_FILING = "clients/claude/rules/issue-filing-discipline.md"
+INTAKE = "clients/claude/agents/issue-intake-agent.md"
 
 # The criteria, as the failure messages name them.
 AC_1_1 = "AC-1.1"
 AC_2_2 = "AC-2.2"
 AC_3_2 = "AC-3.2"
+AC_4_1 = "AC-4.1"
 AC_6_1 = "AC-6.1"
+AC_7_1 = "AC-7.1"
+AC_7_2 = "AC-7.2"
+AC_7_3 = "AC-7.3"
 UB_2 = "UB-2"
 UB_5 = "UB-5"
+UB_6 = "UB-6"
 
 # The headings and opening words each section starts at.
 RULE_8 = "### Rule 8:"
@@ -130,6 +165,21 @@ DEFINITION_OF_DONE = "**Then continue the recorded phase to a terminal state.**"
 SCOPE_PARAGRAPH = "**Scope: THIS session only.**"
 CLOSE_SESSION_LEAD = "\n**In a no-commit install**"
 STEP_7_BULLET = "- Step 7"
+# The places of the AC-7.1 to AC-7.3 texts (design C7) that no section above is, as `test/test_no_commit_work_texts.py`
+# finds them.
+NON_NEGOTIABLES_HEADING = "# The five non-negotiables"
+NON_NEGOTIABLE_3 = "3. **CLAIM EVERY ISSUE"
+COMPACTION_HEADING = "# Surviving a full context window"
+LIVE_UPDATES_BULLET = "- Keep issue N itself updated live"
+WHEN_YOU_MAY_STOP_HEADING = "\n# When you may stop"
+ESCALATION_ITEM = "2. **A single batched escalation**"
+RESUME_STEP_5 = "5. Resume the recorded outer phase"
+STEP_2_BULLET = "- Step 2"
+GOAL_PARAGRAPH = "The goal:"
+FINDINGS_LEDGER_HEADING = "## The findings ledger"
+ROWS_PARAGRAPH = "**Rows are written ONLY with**"
+MECHANISM_HEADING = "\n# Issue Mechanism Detection"
+DRAFTING_HEADING = "\n# Drafting Phase"
 
 # What ends a section: the next part of the same or a higher level, the next step, bullet or numbered item named.
 SUBSECTION_END_RE = re.compile(pattern=r"^(?:#{1,3} |---[ \t]*$)", flags=re.MULTILINE)
@@ -148,6 +198,8 @@ CLOSE_SESSION_STEP_1_END_RE = re.compile(pattern=r"^\*\*Step 1 ", flags=re.MULTI
 BOLD_LEAD_END_RE = re.compile(pattern=r"^\*\*", flags=re.MULTILINE)
 # A bullet at the line start, so the close-session block's Step 7 bullet keeps its sub-bullets.
 TOP_BULLET_END_RE = re.compile(pattern=r"^- ", flags=re.MULTILINE)
+# A numbered item, indented or not, so a numbered item keeps its sub-bullets.
+NUMBERED_ITEM_END_RE = re.compile(pattern=r"^[ \t]*\d+\. ", flags=re.MULTILINE)
 PARAGRAPH_END_RE = re.compile(pattern=r"\n[ \t]*\n")
 # A Verification checklist item opens with its number at the start of a line (`5.`, `5a.`, `11b.`).
 CHECKLIST_ITEM_RE = re.compile(pattern=r"^\d+[a-z]?\. ", flags=re.MULTILINE)
@@ -204,6 +256,8 @@ SENTENCE_ENDS = (".", "!", "?")
 # but punctuation to the sentence's end.
 CLAUSE_HEAD = r"(?:^|[^\w\s] )"
 CLAUSE_TAIL = r"[^\w\s]*$"
+# The gap line of a place with no Companion bound text.
+NO_BOUND_TEXT = f"holds no Companion bound text: no sentence or bullet of it opens with {COMPANION_BOUND_LEAD!r}"
 
 # AC-1.1: Rule 9's scope, question and sentences (D10).
 NO_COMMIT_MODE = "no-commit mode"
@@ -297,6 +351,40 @@ END_STATE_CLOSE_SENTENCE = (
 )
 WORK_ISSUE_LETTER = "X"
 SITE_LETTER = "N"
+
+# AC-7.1: the phrases of C7's rows, searched in a site's Companion bound texts only: at every site the key and the
+# companion issue; a claim span, each forge's verb run on the site's issue letter with the run id; the backlog; the
+# filing route; at work-issue the `Target:` line and each forge's read record of the target item.
+COMPANION_ISSUE = "companion issue"
+START_VERBS = ("start-issue", "issue start")
+RELEASE_VERBS = ("release-issue", "issue release")
+CLAIM_SPAN = "{verb} <{letter}> --run-id <run id>"
+OPEN_ISSUES = "open issues"
+INTAKE_AGENT = "issue-intake-agent"
+TARGET_LINE = "`Target:` line"
+READ_RECORDS = ("call issues/get", "call plan#retrieve-a-project-issue")
+TRACKER_KEY_PHRASES = (COMPANION_SHOW, COMPANION_ISSUE)
+
+# AC-7.2: the pull request body names the target item by its URL. A number reference in a Companion bound text is the
+# one the URL replaces, standing right after "in place of" (C7's words); any other is the body naming an issue.
+TARGET_ITEM_REFERENCE = "Refs <target item URL>"
+NUMBER_REFERENCE = "Refs #"
+NUMBER_REFERENCE_RE = re.compile(pattern=r"(?<!in place of )(?<![\w-])Refs #", flags=re.IGNORECASE)
+
+# AC-7.3: the companion-record sentence of both rules, and the intake's wrapper-only sentence with its key.
+COMPANION_RECORD_SENTENCE = (
+    "companion's tracker is the record",
+    "claims",
+    "notes",
+    "questions and answers",
+    "checklists",
+    "filing",
+    "closing",
+    "the target takes only the pull request",
+)
+WRAPPER_ONLY_SENTENCE = (COMPANION_SHOW, "gh", "glab", "never", "issue search", "create-issue", "issue create")
+# AC-4.1: the intake's Drafting Phase puts the target item's URL on a `Target:` line after the provenance lines.
+TARGET_LINE_SENTENCE = ("Target: <target item URL>", "after", "provenance lines")
 
 # UB-5: the folded form of Rule 8 as this change's base writes it, the whole section with its backticks. The base holds
 # issue #209's hook files row since the merge of its trunk: Part 2.2 items 1, 2, 4, the bash setup script deleted. It
@@ -402,6 +490,154 @@ RULE_8_TEXT = (
     "repository's issues through this install: you alone, or a team? - alone (Recommended): the claim is this "
     "clone's local lock; no other machine sees it. - team: name the claims place, a private repository or project "
     "every contributor can write; each claim is a label there. ```"
+)
+
+# AC-7.1, UB-2, UB-6: each AC-7.1 place's text with no companion bound (`_unbound_text`), as this change's base writes
+# it: wave 1's Companion bound texts removed, every other sentence as #172 and #191 leave it. A place keeps this text
+# when it gains a Companion bound sentence or bullet, since each site keeps every sentence it holds (design C7).
+WORK_ISSUE_BLOCK_UNBOUND = (
+    "**No-commit install** (Step 0's `install_mode.py get` printed `no-commit`; in a committed install none of it "
+    "applies and every step reads as written) - Step 1: reads only; an issue labelled `framework-update` is not taken "
+    "(#183). - Step 2: first `python scripts/install_mode.py get --claims`; no parent link and no tracker claim on the "
+    "target. - Where it prints `none`, the claim is the local lock only, as today. - Where it prints a claims place (a "
+    "team), the claim is the local lock and then `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id "
+    "<run id>`), which takes X's claim label on the claims place, `<run id>` as Step 2 defines it. A refused start "
+    "releases the lock and X is not taken: the session stops with the refusal quoted. The claim is released with "
+    "`release-issue <X> --run-id <run id>` (GitLab `issue release <X> --run-id <run id>`) right before its local lock "
+    "is removed, the operator's removal after the pull request is merged or closed included. - Any other exit stops "
+    "the claim step, its standard error quoted, and X is not taken. - Where `.locks/issue-<X>.lock` exists, whatever "
+    "its owner's state, the session stops with X as `not started: locked (<lock path>): /continue-work resumes an "
+    "unfinished run; after its pull request is merged or closed the operator removes the lock`; in a team the row "
+    "tells the operator to run `release-issue <X> --run-id <run id>` (GitLab `issue release <X> --run-id <run id>`) "
+    "first, with the run id the lock records, and then remove the lock. - Step 3: the claim gate allows the worktree; "
+    "the spec directory is as Step 3 decides it, with no companion bound `<worktree>/.claude/specs/<slug>`. - Steps 4 "
+    "to 7: every note and question that `issue-tracking.md` and these steps put on issue X goes to the spec's "
+    "`qa_log.md` and to `resume_state.md` instead, and the five-line message is still sent. A note in "
+    "`resume_state.md` holds no `Name: value` line but `AWAITING_USER`. - Unbound (`companion show` exits 10): no spec "
+    "commit and no spec push at Step 5, and every commit carries code and tests only. The ledger rows and lessons "
+    "`memory_compile.py` writes stay uncommitted in the hidden files of the main checkout. Bound: the bound bullets of "
+    "Steps 5 and 6, as written. - A defect for `issue-intake-agent` becomes a findings-ledger row. DOCUMENT writes the "
+    "writeup to `evidence/REPORT.md` and ticks nothing. - Step 7: its first bullet is not run, and a sibling branch's "
+    "open pull request does not hold the push. Before the push, `python scripts/install_mode.py get --disclosure`: - "
+    "`not-required`: the push, then `create-pr` / `mr create`. The body names issue X with `Refs #X`, describes the "
+    "change and its tests, and names no path the clone's exclude file hides. - `required`: no push and no pull "
+    "request; the row `blocked: the target requires a disclosure`, with `AWAITING_USER: the target requires a "
+    "disclosure: push <branch> from <worktree> and open its pull request by hand`. - `unasked`: no push and no pull "
+    "request; the row `blocked: no disclosure answer recorded`, with an `AWAITING_USER` line naming the branch, the "
+    "worktree and the command the operator runs, `install_mode.py set --mode no-commit --disclosure "
+    "<required|not-required>`. - The session runs no `install_mode.py set`. Any other exit stops the step, its "
+    "standard error quoted. - Then the CI of the head, `git -C <worktree> rev-parse HEAD`. The first listing comes "
+    "after the pull request is open: GitHub `ci runs --sha <full SHA>`, each run awaited with `wait-run <id> "
+    "--timeout-seconds 540`; GitLab `mr checks <iid>`, the newest pipeline of each `ref` awaited with `pipeline wait "
+    "<id> --timeout-seconds 540`, a listing taken after a push leaving out every pipeline that a listing taken before "
+    "that push held. Each wait is re-issued while it exits 11. The runs are listed again after the last wait, and a "
+    "run a new listing adds is awaited the same way. - A run whose wait exits 10 and that has a failed job (GitLab: "
+    "the failed jobs of pipeline `<id>` read with `ci grep <pattern> <id> --failed-only`, not with `pipeline log`, "
+    "which reads the project's newest pipeline) is fixed, once a listing taken after the last wait adds no run, as "
+    "Step 7 fixes a red run, pushed once, and the new head's runs are listed the same way. - Any other run that does "
+    "not conclude with success: the row `blocked: CI run <id> did not pass`, with an `AWAITING_USER` line naming the "
+    "pull request. - Only a second empty listing gives the row `blocked: no CI run on the head`, with an "
+    "`AWAITING_USER` line naming the pull request. - Step 8: none of its three modes. No approval, merge, enqueue, "
+    "`record-landing` or `check-handoff`, and neither delivery setting is read. Every run of the last listing green: "
+    "the end-state row, then `Phase: DONE` and `Status: COMPLETED`. - The close-out of a no-commit issue, a disclosure "
+    "stop included, keeps the worktree, the local branch, the remote branch where one exists and the local lock, "
+    "pushes nothing, and runs `CronDelete` for the watchdog. - The verdict row: `pull request open \N{EM DASH} target "
+    "CI green`, Tasks `\N{EM DASH}`, PR `#<n> open` (GitLab `!<iid> open`), Next `maintainers`. - The escalation path "
+    "writes the question to `qa_log.md` and `AWAITING_USER`; it comments on nothing and releases no claim."
+)
+ORCHESTRATOR_NO_COMMIT_UNBOUND = (
+    "# The no-commit install Where D3's `install_mode.py get` printed `no-commit`, this section maps the **No-commit "
+    "install** block of `/work-issue` (`.claude/commands/work-issue.md`) onto the phases, and replaces the parts of "
+    "them it names. In a committed install none of it applies, and every phase reads as written. - Remote Sync 1c runs "
+    "no `framework_update_issue.py file`; 3b.e's conflict note goes to `qa_log.md`; discipline C writes a ledger row. "
+    "- SELECT takes no `framework-update` issue. Its steps 1 and 3 skip an issue whose `.locks/issue-<N>.lock` exists, "
+    "whatever its owner's state, and its step 4 reads `python scripts/install_mode.py get --claims`: - Where it prints "
+    "a claims place (a team), the claim is step 3's local lock and then step 4's start verb, `start-issue <N> --run-id "
+    "<run id>` (GitLab `issue start <N> --run-id <run id>`), which takes the claim on the claims place. A refused "
+    "start releases the lock, as step 4 does on a non-zero exit, and SELECT takes the next candidate. - Where it "
+    "prints `none`, step 4 is the local lock only. - Any other exit stops the claim step with its standard error "
+    "quoted: step 3's lock is released and issue N is not taken. - CLASSIFY and FIX step 1 write their questions to "
+    "`qa_log.md`. An unbound FIX runs no SPEC PUSH, and its ledger rows and lessons stay uncommitted in the main "
+    "checkout's hidden files. - PROOF_GATE's whole-suite verdict is the pre-push hook's local run (#179). - DOCUMENT "
+    "adds no note and no tick. PR step 2 stages code and tests. PR step 3 runs only after the work-issue block's "
+    "`install_mode.py get --disclosure` check, with its rows and `AWAITING_USER` lines; the run runs no "
+    "`install_mode.py set`. PR step 4 uses the no-commit body. - PR step 5 is not run, and neither delivery setting is "
+    "read. PR step 6's wait is the CI wait of the head as the work-issue block states it (`ci runs --sha`; GitLab `mr "
+    "checks`, a listing taken after a push leaving out every pipeline that a listing taken before that push held; the "
+    "second listing; the `blocked` rows), and it ends at the end state, not at QUEUE, HAND_OFF or MERGE_CLEANUP. A "
+    "single-issue run then records `Phase: DONE` and `Status: COMPLETED`; a loop marks X `pull request open` in "
+    "`issue_queue.md` and continues at refresh \N{RIGHTWARDS ARROW} LOAD_ISSUES. - QUEUE, HAND_OFF, MERGE_CLEANUP and "
+    "RESOLVE are not run. Each no-commit issue's close-out keeps its worktree, branch, remote branch where one exists "
+    "and lock, and pushes nothing."
+)
+NON_NEGOTIABLE_3_UNBOUND = (
+    "3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**, before you fetch, branch, or write anything: take the local "
+    "`.locks/issue-<N>.lock` (atomic `mkdir`), then claim on the tracker with the fail-closed `issue start <N> "
+    "--run-id <run id>` (GitHub wrapper: `start-issue <N> --run-id <run id>`; `<run id>` is the `RUN_ID:` of the run "
+    "that claimed the issue: this run's registry-derived one in `resume_state.md`, or, resuming an earlier run's "
+    "issue, that run's) \N{EM DASH} additive labels only, never a hand-rolled `update-issue --labels` whole-set write "
+    "(binding: `.claude/rules/issue-tracking.md`). Other agents are working this same backlog in parallel \N{EM DASH} "
+    "an unclaimed issue is duplicated work. If the claim fails, release the lock and select the next candidate. In a "
+    "no-commit install the claim follows `python scripts/install_mode.py get --claims`: where it prints `none`, the "
+    "claim is the local lock only; where it prints a claims place (a team), the claim is the lock and then that same "
+    "start verb, which takes the claim label on the claims place, and a refused start releases the lock; any other "
+    "exit stops the claim step with its standard error quoted. A refused start or a stopped claim step leaves the "
+    "issue not taken: select the next candidate."
+)
+LIVE_UPDATES_UNBOUND = (
+    "- Keep issue N itself updated live per `issue-tracking.md` (progress comments, checklist ticks, Q&A on the "
+    "issue), so the work is reconstructible from the issue alone. In a no-commit install the tracker takes none of it: "
+    "the notes, questions and answers go to the spec's `qa_log.md` and the run's `resume_state.md` instead."
+)
+AMBIGUOUS_DROP_UNBOUND = (
+    "2. **A single batched escalation** when genuinely blocked (an issue too ambiguous to derive testable criteria "
+    "even after research, a PROOF_GATE exhausted after the cap, a genuinely ambiguous conflict, an undiagnosable CI "
+    "failure, a missing wrapper subcommand). Post the specifics ON the issue, APPEND an `AWAITING_USER` line naming "
+    "the ACTUAL reason (not the literal `<reason>` \N{EM DASH} a placeholder is rejected), surface ONE clarity-first "
+    "message \N{EM DASH} then keep working the other issues rather than idling. For an ambiguous issue specifically: "
+    "comment the question on the issue, `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> "
+    "--run-id <run id>`), drop the lock, remove the worktree, and move to the next issue. In a no-commit install the "
+    "specifics and the question go to the spec's `qa_log.md` and the `AWAITING_USER` line instead, with no comment on "
+    "the issue. Where `python scripts/install_mode.py get --claims` prints `none` there is no release; where it prints "
+    "a claims place, the team's claim is released with `issue release <N> --run-id <run id>` (GitHub wrapper: "
+    "`release-issue <N> --run-id <run id>`) right before the lock is dropped."
+)
+RESUME_STEP_5_UNBOUND = (
+    "5. Resume the recorded outer phase, re-acquiring or refreshing this run's issue lock and registry heartbeat: "
+    "mid-FIX \N{RIGHTWARDS ARROW} re-read the worktree spec state and continue the embedded pipeline; PR open with CI "
+    "running \N{RIGHTWARDS ARROW} re-issue the foreground bounded wait (`wait-run <id> --timeout-seconds 540`); PR "
+    "green but not yet enqueued \N{RIGHTWARDS ARROW} QUEUE; `Phase: QUEUED` \N{RIGHTWARDS ARROW} re-issue `wait-landed "
+    "<PR> --timeout-seconds 540` (a loop: carry `QUEUED_PRS` forward and continue); landed, or merged with no landing "
+    "line \N{RIGHTWARDS ARROW} HAND_OFF (`check-handoff` first, `.claude/docs/delivery.md` \N{SECTION SIGN}3); handed "
+    "off \N{RIGHTWARDS ARROW} that issue is done for this session: close-out and the SESSION verdict (single issue) or "
+    "LOAD_ISSUES (a loop); returned as `needs-rework` / `queue-failed` \N{RIGHTWARDS ARROW} the issue is yours again: "
+    "re-claim, fix, re-enqueue, wait; merged but not cleaned \N{RIGHTWARDS ARROW} resume at MERGE_CLEANUP; issue "
+    "closed \N{RIGHTWARDS ARROW} RESOLVE then the next iteration; between issues \N{RIGHTWARDS ARROW} LOAD_ISSUES. In "
+    "a no-commit install this step re-claims and re-enqueues nothing, and a green pull request goes to the end state, "
+    "not to QUEUE. Where `python scripts/install_mode.py get --claims` prints a claims place, the team's claim stays "
+    "on that claims place under the claiming run's id, and it is released with `release-issue <N> --run-id <run id>` / "
+    "`issue release <iid> --run-id <run id>` (the claiming run's `RUN_ID:` as `<run id>`) right before the issue's "
+    "local lock is removed."
+)
+DEFINITION_OF_DONE_UNBOUND = (
+    "**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the "
+    "evidence shows is done. If an issue is in flight, drive it to its definition of done \N{EM DASH} merged and "
+    "closed, or, under the steward or watcher mode (`delivery.merge` is `steward`, or `delivery.verification` is "
+    "`watcher`), LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed, tests "
+    "green with captured evidence, the PR landed, `check-handoff` passed, worktree and local branch torn down, the "
+    "hand-off note posted), then the SESSION verdict. In a no-commit install the definition of done is the end state "
+    "`pull request open \N{EM DASH} target CI green` instead: the pull request open on the target, every CI run of its "
+    "head passed, the maintainers merge. Honor the agent definition's mandates throughout: complete command output "
+    "(`no-output-shortening.md`), evidence for every claim and never assertion (`no-guessing.md`; the implementer "
+    "never certifies its own work), no workarounds, wrapper-only remote operations, delegate EVERY conflict to "
+    "`code-merge-reviewer`, clean git (`keep-git-clean.md`), main-checkout-free, the issue as the live record "
+    "(`issue-tracking.md`), `DL-NNN` for every material decision, and no AI attribution anywhere. Never touch "
+    "`.kiro/`. Do not stop to report that you have resumed."
+)
+CLOSE_SESSION_STEP_2_UNBOUND = "- Step 2 reads nothing; its row says `no-commit: the tracker list is the maintainers'`."
+CLOSE_SESSION_STEP_7_UNBOUND = (
+    "- Step 7 comments on nothing and closes nothing; its row is \N{WHITE HEAVY CHECK MARK} `no-commit: nothing "
+    "written to the tracker`."
 )
 
 
@@ -531,27 +767,62 @@ def _bullet_end(*, prose: str, position: int, depth: int) -> int:
     return len(prose) if match is None else match.start()
 
 
-def _companion_bound_texts(*, text: str) -> list[str]:
-    """The Companion bound texts of the place ``text``, in their order, each as its prose writes it (design C7).
+@dataclass(frozen=True)
+class BoundSpan:
+    """One Companion bound text of a place's prose: ``start`` its lead, ``end`` its end, and ``opening`` where the
+    sentence or bullet it is opens, the bullet's line start where the lead opens a bullet, else its lead."""
 
-    Each is a sentence or a bullet of the prose of ``text`` (``_prose``) that opens with the lead ``Companion bound``,
-    bold or not: from the lead to the end of its sentence, never past its paragraph or bullet, or, where the lead opens
-    a bullet, to the end of that bullet, its sub-bullets included. A lead that opens neither leads nothing, and a lead
-    inside another's bullet gives a text inside that one. An empty list is a place with no Companion bound text.
+    opening: int
+    start: int
+    end: int
+
+
+def _companion_bound_spans(*, prose: str) -> list[BoundSpan]:
+    """The Companion bound texts of the place's ``prose``, in their order, each as a span of it (design C7).
+
+    Each is a sentence or a bullet of ``prose`` that opens with the lead ``Companion bound``, bold or not: from the
+    lead to the end of its sentence, never past its paragraph or bullet, or, where the lead opens a bullet, to the end
+    of that bullet, its sub-bullets included. A lead that opens neither leads nothing, and a lead inside another's
+    bullet gives a span inside that one.
     """
-    prose = _prose(text=text)
-    texts = []
+    spans = []
     for lead in COMPANION_BOUND_LEAD_RE.finditer(string=prose):
         line_start = prose.rfind(LINE_FEED, 0, lead.start()) + 1
         marker = BULLET_MARKER_RE.fullmatch(string=prose, pos=line_start, endpos=lead.start())
         if marker is not None:
             end = _bullet_end(prose=prose, position=lead.start(), depth=len(marker.group(INDENT)))
+            spans.append(BoundSpan(opening=line_start, start=lead.start(), end=end))
         elif _opens_a_sentence(prose=prose, position=lead.start()):
             end = _sentence_end(prose=prose, position=lead.start())
-        else:
-            continue
-        texts.append(prose[lead.start() : end])
-    return texts
+            spans.append(BoundSpan(opening=lead.start(), start=lead.start(), end=end))
+    return spans
+
+
+def _companion_bound_texts(*, text: str) -> list[str]:
+    """The Companion bound texts of the place ``text``, in their order, each as its prose (``_prose``) writes it
+    from its lead (design C7), cut as ``_companion_bound_spans`` cuts them. An empty list is a place with no
+    Companion bound text."""
+    prose = _prose(text=text)
+    return [prose[span.start : span.end] for span in _companion_bound_spans(prose=prose)]
+
+
+def _unbound_text(*, text: str) -> str:
+    """The prose of the place ``text`` without its Companion bound texts, a bullet with its marker, folded with its
+    backticks kept: what a session with no companion bound reads there (AC-7.1). A text inside another is removed
+    with it."""
+    prose = _prose(text=text)
+    kept = []
+    position = 0
+    for span in _companion_bound_spans(prose=prose):
+        kept.append(prose[position : max(position, span.opening)])
+        position = max(position, span.end)
+    kept.append(prose[position:])
+    return _folded(text=BLANK.join(kept))
+
+
+def _claim_spans(*, verbs: tuple[str, ...], letter: str) -> tuple[str, ...]:
+    """Each of the claim ``verbs`` run on the site's issue ``letter`` with the run id, as design C7 writes a span."""
+    return tuple(CLAIM_SPAN.format(verb=verb, letter=letter) for verb in verbs)
 
 
 def _bound_sentences(*, texts: list[str]) -> list[str]:
@@ -669,7 +940,7 @@ class BoundSentenceRow:
         clause."""
         texts = _companion_bound_texts(text=self.section.found())
         if not texts:
-            return [f"holds no Companion bound text: no sentence or bullet of it opens with {COMPANION_BOUND_LEAD!r}"]
+            return [NO_BOUND_TEXT]
         sentences = _bound_sentences(texts=texts)
         clause = _clause_re(sentence=self.sentence)
         if any(clause.search(string=sentence) for sentence in sentences):
@@ -678,6 +949,88 @@ class BoundSentenceRow:
             f"no sentence of its Companion bound text holds {self.sentence!r} as a whole clause, from its start or a "
             f"punctuation mark to the sentence's end; its sentences are {sentences}"
         ]
+
+
+@dataclass(frozen=True)
+class Place:
+    """One place of an AC-7.1 site (design C7): its section, and ``unbound``, its text with no companion bound
+    (``_unbound_text``) as this change's base writes it."""
+
+    section: Section
+    unbound: str
+
+    def gaps(self, *, text: str) -> list[str]:
+        """The gap lines of the place's ``text``: one when it holds no Companion bound text, and one when its text
+        with no companion bound is not ``unbound``, naming the first sentence where the two part."""
+        gaps = [] if _companion_bound_texts(text=text) else [f"{self.section.label}: {NO_BOUND_TEXT}"]
+        found = _unbound_text(text=text)
+        if found != self.unbound:
+            kept_sentence, found_sentence = _first_differing_sentences(kept=self.unbound, found=found)
+            gaps.append(
+                f"{self.section.label}: its text with no companion bound is not this change's base; first differing "
+                f"sentence, kept: {kept_sentence!r}, found: {found_sentence!r}"
+            )
+        return gaps
+
+
+@dataclass(frozen=True)
+class SiteRow:
+    """One AC-7.1 site: each of its places holds a Companion bound text and keeps its text with no companion bound,
+    and its Companion bound texts, taken together and never the rest of the site, hold every phrase of ``phrases``."""
+
+    places: tuple[Place, ...]
+    phrases: tuple[str, ...]
+
+    @property
+    def where(self) -> str:
+        return self.places[0].section.path
+
+    def gaps(self) -> list[str]:
+        """The gap lines of every place, then one per phrase that no Companion bound text of the site holds."""
+        gaps = []
+        bound = []
+        for place in self.places:
+            text = place.section.found()
+            gaps.extend(place.gaps(text=text))
+            bound.extend(_plain(text=found) for found in _companion_bound_texts(text=text))
+        gaps.extend(
+            f"no Companion bound text of it says {phrase!r}"
+            for phrase in self.phrases
+            if not any(_holds(text=found, phrase=phrase) for found in bound)
+        )
+        return gaps
+
+
+@dataclass(frozen=True)
+class BodyRow:
+    """One place whose Companion bound text names the pull request body's target item (AC-7.2): a sentence of it says
+    ``Refs <target item URL>``, and none says ``Refs #`` but right after "in place of"."""
+
+    section: Section
+
+    @property
+    def where(self) -> str:
+        return self.section.where
+
+    def gaps(self) -> list[str]:
+        """The gap lines: no Companion bound text, no sentence of it naming the target item, or a sentence of it
+        naming the body's issue by its number."""
+        texts = _companion_bound_texts(text=self.section.found())
+        if not texts:
+            return [NO_BOUND_TEXT]
+        sentences = _bound_sentences(texts=texts)
+        gaps = []
+        if not any(_holds(text=sentence, phrase=TARGET_ITEM_REFERENCE) for sentence in sentences):
+            gaps.append(
+                f"no sentence of its Companion bound text says {TARGET_ITEM_REFERENCE!r}; its sentences are {sentences}"
+            )
+        naming = [sentence for sentence in sentences if NUMBER_REFERENCE_RE.search(string=sentence)]
+        if naming:
+            gaps.append(
+                f"a sentence of its Companion bound text names the body's issue with {NUMBER_REFERENCE!r}, not right "
+                f"after 'in place of': {naming}"
+            )
+        return gaps
 
 
 # --- The sections -----------------------------------------------------------------------------------------------------
@@ -741,15 +1094,57 @@ ORCHESTRATOR_NO_COMMIT = Section(
 CONTINUE_WORK_DONE = Section(
     path=CONTINUE_WORK, label="definition of done", cuts=(Cut(start=DEFINITION_OF_DONE, end=PARAGRAPH_END_RE),)
 )
+CLOSE_SESSION_BLOCK_CUTS = (
+    Cut(start=SCOPE_PARAGRAPH, end=CLOSE_SESSION_STEP_1_END_RE),
+    Cut(start=CLOSE_SESSION_LEAD, end=BOLD_LEAD_END_RE),
+)
 CLOSE_SESSION_STEP_7_BULLET = Section(
     path=CLOSE_SESSION,
     label="no-commit block Step 7",
+    cuts=(*CLOSE_SESSION_BLOCK_CUTS, Cut(start=STEP_7_BULLET, end=TOP_BULLET_END_RE)),
+)
+
+# The other places of the AC-7.1 texts (design C7), each bullet or numbered item keeping its sub-bullets.
+CLOSE_SESSION_STEP_2_BULLET = Section(
+    path=CLOSE_SESSION,
+    label="no-commit block Step 2",
+    cuts=(*CLOSE_SESSION_BLOCK_CUTS, Cut(start=STEP_2_BULLET, end=TOP_BULLET_END_RE)),
+)
+AUTO_WORK_NON_NEGOTIABLE_3 = Section(
+    path=AUTO_WORK,
+    label="non-negotiable 3",
+    cuts=(Cut(start=NON_NEGOTIABLES_HEADING, end=H1_END_RE), Cut(start=NON_NEGOTIABLE_3, end=NUMBERED_ITEM_END_RE)),
+)
+AUTO_WORK_LIVE_UPDATES = Section(
+    path=AUTO_WORK,
+    label="Keep issue N itself updated live",
+    cuts=(Cut(start=COMPACTION_HEADING, end=H1_END_RE), Cut(start=LIVE_UPDATES_BULLET, end=TOP_BULLET_END_RE)),
+)
+AUTO_WORK_AMBIGUOUS_DROP = Section(
+    path=AUTO_WORK,
+    label="the ambiguous-issue drop",
+    cuts=(Cut(start=WHEN_YOU_MAY_STOP_HEADING, end=H1_END_RE), Cut(start=ESCALATION_ITEM, end=NUMBERED_ITEM_END_RE)),
+)
+CONTINUE_WORK_STEP_5 = Section(
+    path=CONTINUE_WORK, label="Step 5", cuts=(Cut(start=RESUME_STEP_5, end=PARAGRAPH_END_RE),)
+)
+
+# The places of the AC-7.3 and AC-4.1 texts (design C7).
+ISSUE_TRACKING_GOAL = Section(
+    path=ISSUE_TRACKING, label="The goal", cuts=(Cut(start=GOAL_PARAGRAPH, end=PARAGRAPH_END_RE),)
+)
+ISSUE_FILING_ROWS_PARAGRAPH = Section(
+    path=ISSUE_FILING,
+    label="The findings ledger rows",
     cuts=(
-        Cut(start=SCOPE_PARAGRAPH, end=CLOSE_SESSION_STEP_1_END_RE),
-        Cut(start=CLOSE_SESSION_LEAD, end=BOLD_LEAD_END_RE),
-        Cut(start=STEP_7_BULLET, end=TOP_BULLET_END_RE),
+        Cut(start=FINDINGS_LEDGER_HEADING, end=H1_TO_H2_END_RE),
+        Cut(start=ROWS_PARAGRAPH, end=PARAGRAPH_END_RE),
     ),
 )
+INTAKE_MECHANISM = Section(
+    path=INTAKE, label="Issue Mechanism Detection", cuts=(Cut(start=MECHANISM_HEADING, end=H1_END_RE),)
+)
+INTAKE_DRAFTING = Section(path=INTAKE, label="Drafting Phase", cuts=(Cut(start=DRAFTING_HEADING, end=H1_END_RE),))
 
 
 # --- AC-1.1, UB-5: Rule 9 follows Rule 8 and governs the no-commit mode ----------------------------------------------
@@ -956,4 +1351,119 @@ def test_the_companion_issue_closes_at_the_end_state(row: BoundSentenceRow) -> N
     assert not gaps, (
         f"{AC_6_1} (provisional, Q001): {row.where} does not close the companion issue at the end state as design C7 "
         "states:\n" + LINE_FEED.join(gaps)
+    )
+
+
+# --- AC-7.1, UB-2, UB-6 (issue #186): every tracker step of a site runs on the companion ------------------------------
+
+TRACKER_SITE_ROWS = (
+    SiteRow(
+        places=(Place(section=WORK_ISSUE_NO_COMMIT_BLOCK, unbound=WORK_ISSUE_BLOCK_UNBOUND),),
+        phrases=(
+            *TRACKER_KEY_PHRASES,
+            *_claim_spans(verbs=START_VERBS, letter=WORK_ISSUE_LETTER),
+            *_claim_spans(verbs=RELEASE_VERBS, letter=WORK_ISSUE_LETTER),
+            INTAKE_AGENT,
+            TARGET_LINE,
+            *READ_RECORDS,
+        ),
+    ),
+    SiteRow(
+        places=(Place(section=ORCHESTRATOR_NO_COMMIT, unbound=ORCHESTRATOR_NO_COMMIT_UNBOUND),),
+        phrases=(
+            *TRACKER_KEY_PHRASES,
+            *_claim_spans(verbs=START_VERBS, letter=SITE_LETTER),
+            *_claim_spans(verbs=RELEASE_VERBS, letter=SITE_LETTER),
+            OPEN_ISSUES,
+            INTAKE_AGENT,
+        ),
+    ),
+    SiteRow(
+        places=(
+            Place(section=AUTO_WORK_NON_NEGOTIABLE_3, unbound=NON_NEGOTIABLE_3_UNBOUND),
+            Place(section=AUTO_WORK_LIVE_UPDATES, unbound=LIVE_UPDATES_UNBOUND),
+            Place(section=AUTO_WORK_AMBIGUOUS_DROP, unbound=AMBIGUOUS_DROP_UNBOUND),
+        ),
+        phrases=(
+            *TRACKER_KEY_PHRASES,
+            *_claim_spans(verbs=START_VERBS, letter=SITE_LETTER),
+            *_claim_spans(verbs=RELEASE_VERBS, letter=SITE_LETTER),
+            OPEN_ISSUES,
+        ),
+    ),
+    SiteRow(
+        places=(
+            Place(section=CONTINUE_WORK_STEP_5, unbound=RESUME_STEP_5_UNBOUND),
+            Place(section=CONTINUE_WORK_DONE, unbound=DEFINITION_OF_DONE_UNBOUND),
+        ),
+        phrases=(*TRACKER_KEY_PHRASES, *_claim_spans(verbs=START_VERBS, letter=SITE_LETTER)),
+    ),
+    SiteRow(
+        places=(
+            Place(section=CLOSE_SESSION_STEP_2_BULLET, unbound=CLOSE_SESSION_STEP_2_UNBOUND),
+            Place(section=CLOSE_SESSION_STEP_7_BULLET, unbound=CLOSE_SESSION_STEP_7_UNBOUND),
+        ),
+        phrases=(*TRACKER_KEY_PHRASES, OPEN_ISSUES),
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=TRACKER_SITE_ROWS, ids=[row.where for row in TRACKER_SITE_ROWS])
+def test_the_companion_tracker_at_each_site(row: SiteRow) -> None:
+    gaps = row.gaps()
+    assert not gaps, (
+        f"{AC_7_1}, {UB_2}, {UB_6}: {row.where} does not run its tracker steps on the companion as design C7 states:\n"
+        + LINE_FEED.join(gaps)
+    )
+
+
+# --- AC-7.2 (issue #186): the pull request body names the target item -------------------------------------------------
+
+PULL_REQUEST_BODY_ROWS = (BodyRow(section=WORK_ISSUE_NO_COMMIT_BLOCK), BodyRow(section=ORCHESTRATOR_NO_COMMIT))
+
+
+@pytest.mark.parametrize(
+    argnames="row", argvalues=PULL_REQUEST_BODY_ROWS, ids=[row.where for row in PULL_REQUEST_BODY_ROWS]
+)
+def test_the_pull_request_body_names_the_target_item(row: BodyRow) -> None:
+    gaps = row.gaps()
+    assert not gaps, (
+        f"{AC_7_2}: {row.where} does not name the target item in the pull request body as design C7 states:\n"
+        + LINE_FEED.join(gaps)
+    )
+
+
+# --- AC-7.3 (issue #186): the rules make the companion's tracker the record -------------------------------------------
+
+COMPANION_RECORD_ROWS = (
+    Row(section=ISSUE_TRACKING_GOAL, phrases=COMPANION_RECORD_SENTENCE),
+    Row(section=ISSUE_FILING_ROWS_PARAGRAPH, phrases=COMPANION_RECORD_SENTENCE),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="row", argvalues=COMPANION_RECORD_ROWS, ids=[row.where for row in COMPANION_RECORD_ROWS]
+)
+def test_the_rules_make_the_companion_the_record(row: Row) -> None:
+    gaps = row.sentence_gaps()
+    assert not gaps, (
+        f"{AC_7_3}: {row.where} does not make the companion's tracker the record as design C7 states:\n"
+        + LINE_FEED.join(gaps)
+    )
+
+
+# --- AC-4.1, AC-7.3 (issue #186): the intake files on the companion, naming the target item ---------------------------
+
+INTAKE_ROWS = (
+    Row(section=INTAKE_MECHANISM, phrases=WRAPPER_ONLY_SENTENCE, label=f"{AC_7_3}, the wrapper alone"),
+    Row(section=INTAKE_DRAFTING, phrases=TARGET_LINE_SENTENCE, label=f"{AC_4_1}, the Target: line"),
+)
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=INTAKE_ROWS, ids=[row.where for row in INTAKE_ROWS])
+def test_the_intake_files_on_the_companion_naming_the_target_item(row: Row) -> None:
+    gaps = row.sentence_gaps()
+    assert not gaps, (
+        f"{row.where}: the intake does not file on the companion or name the target item as design C7 states:\n"
+        + LINE_FEED.join(gaps)
     )

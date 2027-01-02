@@ -148,8 +148,25 @@ and every step reads as written)
      `maintainers`.
    - The escalation path writes the question to `qa_log.md` and `AWAITING_USER`; it comments on nothing and releases
      no claim.
-   - **Companion bound** (`python scripts/install_mode.py companion show` exits 0): at the end-state row the session
-     comments on companion issue X with the pull request's URL, then closes X.
+   - **Companion bound** (`python scripts/install_mode.py companion show` exits 0): every tracker step a committed
+     install runs on issue X runs on companion issue X through the wrapper, and each sub-bullet below takes the place
+     of what the bullets above state for its step.
+     - Step 1 reads companion issue X as written, and X's target item, its URL from X's `Target:` line, with a
+       `call` of a read record whose `--path` values name the target: GitHub `call issues/get` (`owner`, `repo`,
+       `issue_number`) or `get-pr <n>`, GitLab `call plan#retrieve-a-project-issue` (`id`, `issue_iid`) or
+       `mr get <iid>`. X with no `Target:` line, or whose `Target:` URL names no issue or pull request of the target,
+       has no target item: Step 1 reads none and Step 7's body carries no `Refs` line.
+     - The claim of Step 2 is `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`) on
+       companion issue X, whatever `get --claims` prints, and a refused start releases the lock. It is released with
+       `release-issue <X> --run-id <run id>` (GitLab `issue release <X> --run-id <run id>`) right before the lock is
+       removed, and Step 3's gate checks that claim.
+     - Steps 4 to 7 put the labels, the phase notes, every question and answer, DOCUMENT's writeup and the checklist
+       ticks on companion issue X, and a defect goes to `issue-intake-agent`, with X's `Target:` URL where X has one,
+       which files on the companion.
+     - Step 7's body names X's target item with `Refs <target item URL>` in place of `Refs #X`, and names no
+       companion issue.
+     - At the end-state row the session comments on companion issue X with the pull request's URL, then closes X.
+     - The escalation comments on companion issue X.
 
 **Step 1: Read issue X fresh from the remote**
    - `git fetch origin --prune --no-auto-gc`. Do NOT check out or fast-forward the shared

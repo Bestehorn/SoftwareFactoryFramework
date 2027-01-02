@@ -210,6 +210,12 @@ repository. Detection order prioritizes project-specific wrapper scripts
 because the user's guidance states that issue filing is "usually through
 a wrapper script for the corresponding repository."
 
+In companion mode (`python scripts/install_mode.py get` prints `no-commit` and
+`python scripts/install_mode.py companion show` exits 0) the mechanism is the wrapper alone,
+`ISSUE_MECHANISM = WRAPPER_SCRIPT`: I.2 to I.4 are not run, a `gh` or `glab` fallback is
+never used, and the duplicate search (`issue search`) and the filing (`create-issue`, GitLab
+`issue create`) run on the companion.
+
   I.1 Wrapper scripts — search the project for scripts that mediate
       issue tracker access (`scripts/*issue*`, `scripts/*ticket*`,
       `scripts/*bug*`, `tools/`, `bin/`, Makefile / task-runner targets
@@ -502,6 +508,10 @@ not draft from memory. It contains the mandatory issue-body template
 (including the provenance lines the filing-gate hook requires) and the
 draft validation checklist. Produce the issue body in `draft_issue.md`,
 then run the checklist and revise in place until it passes.
+
+In companion mode the body carries the line `Target: <target item URL>`, the URL the dispatch
+gives, directly after the template's provenance lines (the one line the template does not
+show), and no `Target:` line where the dispatch gives none.
 
 Per `.claude/rules/issue-tracking.md`, when filing also set the metadata
 the host supports: link the parent/epic if this observation belongs to
