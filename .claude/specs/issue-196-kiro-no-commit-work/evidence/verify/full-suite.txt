@@ -1,0 +1,34 @@
+# Whole-suite verdict for the pushed head, read through the wrapper from the main checkout (no local suite run)
+$ git -C .claude/worktrees/issue-196 rev-parse HEAD
+e85d84f116c379cd485b22e63fba241eeb74c747
+
+$ python scripts/github_wrapper.py get-run 53227733905   (fields quoted from the complete JSON)
+"name": "ci", "head_branch": "issue-196-kiro-no-commit-work",
+"head_sha": "e85d84f116c379cd485b22e63fba241eeb74c747", "event": "pull_request",  # pragma: allowlist secret
+"status": "completed", "conclusion": "success", "run_attempt": 1, "pull_requests": [{"number": 233}]
+
+$ python scripts/github_wrapper.py get-jobs 53227733905
+164833257392   completed    success      forge-gitlab
+164833257569   completed    success      verify (tests)
+164833257620   completed    success      verify (types)
+164833257658   completed    success      verify (lint)
+164833257691   completed    success      installer-e2e (windows-latest)
+164833257711   completed    success      e2e
+164833257718   completed    success      verify (security)
+164833257797   completed    success      installer-e2e (ubuntu-latest)
+164833257805   completed    success      forge
+164837282184   completed    success      report
+
+$ python scripts/github_wrapper.py get-logs 53227733905   (complete log written to the main checkout's tmp/, lines found by search)
+verify (tests):                  ====================== 12174 passed in 414.69s (0:06:54) =======================
+verify (tests) coverage:         src/payload/scripts/install_mode.py 1555 59 96%  missing 201, 727-731, 733-734, 858,
+                                 1094-1095, 1098-1099, 1101, 1147, 1177-1182, 1191, 1312, 1333, 1362-1363, 1366-1367,
+                                 1371, 1425-1427, 1481, 1508, 1525, 1548, 1556, 1921-1922, 2103-2104, 2107-2108, 2143,
+                                 2169-2173, 2262-2263, 2278, 2309, 2311-2312, 2342, 2817-2820, 3016-3017
+installer-e2e (ubuntu-latest):   test/e2e_installer/e2e_kiro_worktree_install.py ....                     [ 70%]
+installer-e2e (ubuntu-latest):   ============================= 64 passed in 37.90s ==============================
+installer-e2e (windows-latest):  test\e2e_installer\e2e_kiro_worktree_install.py ....                     [ 70%]
+installer-e2e (windows-latest):  ======================= 64 passed in 137.97s (0:02:17) ========================
+every CHECK SUMMARY line:        0 failed, 0 skipped
+
+Verdict: GREEN. The run's head_sha equals the worktree HEAD; every job concluded success.

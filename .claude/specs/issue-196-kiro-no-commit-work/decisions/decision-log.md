@@ -223,3 +223,12 @@
 **Evidence:** merge commit 29ac6bf; `docs/findings-ledger.md` row "install_mode exclude"; `test/test_kiro_no_commit_work_texts.py` pins.
 **Supersedes:** none
 **Artifacts touched:** test/test_kiro_no_commit_texts.py, decisions/decision-log.md
+
+## DL-026 — 2027-01-02T01:46:58Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof gate cycle 1 rejected: the verifier's F1 (AC-5.2) and F2 (AC-5.5) mutants survive because KT8 and KT9 check phrase presence only; the two tests are strengthened to bind each disclosure answer and each CI condition to its own outcome, the texts unchanged.
+**Driver:** `evidence/verify/verifier-report.md` REFUTED F1 F2 (mutants W2-M9, W2-M10, 753 passed each).
+**Alternatives considered:** reword the texts (they already state the right pairing; the gap is the test's).
+**Evidence:** `evidence/verify/mutant-W2-M9.txt`, `mutant-W2-M10.txt`; the rework captures `evidence/verify/rework-F1-red.txt`, `rework-F2-red.txt`, `rework-green.txt`.
+**Supersedes:** none
+**Artifacts touched:** the KT8/KT9 test module, decisions/decision-log.md

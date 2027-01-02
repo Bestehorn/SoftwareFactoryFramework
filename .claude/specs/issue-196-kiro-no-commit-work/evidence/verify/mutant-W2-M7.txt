@@ -1,0 +1,36 @@
+# mutant W2-M7: the shipped descriptor drops \\.gitignore from toolsSettings.write.allowedPaths (UB-1, DL-005)
+diff --git a/clients/kiro/agents/issue-work-orchestrator.json b/clients/kiro/agents/issue-work-orchestrator.json
+index 5dde6c0..d5fbed6 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.json
++++ b/clients/kiro/agents/issue-work-orchestrator.json
+@@ -33,7 +33,6 @@
+         ".kiro/agent-state/.*",
+         ".kiro/specs/.*",
+         "docs/.*",
+-        "\\.gitignore",
+         "pyproject\\.toml"
+       ]
+     },
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+...................................................F                     [100%]
+================================== FAILURES ===================================
+________ test_the_installed_descriptor_drops_the_gitignore_write_path _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1007: in test_the_installed_descriptor_drops_the_gitignore_write_path
+    assert not gaps, (
+E   AssertionError: KT12, AC-6.4, UB-1: the row 'PART 8A: .kiro/agents/, .kiro/specs/_workflow/phases/, .kiro/docs/, .kiro/hooks-bin/, .kiro/prompts/' of prompts/setup-kiro.txt Rule 8's table has the branch 'untracked only: a tracked .kiro/hooks-bin/*.sh is not deleted, and .kiro/agents/issue-work-orchestrator.json is written without the \\\\.gitignore entry of its toolsSettings.write.allowedPaths':
+E     clients/kiro/agents/issue-work-orchestrator.json toolsSettings.write.allowedPaths ['src/.*', 'test/.*', 'tests/.*', 'cdk/.*', 'scripts/.*', '.kiro/agent-state/.*', '.kiro/specs/.*', 'docs/.*', 'pyproject\\.toml'] does not hold '\\.gitignore', which the committed install keeps
+E   assert not ["clients/kiro/agents/issue-work-orchestrator.json toolsSettings.write.allowedPaths ['src/.*', 'test/.*', 'tests/.*', ... '.kiro/specs/.*', 'docs/.*', 'pyproject\\\\.toml'] does not hold '\\\\.gitignore', which the committed install keeps"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_installed_descriptor_drops_the_gitignore_write_path
+======================== 1 failed, 51 passed in 7.68s =========================
+tests_exit=1
+## restored (empty diff stat follows)

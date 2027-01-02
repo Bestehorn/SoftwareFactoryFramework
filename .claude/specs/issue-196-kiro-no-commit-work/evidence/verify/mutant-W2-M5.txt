@@ -1,0 +1,37 @@
+# mutant W2-M5: auto-work.md exit 1's end-state sentence loses its 'In a no-commit install' key (UB-1)
+diff --git a/clients/kiro/prompts/auto-work.md b/clients/kiro/prompts/auto-work.md
+index 87dffe4..a220ca0 100644
+--- a/clients/kiro/prompts/auto-work.md
++++ b/clients/kiro/prompts/auto-work.md
+@@ -186,7 +186,7 @@ already achieves:
+    `Status: COMPLETED` and `Phase: DONE` â€” the terminal values release the stop gate â€”
+    and `WORKABLE_ISSUES_REMAIN: no` for the record, then reply with the agent definition's SESSION
+    verdict â€” the head (`SESSION: CAN CLOSE` / `NEEDS YOU` / `NOT DONE`) and the per-issue table â€” and
+-   nothing else. In a no-commit install, every issue worked ends at the end state
++   nothing else. Every issue worked ends at the end state
+    `pull request open â€” target CI green`.
+ 2. **A single batched escalation** when genuinely blocked (an issue too ambiguous to
+    derive testable criteria even after research, a PROOF_GATE exhausted after the cap, a
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+...................................................F                     [100%]
+================================== FAILURES ===================================
+______________ test_a_kiro_no_commit_phrase_is_keyed_to_the_mode ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1056: in test_a_kiro_no_commit_phrase_is_keyed_to_the_mode
+    assert not gaps, (
+E   AssertionError: KT14, UB-1: a sentence of the Kiro work texts states what only a no-commit install does without naming 'no-commit', so the committed install would read it too:
+E     clients/kiro/prompts/auto-work.md: 'Every issue worked ends at the end state pull request open — target CI green.' names ['pull request open — target CI green'] and not 'no-commit'
+E   assert not ["clients/kiro/prompts/auto-work.md: 'Every issue worked ends at the end state pull request open — target CI green.' names ['pull request open — target CI green'] and not 'no-commit'"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_phrase_is_keyed_to_the_mode
+======================== 1 failed, 51 passed in 6.41s =========================
+tests_exit=1
+## restored (empty diff stat follows)

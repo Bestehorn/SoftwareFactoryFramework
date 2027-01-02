@@ -1,0 +1,39 @@
+# mutant W2-M8: MERGE_CLEANUP step 2 says its removal IS run in the no-commit mode (AC-2.7)
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..f318e98 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -1002,7 +1002,7 @@ the host didn't auto-delete):
+    (release file handles — locked DLLs otherwise block `git worktree remove` on Windows).
+    Then remove the worktree: `git worktree remove .kiro/worktrees/issue-<X>` (use
+    `--force` ONLY after confirming no uncommitted work would be lost), then
+-   `git branch -D issue-<X>-<slug>`. This removal, which QUEUE step 4 and HAND_OFF step 4 also follow, is not run in
++   `git branch -D issue-<X>-<slug>`. This removal, which QUEUE step 4 and HAND_OFF step 4 also follow, is run in
+    the no-commit mode ("The no-commit install"), and where a no-commit worktree is removed (PREPARE step 2's failure
+    path) the removal takes its carried install with it, every carried path being excluded, so the plain removal
+    succeeds. Verify NO leftover files: `git worktree list` no
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+..................................................F.                     [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_teardown_names_the_carried_install[clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:908: in test_a_kiro_teardown_names_the_carried_install
+    _assert_site(site=pin, criteria=KT6_CRITERIA, claim="does not keep its removal out of the no-commit mode")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT6, AC-2.7, UB-1: clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2 does not keep its removal out of the no-commit mode:
+E     no sentence holds ('not run', 'no-commit mode', 'carried install', 'excluded') in their order
+E   assert not ["no sentence holds ('not run', 'no-commit mode', 'carried install', 'excluded') in their order"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_teardown_names_the_carried_install[clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2]
+======================== 1 failed, 51 passed in 18.41s ========================
+tests_exit=1
+## restored (empty diff stat follows)

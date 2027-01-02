@@ -1,0 +1,41 @@
+# mutant W2-M6: continue-work.md's /goal sentence loses its no-commit clause (AC-5.8, DL-016)
+diff --git a/clients/kiro/prompts/continue-work.md b/clients/kiro/prompts/continue-work.md
+index 63c8790..47dafed 100644
+--- a/clients/kiro/prompts/continue-work.md
++++ b/clients/kiro/prompts/continue-work.md
+@@ -6,9 +6,7 @@ invoked in Kiro CLI as **`@continue-work`**. The Kiro IDE reaches the same body
+ `continue-work.kiro.hook` `userTriggered` hook.
+ 
+ For a genuinely autonomous re-run, wrap it in Kiro's autonomy loop:
+-`/goal continue to work until the current issue is implemented and closed` (in a no-commit
+-install, `/goal continue to work until the current issue is at pull request open — target CI green`
+-in its place) — Kiro's `/goal` runs an explicit plan→implement→verify→correct loop (default 5
++`/goal continue to work until the current issue is implemented and closed` — Kiro's `/goal` runs an explicit plan→implement→verify→correct loop (default 5
+ iterations, raise it with `--max`). `/goal` is a CLI command recognized at the start of your
+ input, so type it yourself; a prompt file cannot invoke it on your behalf.
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+..................................................F.                     [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_no_commit_goal_names_the_end_state[clients/kiro/prompts/continue-work.md /goal paragraph] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:982: in test_a_kiro_no_commit_goal_names_the_end_state
+    _assert_site(site=site, criteria=KT11_CRITERIA, claim="does not give the /goal condition its no-commit clause")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT11, AC-5.8, UB-1: clients/kiro/prompts/continue-work.md /goal paragraph does not give the /goal condition its no-commit clause:
+E     its sentence "For a genuinely autonomous re-run, wrap it in Kiro's autonomy loop: /goal continue to work until the current issue is implemented and closed \u2014 Kiro's /goal runs an explicit plan\u2192implement\u2192verify\u2192correct loop (default 5 iterations, raise it with --max)." does not hold ('no-commit install', 'pull request open \u2014 target CI green') in their order
+E   assert not ['its sentence "For a genuinely autonomous re-run, wrap it in Kiro\'s autonomy loop: /goal continue to work until the ... raise it with --max)." does not hold (\'no-commit install\', \'pull request open � target CI green\') in their order']
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_goal_names_the_end_state[clients/kiro/prompts/continue-work.md /goal paragraph]
+======================== 1 failed, 51 passed in 13.32s ========================
+tests_exit=1
+## restored (empty diff stat follows)

@@ -37,9 +37,15 @@ The texts are the Kiro work texts: ``clients/kiro/agents/issue-work-orchestrator
 - KT8 ``test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure`` (AC-5.2): the section pushes first at
   PR step 3 after ``get --disclosure``, names both blocked rows, the ``AWAITING_USER`` line, the operator's ``set``
   command and no ``install_mode.py set``, and states, one sentence each, any other exit, PROOF_GATE's push and
-  IMPLEMENT's batch boundary.
+  IMPLEMENT's batch boundary; in PR step 3 each answer gets its own outcome: ``not-required`` the push and
+  ``create-pr`` / ``mr create`` and no blocked row, ``required`` and ``unasked`` no push and no pull request, each its
+  own blocked row and an ``AWAITING_USER`` line naming the branch and the worktree, ``unasked`` also the operator's
+  ``set`` command, any other exit no push and its standard error, none of the three a push.
 - KT9 ``test_a_kiro_no_commit_text_awaits_every_run_of_the_head`` (AC-5.3, AC-5.5): the section lists and awaits every
-  run of the head on both hosts, fixes a red run, and names both blocked rows.
+  run of the head on both hosts, fixes a red run, and names both blocked rows; in PR step 6 each condition gets its
+  own outcome: GitHub ``ci runs --sha`` and ``wait-run``, GitLab ``mr checks`` and ``pipeline wait``, exit 11 the
+  re-issued wait, exit 10 with a failed job the fix pushed once, any other run that does not pass ``blocked: CI run
+  <id> did not pass`` and only a second empty listing ``blocked: no CI run on the head``, neither the other's row.
 - KT10 ``test_a_kiro_text_ends_at_the_end_state`` (AC-5.1, AC-5.4, AC-5.6 to AC-5.8, AC-6.2, AC-6.3): the section
   names the end state, the maintainers, the single-issue release, the loop's clause, no delivery verb or setting, the
   pre-push verdict and the sibling branch, and, one sentence each, PR step 5 and QUEUE to RESOLVE as not run; the
@@ -71,7 +77,10 @@ Matching: a section is cut and its phrases matched as ``test/test_no_commit_work
 its start, which occurs exactly once in the text cut so far, to the first match of its end after it, else to the end
 of that text; a missing file or passage fails an assertion naming it before any phrase is read. Phrases are matched on
 plain text, case ignored, whole tokens at a word-character end; "together" is one prose sentence holding the phrases in
-their order, a sentence never spanning two paragraphs or bullets, fenced blocks and table lines not prose.
+their order, a sentence never spanning two paragraphs or bullets, fenced blocks and table lines not prose. A
+condition's piece (KT8, KT9) is the one prose sentence of its PR step, cut from the bullet ``- **PR step 3.**`` or
+``- **PR step 6.**`` of the section to the next bullet at the line start, that opens with the condition, a bullet's
+mark aside: it holds its own outcome in its order and none of the outcomes the step gives the other conditions.
 
 The cuts: the orchestrator's ``# The no-commit install`` inside the text from ``# Discovery`` up to ``# The Outer
 Loop``, D3 up to D4, ``## PREPARE`` step 2 and ``## MERGE_CLEANUP`` step 2 each up to the next numbered step at the line
@@ -195,6 +204,8 @@ NEXT_BULLET = "- **Next**"
 HEAD_BULLET = "- **The head"
 PR_BULLET = "- **PR.**"
 H1_TO_H2_END_RE = re.compile(pattern=r"^#{1,2} ", flags=re.MULTILINE)
+PR_STEP_3_BULLET = "- **PR step 3.**"
+PR_STEP_6_BULLET = "- **PR step 6.**"
 # A numbered step of a phase opens at the line start; its bullets and sub-items are indented.
 STEP_ITEM_END_RE = re.compile(pattern=r"^\d+[a-z]?\. ", flags=re.MULTILINE)
 # A bullet at the line start, so a bullet keeps its sub-bullets.
@@ -257,6 +268,8 @@ STEP_NAME = "worktree-install"
 PLAIN_REMOVE = "git worktree remove"
 CODE_SPAN_RE = re.compile(pattern=r"`(?P<code>[^`]+)`")
 CODE_GROUP = "code"
+# A condition's piece opens its sentence, or its bullet after the bullet's mark.
+PIECE_HEAD = r"^(?:- )?"
 
 # The words of several rows.
 NO_COMMIT_SECTION_NAME = "The no-commit install"
@@ -340,26 +353,51 @@ FAILURE_PATH_CLAUSE = ("PREPARE's failure path", "keeps the local lock")
 CLOSE_OUT_STOPS = ("disclosure stop", "escalation")
 
 # KT8: the branch is pushed first at PR step 3, and only after the disclosure answer.
+NO_PUSH_AND_NO_PULL_REQUEST = "no push and no pull request"
+REQUIRED_ROW = "blocked: the target requires a disclosure"
+UNASKED_ROW = "blocked: no disclosure answer recorded"
+OPERATOR_SET_COMMAND = "install_mode.py set --mode no-commit --disclosure <required|not-required>"
 DISCLOSURE_PHRASES = (
     "PR step 3",
     "first pushed",
     "get --disclosure",
     "not-required",
-    "blocked: the target requires a disclosure",
-    "blocked: no disclosure answer recorded",
-    "no push and no pull request",
+    REQUIRED_ROW,
+    UNASKED_ROW,
+    NO_PUSH_AND_NO_PULL_REQUEST,
     work.AWAITING_USER,
-    "install_mode.py set --mode no-commit --disclosure <required|not-required>",
+    OPERATOR_SET_COMMAND,
     work.NO_SET_COMMAND,
     "awaits no run",
 )
 DISCLOSURE_CLAUSES = (
-    (work.ANY_OTHER_EXIT, "no push and no pull request", work.STANDARD_ERROR),
+    (work.ANY_OTHER_EXIT, NO_PUSH_AND_NO_PULL_REQUEST, work.STANDARD_ERROR),
     ("PROOF_GATE", "runs no push"),
     ("IMPLEMENT's batch boundary", work.PUSHES_NOTHING, "the branch's first"),
 )
+# Each answer of PR step 3, as its sentence opens, and its own outcome (AC-5.2); the others' outcomes it must not hold.
+PR_STEP_3_LEAD = "**PR step 3.**"
+NOT_REQUIRED_LEAD = "`not-required`:"
+REQUIRED_LEAD = "`required`:"
+UNASKED_LEAD = "`unasked`:"
+ANY_OTHER_EXIT_LEAD = f"{work.ANY_OTHER_EXIT}:"
+WHATEVER_IT_PRINTS_LEAD = "Whatever it prints"
+FIRST_PUSH_AFTER_THE_ANSWER = ("first pushed here", "after", "get --disclosure")
+PUSHED = ("the push, then", "create-pr", "mr create")
+PUSH_WORDS = ("the push", "create-pr", "mr create")
+NOT_PUSHED_WORDS = ("no push", "no pull request")
+HAND_DISCLOSURE = (work.AWAITING_USER, "the branch", "the worktree")
+REQUIRED_OUTCOME = (NO_PUSH_AND_NO_PULL_REQUEST, REQUIRED_ROW, *HAND_DISCLOSURE)
+UNASKED_OUTCOME = (NO_PUSH_AND_NO_PULL_REQUEST, UNASKED_ROW, *HAND_DISCLOSURE, OPERATOR_SET_COMMAND)
+OTHER_EXIT_OUTCOME = (NO_PUSH_AND_NO_PULL_REQUEST, "the step stops", work.STANDARD_ERROR, work.AWAITING_USER)
+NOT_REQUIRED_OTHERS = (*NOT_PUSHED_WORDS, REQUIRED_ROW, UNASKED_ROW, work.AWAITING_USER)
+REQUIRED_OTHERS = (*PUSH_WORDS, UNASKED_ROW)
+UNASKED_OTHERS = (*PUSH_WORDS, REQUIRED_ROW)
+OTHER_EXIT_OTHERS = (*PUSH_WORDS, REQUIRED_ROW, UNASKED_ROW)
 
 # KT9: every run of the head awaited; a red or missing run gives its row.
+CI_RUN_ROW = "blocked: CI run <id> did not pass"
+NO_RUN_ROW = "blocked: no CI run on the head"
 CI_WAIT_PHRASES = (
     "ci runs --sha",
     "wait-run",
@@ -371,10 +409,37 @@ CI_WAIT_PHRASES = (
     "exits 10",
     "ci grep",
     "--failed-only",
-    "blocked: CI run <id> did not pass",
-    "blocked: no CI run on the head",
+    CI_RUN_ROW,
+    NO_RUN_ROW,
     "second empty listing",
 )
+# Each host and each outcome of a wait in PR step 6, as its sentence opens, and its own outcome (AC-5.3, AC-5.5).
+GITHUB_LEAD = "GitHub:"
+GITLAB_LEAD = "GitLab:"
+EACH_WAIT_LEAD = "Each wait"
+FAILED_JOB_LEAD = "A run whose wait exits 10"
+OTHER_RUN_LEAD = "Any other run that does not conclude with success"
+EMPTY_LISTING_LEAD = "Only a second empty listing"
+BLOCKED_ROW_LEAD = "Each blocked row"
+GITHUB_WAIT = ("ci runs --sha <full SHA>", "wait-run <id> --timeout-seconds 540")
+GITLAB_WAIT = (
+    "mr checks <iid>",
+    "newest pipeline of each ref",
+    "pipeline wait <id> --timeout-seconds 540",
+    "leaving out every pipeline",
+)
+GITHUB_VERBS = ("ci runs", "wait-run")
+GITLAB_VERBS = ("mr checks", "pipeline wait")
+EXIT_11 = "exits 11"
+EXIT_10 = "exits 10"
+PUSHED_ONCE = "pushed once"
+RE_ISSUED = ("is re-issued", f"while it {EXIT_11}")
+FIXED_AS_A_RED_RUN = ("failed job", "ci grep", "--failed-only", "is fixed", "red run", PUSHED_ONCE)
+BLOCKED_ROW_LINE = (work.AWAITING_USER, "naming the pull request")
+RE_ISSUED_OTHERS = (EXIT_10, PUSHED_ONCE, CI_RUN_ROW, NO_RUN_ROW)
+FIXED_OTHERS = (EXIT_11, CI_RUN_ROW, NO_RUN_ROW)
+OTHER_RUN_OTHERS = (NO_RUN_ROW, PUSHED_ONCE)
+EMPTY_LISTING_OTHERS = (CI_RUN_ROW, PUSHED_ONCE)
 
 # KT10: the end state, and none of the landing.
 SECTION_END_STATE_PHRASES = (
@@ -452,6 +517,13 @@ MODE_PHRASES = (STEP_NAME, work.END_STATE, work.LOCAL_LOCK_ONLY, work.EXCLUDE_CO
 def _code_spans(*, text: str) -> list[str]:
     """The code spans of the markdown ``text``, each folded, in their order."""
     return [work._folded(text=match.group(CODE_GROUP)) for match in CODE_SPAN_RE.finditer(string=text)]
+
+
+def _pieces(*, text: str, lead: str) -> list[str]:
+    """The prose sentences of ``text`` that open with ``lead``, a bullet's mark aside: each the piece of ``text`` from
+    its condition to the end of its sentence, in plain form."""
+    opening = re.compile(pattern=PIECE_HEAD + work._phrase_re(phrase=lead).pattern, flags=re.IGNORECASE)
+    return [unit for unit in work._units(text=text) if opening.match(string=unit) is not None]
 
 
 @functools.lru_cache(maxsize=1)
@@ -610,6 +682,37 @@ class GoalSite:
 
 
 @dataclass(frozen=True)
+class ConditionSite:
+    """One condition of a step and its own outcome: exactly one prose sentence of the step opens with ``lead``, and
+    that piece holds ``outcome`` in its order and none of ``others``, the outcomes the step gives its other
+    conditions."""
+
+    section: Any
+    lead: str
+    outcome: tuple[str, ...]
+    others: tuple[str, ...] = ()
+
+    @property
+    def where(self) -> str:
+        return f"{self.section.where} {work._plain(text=self.lead)!r}"
+
+    def gaps(self) -> list[str]:
+        pieces = _pieces(text=self.section.found(), lead=self.lead)
+        if len(pieces) != 1:
+            return [f"{len(pieces)} sentences open with {work._plain(text=self.lead)!r}, expected exactly one"]
+        piece = pieces[0]
+        gaps = []
+        if not work._in_order(text=piece, phrases=self.outcome):
+            gaps.append(f"its sentence {piece!r} does not hold its outcome {self.outcome} in their order")
+        gaps.extend(
+            f"its sentence {piece!r} holds {phrase!r}, the outcome of another condition"
+            for phrase in self.others
+            if work._holds(text=piece, phrase=phrase)
+        )
+        return gaps
+
+
+@dataclass(frozen=True)
 class KeyedText:
     """A Kiro work text as KT14 reads it: its section, less each part ``outside`` that states the no-commit mode
     whole; every prose sentence naming one of ``MODE_PHRASES`` also names ``no-commit``."""
@@ -661,6 +764,14 @@ def _setup(*, label: str, cuts: tuple[Any, ...]) -> Any:
 
 # The orchestrator (design C2).
 KIRO_SECTION = _orchestrator(label="The no-commit install", cuts=work.ORCHESTRATOR_SECTION.cuts)
+KIRO_PR_STEP_3 = _orchestrator(
+    label="The no-commit install PR step 3",
+    cuts=(*KIRO_SECTION.cuts, work.Cut(start=PR_STEP_3_BULLET, end=TOP_BULLET_END_RE)),
+)
+KIRO_PR_STEP_6 = _orchestrator(
+    label="The no-commit install PR step 6",
+    cuts=(*KIRO_SECTION.cuts, work.Cut(start=PR_STEP_6_BULLET, end=TOP_BULLET_END_RE)),
+)
 D3_SECTION = _orchestrator(
     label="D3",
     cuts=(work.Cut(start=work.DISCOVERY_HEADING, end=work.OUTER_LOOP_END_RE), work.Cut(start=D3_ITEM, end=D4_END_RE)),
@@ -927,22 +1038,41 @@ def test_a_kiro_no_commit_close_out_keeps_the_worktree(pin: Pin) -> None:
 
 # --- KT8: no push without a disclosure answer -------------------------------------------------------------------------
 
-KT8_PINS = (Pin(section=KIRO_SECTION, phrases=DISCLOSURE_PHRASES, together=DISCLOSURE_CLAUSES),)
+KT8_SITES = (
+    Pin(section=KIRO_SECTION, phrases=DISCLOSURE_PHRASES, together=DISCLOSURE_CLAUSES),
+    ConditionSite(section=KIRO_PR_STEP_3, lead=PR_STEP_3_LEAD, outcome=FIRST_PUSH_AFTER_THE_ANSWER),
+    ConditionSite(section=KIRO_PR_STEP_3, lead=NOT_REQUIRED_LEAD, outcome=PUSHED, others=NOT_REQUIRED_OTHERS),
+    ConditionSite(section=KIRO_PR_STEP_3, lead=REQUIRED_LEAD, outcome=REQUIRED_OUTCOME, others=REQUIRED_OTHERS),
+    ConditionSite(section=KIRO_PR_STEP_3, lead=UNASKED_LEAD, outcome=UNASKED_OUTCOME, others=UNASKED_OTHERS),
+    ConditionSite(
+        section=KIRO_PR_STEP_3, lead=ANY_OTHER_EXIT_LEAD, outcome=OTHER_EXIT_OUTCOME, others=OTHER_EXIT_OTHERS
+    ),
+    ConditionSite(section=KIRO_PR_STEP_3, lead=WHATEVER_IT_PRINTS_LEAD, outcome=(work.NO_SET_COMMAND,)),
+)
 
 
-@pytest.mark.parametrize(argnames="pin", argvalues=KT8_PINS, ids=work._ids(rows=KT8_PINS))
-def test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure(pin: Pin) -> None:
-    _assert_site(site=pin, criteria=KT8_CRITERIA, claim="does not stop before the push as design C2 does")
+@pytest.mark.parametrize(argnames="site", argvalues=KT8_SITES, ids=work._ids(rows=KT8_SITES))
+def test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure(site: Any) -> None:
+    _assert_site(site=site, criteria=KT8_CRITERIA, claim="does not stop before the push as design C2 does")
 
 
 # --- KT9: every run of the head awaited -------------------------------------------------------------------------------
 
-KT9_PINS = (Pin(section=KIRO_SECTION, phrases=CI_WAIT_PHRASES),)
+KT9_SITES = (
+    Pin(section=KIRO_SECTION, phrases=CI_WAIT_PHRASES),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=GITHUB_LEAD, outcome=GITHUB_WAIT, others=GITLAB_VERBS),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=GITLAB_LEAD, outcome=GITLAB_WAIT, others=GITHUB_VERBS),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=EACH_WAIT_LEAD, outcome=RE_ISSUED, others=RE_ISSUED_OTHERS),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=FAILED_JOB_LEAD, outcome=FIXED_AS_A_RED_RUN, others=FIXED_OTHERS),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=OTHER_RUN_LEAD, outcome=(CI_RUN_ROW,), others=OTHER_RUN_OTHERS),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=EMPTY_LISTING_LEAD, outcome=(NO_RUN_ROW,), others=EMPTY_LISTING_OTHERS),
+    ConditionSite(section=KIRO_PR_STEP_6, lead=BLOCKED_ROW_LEAD, outcome=BLOCKED_ROW_LINE),
+)
 
 
-@pytest.mark.parametrize(argnames="pin", argvalues=KT9_PINS, ids=work._ids(rows=KT9_PINS))
-def test_a_kiro_no_commit_text_awaits_every_run_of_the_head(pin: Pin) -> None:
-    _assert_site(site=pin, criteria=KT9_CRITERIA, claim="does not await every run of the head")
+@pytest.mark.parametrize(argnames="site", argvalues=KT9_SITES, ids=work._ids(rows=KT9_SITES))
+def test_a_kiro_no_commit_text_awaits_every_run_of_the_head(site: Any) -> None:
+    _assert_site(site=site, criteria=KT9_CRITERIA, claim="does not await every run of the head")
 
 
 # --- KT10: the end state ----------------------------------------------------------------------------------------------
