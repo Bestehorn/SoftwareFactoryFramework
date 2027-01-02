@@ -1,0 +1,35 @@
+# Proof-gate cycle 2: the CI verdict of run 53262480283 on 9d8cb18 (rework 4b2aab2 + trunk cd3819a merged)
+## command 1
+$ python scripts/github_wrapper.py get-run 53262480283
+"head_sha": "9d8cb187bdd4ae6dfc4c14469f45b378b5c7d822", "status": "completed", "conclusion": "success", "run_attempt": 1  # pragma: allowlist secret
+"base": {"ref": "main", "sha": "cd3819a6c7d29bac304f891ed945de05a747989d"}  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py get-jobs 53262480283
+164944431491   completed    success      e2e
+164944431733   completed    success      forge-gitlab
+164944431756   completed    success      verify (types)
+164944431838   completed    success      verify (lint)
+164944431843   completed    success      verify (security)
+164944431866   completed    success      verify (tests)
+164944431909   completed    success      installer-e2e (windows-latest)
+164944431917   completed    success      forge
+164944431979   completed    success      installer-e2e (ubuntu-latest)
+164948033195   completed    success      report
+
+$ python scripts/github_wrapper.py get-logs 53262480283   (lines quoted from the complete log)
+verify (tests):                   ====================== 12981 passed in 310.04s (0:05:10) =======================
+verify (tests):                   CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (lint):                    CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types):                   CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security):                CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+e2e:                              ============================== 3 passed in 31.17s ==============================
+installer-e2e (ubuntu-latest):    test/e2e_installer/e2e_companion.py .......                              [ 19%]
+installer-e2e (ubuntu-latest):    ============================= 62 passed in 34.35s ==============================
+installer-e2e (windows-latest):   test\e2e_installer\e2e_companion.py .......                              [ 19%]
+installer-e2e (windows-latest):   ======================= 62 passed in 124.01s (0:02:04) ========================
+forge:                            test/forge/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request PASSED
+forge:                            ======================== 60 passed in 658.78s (0:10:58) ========================
+forge-gitlab:                     test/forge_gitlab/forge_companion_session.py::test_a_companion_session_writes_only_the_companion_and_one_pull_request PASSED
+forge-gitlab:                     ======================== 53 passed in 390.34s (0:06:30) ========================
+report:                           CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+No SKIPPED, XFAIL or XPASS marker anywhere in the complete log.

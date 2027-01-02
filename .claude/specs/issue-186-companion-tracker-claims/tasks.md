@@ -156,7 +156,7 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 E2E: 3.2's and 3.3's test in CI's `forge` and `forge-gitlab` jobs, on `sff-test-*` repositories it creates and
 deletes; its verdict on the pushed head is the evidence. No human step.
 
-- [ ] F.1 VERIFY: the conductor, after wave 3's commit:
+- [x] F.1 VERIFY: the conductor, after wave 3's commit:
   1. `git fetch origin --prune --no-auto-gc`; `git merge origin/main`, conflicts resolved line by line.
   2. `python scripts/run_checks.py --group lint --group types --group security`; every failure fixed in one pass.
   3. On the merged head, in `evidence/green/final.txt` (first line `# tasks: F.1`), green with no skip or xfail: the

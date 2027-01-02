@@ -266,3 +266,12 @@
 **Evidence:** `review/review-latest.md` (diff iteration 01); ledger rows "companion filing refusal", "companion claim-check forge", "companion ssh origin", "companion issue numbers", "forge product POST 5xx".
 **Supersedes:** none
 **Artifacts touched:** design.md, docs/findings-ledger.md, src/payload/scripts/github_wrapper.py, src/hooks/gate_filing.py, src/hooks/hooklib.py, review/review-latest.md
+
+## DL-032 — 2027-01-02T07:16:49Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof-gate cycle 2 is VERIFIED (cycle 2 of 3): F1 and F2 are closed, no new finding; the fix is accepted and the issue goes to its report and merge.
+**Driver:** `evidence/verify/verifier-report-02.md` (mutants T1 to T3, G1 to G4, L1 to L3 each killed); CI run 53262480283 on 9d8cb18, all ten jobs success.
+**Alternatives considered:** none
+**Evidence:** `evidence/verify/verifier-report-02.md`; `evidence/regress/ci-53262480283-9d8cb18.txt`.
+**Supersedes:** none
+**Artifacts touched:** evidence/REPORT.md, tasks.md

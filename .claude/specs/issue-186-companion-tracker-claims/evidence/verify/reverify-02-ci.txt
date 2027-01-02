@@ -1,0 +1,75 @@
+# python scripts/github_wrapper.py get-run 53262480283 (key fields)
+  "head_branch": "issue-186-companion-tracker-claims",
+  "head_sha": "9d8cb187bdd4ae6dfc4c14469f45b378b5c7d822",  # pragma: allowlist secret
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+  "run_attempt": 1,
+
+# python scripts/github_wrapper.py get-jobs 53262480283
+164944431491   completed    success      e2e
+164944431733   completed    success      forge-gitlab
+164944431756   completed    success      verify (types)
+164944431838   completed    success      verify (lint)
+164944431843   completed    success      verify (security)
+164944431866   completed    success      verify (tests)
+164944431909   completed    success      installer-e2e (windows-latest)
+164944431917   completed    success      forge
+164944431979   completed    success      installer-e2e (ubuntu-latest)
+164948033195   completed    success      report
+exit=0
+
+# python scripts/github_wrapper.py get-logs 53262480283: pytest result lines and check summaries
+2027-01-02T07:02:35.7968263Z CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+2027-01-02T07:02:35.7968215Z CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+2027-01-02T06:51:52.6797623Z ============================= 62 passed in 34.35s ==============================
+2027-01-02T06:51:52.6797619Z ============================= 62 passed in 34.35s ==============================
+2027-01-02T07:02:21.1324225Z ======================== 60 passed in 658.78s (0:10:58) ========================
+2027-01-02T07:02:21.1324219Z ======================== 60 passed in 658.78s (0:10:58) ========================
+2027-01-02T06:51:28.7484679Z CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+2027-01-02T06:51:28.7484676Z CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+2027-01-02T06:55:33.8330312Z CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+2027-01-02T06:55:33.8330309Z CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+2027-01-02T06:51:33.1524948Z CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+2027-01-02T06:51:33.1524945Z CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+2027-01-02T06:54:25.6215637Z ======================= 62 passed in 124.01s (0:02:04) ========================
+2027-01-02T06:54:25.6215635Z ======================= 62 passed in 124.01s (0:02:04) ========================
+2027-01-02T06:56:32.0912467Z ====================== 12981 passed in 310.04s (0:05:10) =======================
+2027-01-02T06:56:33.0390542Z --- PASS tests/pytest (313.2s, exit 0)
+2027-01-02T06:56:48.3351522Z 1273 passed in 15.08s
+2027-01-02T06:56:48.4378743Z --- PASS tests/hook-suite (15.4s, exit 0)
+2027-01-02T06:56:48.4382394Z CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+2027-01-02T06:56:32.0912464Z ====================== 12981 passed in 310.04s (0:05:10) =======================
+2027-01-02T06:56:33.0390491Z --- PASS tests/pytest (313.2s, exit 0)
+2027-01-02T06:56:48.3351519Z 1273 passed in 15.08s
+2027-01-02T06:56:48.4378702Z --- PASS tests/hook-suite (15.4s, exit 0)
+2027-01-02T06:56:48.4382392Z CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+2027-01-02T06:58:00.2572431Z ======================== 53 passed in 390.34s (0:06:30) ========================
+2027-01-02T06:58:00.2572427Z ======================== 53 passed in 390.34s (0:06:30) ========================
+2027-01-02T06:51:52.9799982Z ============================== 3 passed in 31.17s ==============================
+2027-01-02T06:51:53.0502657Z CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+2027-01-02T06:51:52.9799979Z ============================== 3 passed in 31.17s ==============================
+2027-01-02T06:51:53.0502653Z CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+
+# get-logs: coverage rows of the changed product modules
+2027-01-02T06:56:31.7067456Z src/hooks/gate_claim.py                                                        45      4    91%   55, 75, 86-87
+2027-01-02T06:56:31.7067458Z src/hooks/gate_claim.py                                                        45      4    91%   55, 75, 86-87
+2027-01-02T06:56:31.7067921Z src/hooks/gate_filing.py                                                      618      7    99%   321, 431-432, 680, 686, 692, 712
+2027-01-02T06:56:31.7067928Z src/hooks/gate_filing.py                                                      618      7    99%   321, 431-432, 680, 686, 692, 712
+2027-01-02T06:56:31.7076940Z src/hooks/hooklib.py                                                         1513     66    96%   276-277, 279, 287, 499, 623, 649, 669-670, 739, 981, 1017-1018, 1138, 1141, 1147-1148, 1362, 1528, 1539-1540, 1562-1563, 1572-1573, 2023-2024, 2041-2042, 2066-2067, 2073-2074, 2079, 2084-2085, 2096-2097, 2099, 2105, 2110, 2132, 2162, 2170-2175, 2200, 2205, 2208-2209, 2211, 2224, 2227, 2233, 2298, 2373, 2401-2402, 2470-2471, 2621-2622, 2693, 2719
+2027-01-02T06:56:31.7076943Z src/hooks/hooklib.py                                                         1513     66    96%   276-277, 279, 287, 499, 623, 649, 669-670, 739, 981, 1017-1018, 1138, 1141, 1147-1148, 1362, 1528, 1539-1540, 1562-1563, 1572-1573, 2023-2024, 2041-2042, 2066-2067, 2073-2074, 2079, 2084-2085, 2096-2097, 2099, 2105, 2110, 2132, 2162, 2170-2175, 2200, 2205, 2208-2209, 2211, 2224, 2227, 2233, 2298, 2373, 2401-2402, 2470-2471, 2621-2622, 2693, 2719
+2027-01-02T06:56:31.7136486Z src/payload/scripts/github_api/commands/claim.py                              474      2    99%   373, 473
+2027-01-02T06:56:31.7136488Z src/payload/scripts/github_api/commands/claim.py                              474      2    99%   373, 473
+2027-01-02T06:56:31.7225717Z src/payload/scripts/github_wrapper.py                                         487      3    99%   249, 1227-1228
+2027-01-02T06:56:31.7225719Z src/payload/scripts/github_wrapper.py                                         487      3    99%   249, 1227-1228
+2027-01-02T06:56:31.7231745Z src/payload/scripts/gitlab_api/commands/issue.py                              474      1    99%   222
+2027-01-02T06:56:31.7231748Z src/payload/scripts/gitlab_api/commands/issue.py                              474      1    99%   222
+2027-01-02T06:56:31.7235117Z src/payload/scripts/gitlab_api/errors.py                                       12      0   100%
+2027-01-02T06:56:31.7235122Z src/payload/scripts/gitlab_api/errors.py                                       12      0   100%
+2027-01-02T06:56:31.7251027Z src/payload/scripts/gitlab_wrapper.py                                         416      5    99%   273, 432, 1157, 1192-1193
+2027-01-02T06:56:31.7251035Z src/payload/scripts/gitlab_wrapper.py                                         416      5    99%   273, 432, 1157, 1192-1193
+2027-01-02T06:56:31.7251694Z src/payload/scripts/install_mode.py                                          1620     59    96%   215, 760-764, 766-767, 891, 1127-1128, 1131-1132, 1134, 1180, 1210-1215, 1224, 1345, 1366, 1395-1396, 1399-1400, 1404, 1458-1460, 1514, 1541, 1558, 1581, 1589, 2065-2066, 2240-2241, 2244-2245, 2280, 2306-2310, 2399-2400, 2415, 2446, 2448-2449, 2479, 2948-2951, 3136-3137
+2027-01-02T06:56:31.7251696Z src/payload/scripts/install_mode.py                                          1620     59    96%   215, 760-764, 766-767, 891, 1127-1128, 1131-1132, 1134, 1180, 1210-1215, 1224, 1345, 1366, 1395-1396, 1399-1400, 1404, 1458-1460, 1514, 1541, 1558, 1581, 1589, 2065-2066, 2240-2241, 2244-2245, 2280, 2306-2310, 2399-2400, 2415, 2446, 2448-2449, 2479, 2948-2951, 3136-3137
+
+# get-logs: lines matching SKIPPED|XFAIL|XPASS
+0

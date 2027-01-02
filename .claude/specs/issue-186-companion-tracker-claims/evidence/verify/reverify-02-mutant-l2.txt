@@ -1,0 +1,54 @@
+diff --git a/src/payload/scripts/gitlab_wrapper.py b/src/payload/scripts/gitlab_wrapper.py
+index 968876c..87e748f 100644
+--- a/src/payload/scripts/gitlab_wrapper.py
++++ b/src/payload/scripts/gitlab_wrapper.py
+@@ -950,7 +950,7 @@ def _companion_checkout(*, verb: str) -> Optional[CompanionCheckout]:
+     except (install_mode.NotAGitRepositoryError, install_mode.ModeRecordError):
+         return None
+     except install_mode.InstallModeError as error:
+-        raise GitLabAPIError(message=str(error)) from None
++        raise GitLabAPIError(message="mutant L2") from None
+     return None if checkout is None else CompanionCheckout(install_mode=install_mode, checkout=checkout)
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_gitlab_wrapper_companion.py -k unusable_root_record -v
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collecting ... collected 366 items / 364 deselected / 2 selected
+
+src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show] FAILED [ 50%]
+src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment] FAILED [100%]
+
+================================== FAILURES ===================================
+__ test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1675: in test_an_unusable_root_record_refuses_a_tracker_read_and_write
+    assert_refused(run=run, texts=texts, exit_code=EXIT_API_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:944: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r0/target/.git/framework-root.json', 'the framework root', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r0/removed', 'is not a directory named by an absolute path with no part ending in a space or a period']: exit 1; stdout ''; stderr ''; requests []; steward []; logged ['mutant L2']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=1, stdout='', stderr='', requests=(), steward_calls=(), messages=('mutant L2',)), texts=('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r0/target/.git/framework-root.json', 'the framework root', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r0/removed', 'is not a directory named by an absolute path with no part ending in a space or a period'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 mutant L2
+_ test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:1675: in test_an_unusable_root_record_refuses_a_tracker_read_and_write
+    assert_refused(run=run, texts=texts, exit_code=EXIT_API_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-186\src\payload\test\test_gitlab_wrapper_companion.py:944: in assert_refused
+    assert len(naming(run=run, texts=texts)) == 1, f"no single log record names {list(texts)}: {outcome_of(run=run)}"
+E   AssertionError: no single log record names ['D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r1/target/.git/framework-root.json', 'the framework root', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r1/removed', 'is not a directory named by an absolute path with no part ending in a space or a period']: exit 1; stdout ''; stderr ''; requests []; steward []; logged ['mutant L2']
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = naming(run=Run(exit_code=1, stdout='', stderr='', requests=(), steward_calls=(), messages=('mutant L2',)), texts=('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r1/target/.git/framework-root.json', 'the framework root', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39798/test_an_unusable_root_record_r1/removed', 'is not a directory named by an absolute path with no part ending in a space or a period'))
+------------------------------ Captured log call ------------------------------
+ERROR    gitlab_wrapper:gitlab_wrapper.py:1123 mutant L2
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-show]
+FAILED src/payload/test/test_gitlab_wrapper_companion.py::test_an_unusable_root_record_refuses_a_tracker_read_and_write[issue-comment]
+====================== 2 failed, 364 deselected in 4.72s ======================
+exit=1
