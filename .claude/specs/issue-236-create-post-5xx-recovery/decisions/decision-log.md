@@ -1,0 +1,28 @@
+# Decision Log
+
+## DL-001 — 2027-01-02T07:12:12Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier S; recover in the product `create-pr` command (read back the head's open pull request, then resend) and in `create_ephemeral` through #215's `_create_recovering`; the transport stays unchanged.
+**Driver:** Issue #236 ask and its open question 1; the three observed 500s (runs 53242525812, 53257777794, 53261110760) hit exactly these two creations.
+**Alternatives considered:** a transport-level 5xx resend of POST — rejected, the transport cannot read a record back, so a resend can create a second one (#236 AC-3); a `ModeStep`-only recovery — rejected, every other `create-pr` caller would still fail.
+**Evidence:** `test/forge/ephemeral.py` `_create_recovering`; `src/payload/scripts/github_api/commands/pulls.py` `cmd_create_pr`; `.claude/specs/issue-215-forge-server-error-recovery/change.md` Residuals.
+**Supersedes:** none
+**Artifacts touched:** change.md, prompts.md
+
+## DL-002 — 2027-01-02T07:12:12Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The issue's two open questions are settled by precedent, not asked: `call` creations other than `create_ephemeral` and the GitLab wrapper stay out of scope as residuals.
+**Driver:** `issue-filing-discipline.md` (observed defects only): only GitHub answered 500, and only to these two creations; #215's Residuals recorded the same split.
+**Alternatives considered:** a shared recovery for every product create verb and both forges — a larger ask (tier M) nothing observed requires.
+**Evidence:** issue #236 body "Open questions"; `docs/findings-ledger.md` row `forge fixtures` (2026-12-31).
+**Supersedes:** none
+**Artifacts touched:** change.md
+
+## DL-003 — 2027-01-02T07:22:49Z — issue-work-orchestrator — phase:SPEC-REVIEW
+
+**Decision:** Review iteration 01 is NOT-READY on B1 alone. B1 is fixed by the AC-3 row it names, with no new criterion. C1, C2, C3, C5, C6 and D1 are applied as restatements, and C4 as a harness note in Tests.
+**Driver:** `review/spec-review/iteration-01.md` B1 (AC-3's raise branch had no row), C1 to C6, D1.
+**Alternatives considered:** none
+**Evidence:** `review/spec-review/iteration-01.md`; change.md § Acceptance criteria, § Files, § Tests.
+**Supersedes:** none
+**Artifacts touched:** change.md
