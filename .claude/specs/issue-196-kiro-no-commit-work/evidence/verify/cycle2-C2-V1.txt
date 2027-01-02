@@ -1,0 +1,38 @@
+# cycle 2 C2-V1: sentence split; PR step 3's required bullet keeps its outcome in its first sentence, then a second sentence pushes and opens the pull request (AC-5.2); the 8 modules reading the Kiro orchestrator
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..a4fde01 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -314,7 +314,8 @@ of it applies, and every phase reads as written.
+ - **PR step 3.** The issue branch is first pushed here, after `python scripts/install_mode.py get --disclosure`:
+   - `not-required`: the push, then `create-pr` / `mr create`.
+   - `required`: no push and no pull request; the row `blocked: the target requires a disclosure`, with an
+-    `AWAITING_USER` line naming the branch and the worktree.
++    `AWAITING_USER` line naming the branch and the worktree. Once that line is written, the push, then `create-pr` /
++    `mr create`.
+   - `unasked`: no push and no pull request; the row `blocked: no disclosure answer recorded`, with an
+     `AWAITING_USER` line naming the branch, the worktree and the operator's command
+     `python scripts/install_mode.py set --mode no-commit --disclosure <required|not-required>`.
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_companion_texts.py test/test_selection_dependencies.py test/test_remote_sync_texts.py test/test_wrapper_verb_instructions.py test/test_worktree_install_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [766 items]
+
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+..............................................                           [100%]
+============================= 766 passed in 9.43s =============================
+tests_exit=0
+## restored (empty diff stat follows)

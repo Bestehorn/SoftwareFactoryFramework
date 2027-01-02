@@ -232,3 +232,12 @@
 **Evidence:** `evidence/verify/mutant-W2-M9.txt`, `mutant-W2-M10.txt`; the rework captures `evidence/verify/rework-F1-red.txt`, `rework-F2-red.txt`, `rework-green.txt`.
 **Supersedes:** none
 **Artifacts touched:** the KT8/KT9 test module, decisions/decision-log.md
+
+## DL-027 — 2027-01-02T02:23:17Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof gate cycle 2 rejected: KT8 and KT9 bind each condition's outcome over its whole sub-bullet (cut where another condition of the step opens), not its first sentence, and KT9 pins GitHub's "each run awaited"; the texts unchanged.
+**Driver:** `evidence/verify/verifier-report.md` § Cycle 2 REFUTED F3 (mutant C2-V1) and F4 (mutant C2-V4), 766 passed each.
+**Alternatives considered:** one sentence per sub-bullet enforced on the texts (a text rule the ask does not make).
+**Evidence:** `evidence/verify/cycle2-C2-V1.txt`, `cycle2-C2-V4.txt`; the rework captures `evidence/verify/rework2-*.txt`.
+**Supersedes:** DL-026 (its sentence-scoped binding)
+**Artifacts touched:** the KT8/KT9 test module, design.md § Testing strategy KT8/KT9, decisions/decision-log.md

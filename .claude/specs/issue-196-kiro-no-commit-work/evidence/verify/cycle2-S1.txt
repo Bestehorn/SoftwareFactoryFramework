@@ -1,0 +1,24 @@
+# cycle 2 S1: whole-suite verdict on the head, read through the wrapper from the main checkout
+$ git rev-parse HEAD   (worktree)
+6218dd56a7fb414d7669f8e45034da4218cd06e2
+
+$ python scripts/github_wrapper.py get-run 53232790862   (fields quoted from the complete JSON)
+"head_branch": "issue-196-kiro-no-commit-work",
+"head_sha": "6218dd56a7fb414d7669f8e45034da4218cd06e2",  # pragma: allowlist secret
+"event": "pull_request",
+"status": "completed",
+"conclusion": "success",
+"pull_requests": [ { "number": 233, "head": { "sha": "6218dd56a7fb414d7669f8e45034da4218cd06e2" } } ]  # pragma: allowlist secret
+"run_attempt": 1,
+
+$ python scripts/github_wrapper.py get-jobs 53232790862
+164849552514   completed    success      e2e
+164849552688   completed    success      forge
+164849552706   completed    success      installer-e2e (ubuntu-latest)
+164849552748   completed    success      verify (lint)
+164849552804   completed    success      verify (types)
+164849552808   completed    success      forge-gitlab
+164849553073   completed    success      installer-e2e (windows-latest)
+164849553114   completed    success      verify (security)
+164849553155   completed    success      verify (tests)
+164853300369   completed    success      report

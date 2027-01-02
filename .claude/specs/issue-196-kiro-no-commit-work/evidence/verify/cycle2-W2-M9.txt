@@ -1,0 +1,58 @@
+# cycle 2 W2-M9: PR step 3's required and not-required outcomes swapped (AC-5.2 inverted), re-applied by the verifier
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..43298dc 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -312,8 +312,8 @@ of it applies, and every phase reads as written.
+   only. The body names issue X with `Refs #X`, describes the change and its tests, and names no path the clone's
+   exclude file hides.
+ - **PR step 3.** The issue branch is first pushed here, after `python scripts/install_mode.py get --disclosure`:
+-  - `not-required`: the push, then `create-pr` / `mr create`.
+-  - `required`: no push and no pull request; the row `blocked: the target requires a disclosure`, with an
++  - `required`: the push, then `create-pr` / `mr create`.
++  - `not-required`: no push and no pull request; the row `blocked: the target requires a disclosure`, with an
+     `AWAITING_USER` line naming the branch and the worktree.
+   - `unasked`: no push and no pull request; the row `blocked: no disclosure answer recorded`, with an
+     `AWAITING_USER` line naming the branch, the worktree and the operator's command
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [65 items]
+
+.............................................................FF..        [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'not-required:'] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1056: in test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure
+    _assert_site(site=site, criteria=KT8_CRITERIA, claim="does not stop before the push as design C2 does")
+test\test_kiro_no_commit_work_texts.py:747: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT8, AC-5.2: clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'not-required:' does not stop before the push as design C2 does:
+E     its sentence '- not-required: no push and no pull request; the row blocked: the target requires a disclosure, with an AWAITING_USER line naming the branch and the worktree.' does not hold its outcome ('the push, then', 'create-pr', 'mr create') in their order
+E     its sentence '- not-required: no push and no pull request; the row blocked: the target requires a disclosure, with an AWAITING_USER line naming the branch and the worktree.' holds 'no push', the outcome of another condition
+E     its sentence '- not-required: no push and no pull request; the row blocked: the target requires a disclosure, with an AWAITING_USER line naming the branch and the worktree.' holds 'no pull request', the outcome of another condition
+E     its sentence '- not-required: no push and no pull request; the row blocked: the target requires a disclosure, with an AWAITING_USER line naming the branch and the worktree.' holds 'blocked: the target requires a disclosure', the outcome of another condition
+E     its sentence '- not-required: no push and no pull request; the row blocked: the target requires a disclosure, with an AWAITING_USER line naming the branch and the worktree.' holds 'AWAITING_USER', the outcome of another condition
+E   assert not ["its sentence '- not-required: no push and no pull request; the row blocked: the target requires a disclosure, with a...th an AWAITING_USER line naming the branch and the worktree.' holds 'AWAITING_USER', the outcome of another condition"]
+_ test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'required:'] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1056: in test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure
+    _assert_site(site=site, criteria=KT8_CRITERIA, claim="does not stop before the push as design C2 does")
+test\test_kiro_no_commit_work_texts.py:747: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT8, AC-5.2: clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'required:' does not stop before the push as design C2 does:
+E     its sentence '- required: the push, then create-pr / mr create.' does not hold its outcome ('no push and no pull request', 'blocked: the target requires a disclosure', 'AWAITING_USER', 'the branch', 'the worktree') in their order
+E     its sentence '- required: the push, then create-pr / mr create.' holds 'the push', the outcome of another condition
+E     its sentence '- required: the push, then create-pr / mr create.' holds 'create-pr', the outcome of another condition
+E     its sentence '- required: the push, then create-pr / mr create.' holds 'mr create', the outcome of another condition
+E   assert not ["its sentence '- required: the push, then create-pr / mr create.' does not hold its outcome ('no push and no pull req..."its sentence '- required: the push, then create-pr / mr create.' holds 'mr create', the outcome of another condition"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'not-required:']
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 3 'required:']
+======================== 2 failed, 63 passed in 7.25s =========================
+tests_exit=1
+## restored (empty diff stat follows)

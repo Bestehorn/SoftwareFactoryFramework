@@ -37,15 +37,16 @@ The texts are the Kiro work texts: ``clients/kiro/agents/issue-work-orchestrator
 - KT8 ``test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure`` (AC-5.2): the section pushes first at
   PR step 3 after ``get --disclosure``, names both blocked rows, the ``AWAITING_USER`` line, the operator's ``set``
   command and no ``install_mode.py set``, and states, one sentence each, any other exit, PROOF_GATE's push and
-  IMPLEMENT's batch boundary; in PR step 3 each answer gets its own outcome: ``not-required`` the push and
-  ``create-pr`` / ``mr create`` and no blocked row, ``required`` and ``unasked`` no push and no pull request, each its
-  own blocked row and an ``AWAITING_USER`` line naming the branch and the worktree, ``unasked`` also the operator's
-  ``set`` command, any other exit no push and its standard error, none of the three a push.
+  IMPLEMENT's batch boundary; in PR step 3 each answer's sub-bullet gets its own outcome: ``not-required`` the push
+  and ``create-pr`` / ``mr create`` and no blocked row, ``required`` and ``unasked`` no push and no pull request, each
+  its own blocked row and an ``AWAITING_USER`` line naming the branch and the worktree, ``unasked`` also the
+  operator's ``set`` command, any other exit no push and its standard error, none of the three a push.
 - KT9 ``test_a_kiro_no_commit_text_awaits_every_run_of_the_head`` (AC-5.3, AC-5.5): the section lists and awaits every
-  run of the head on both hosts, fixes a red run, and names both blocked rows; in PR step 6 each condition gets its
-  own outcome: GitHub ``ci runs --sha`` and ``wait-run``, GitLab ``mr checks`` and ``pipeline wait``, exit 11 the
-  re-issued wait, exit 10 with a failed job the fix pushed once, any other run that does not pass ``blocked: CI run
-  <id> did not pass`` and only a second empty listing ``blocked: no CI run on the head``, neither the other's row.
+  run of the head on both hosts, fixes a red run, and names both blocked rows; in PR step 6 each condition's piece of
+  its sub-bullet gets its own outcome: GitHub ``ci runs --sha``, each run awaited, then ``wait-run``, GitLab
+  ``mr checks`` and ``pipeline wait``, exit 11 the re-issued wait, exit 10 with a failed job the fix pushed once, any
+  other run that does not pass ``blocked: CI run <id> did not pass`` and only a second empty listing
+  ``blocked: no CI run on the head``, neither the other's row.
 - KT10 ``test_a_kiro_text_ends_at_the_end_state`` (AC-5.1, AC-5.4, AC-5.6 to AC-5.8, AC-6.2, AC-6.3): the section
   names the end state, the maintainers, the single-issue release, the loop's clause, no delivery verb or setting, the
   pre-push verdict and the sibling branch, and, one sentence each, PR step 5 and QUEUE to RESOLVE as not run; the
@@ -78,9 +79,11 @@ its start, which occurs exactly once in the text cut so far, to the first match 
 of that text; a missing file or passage fails an assertion naming it before any phrase is read. Phrases are matched on
 plain text, case ignored, whole tokens at a word-character end; "together" is one prose sentence holding the phrases in
 their order, a sentence never spanning two paragraphs or bullets, fenced blocks and table lines not prose. A
-condition's piece (KT8, KT9) is the one prose sentence of its PR step, cut from the bullet ``- **PR step 3.**`` or
-``- **PR step 6.**`` of the section to the next bullet at the line start, that opens with the condition, a bullet's
-mark aside: it holds its own outcome in its order and none of the outcomes the step gives the other conditions.
+condition's piece (KT8, KT9) opens at the one prose sentence of its PR step, cut from the bullet ``- **PR step 3.**``
+or ``- **PR step 6.**`` of the section to the next bullet at the line start, that opens with the condition, a bullet's
+mark aside, and runs to the end of that sentence's sub-bullet, or to the first later sentence of the sub-bullet that
+opens with another condition of the step: it holds its own outcome in its order and none of the outcomes the step
+gives the other conditions.
 
 The cuts: the orchestrator's ``# The no-commit install`` inside the text from ``# Discovery`` up to ``# The Outer
 Loop``, D3 up to D4, ``## PREPARE`` step 2 and ``## MERGE_CLEANUP`` step 2 each up to the next numbered step at the line
@@ -375,13 +378,23 @@ DISCLOSURE_CLAUSES = (
     ("PROOF_GATE", "runs no push"),
     ("IMPLEMENT's batch boundary", work.PUSHES_NOTHING, "the branch's first"),
 )
-# Each answer of PR step 3, as its sentence opens, and its own outcome (AC-5.2); the others' outcomes it must not hold.
+# Each answer of PR step 3, as its sub-bullet's sentence opens, and its own outcome (AC-5.2); the others' outcomes its
+# piece must not hold.
 PR_STEP_3_LEAD = "**PR step 3.**"
 NOT_REQUIRED_LEAD = "`not-required`:"
 REQUIRED_LEAD = "`required`:"
 UNASKED_LEAD = "`unasked`:"
 ANY_OTHER_EXIT_LEAD = f"{work.ANY_OTHER_EXIT}:"
 WHATEVER_IT_PRINTS_LEAD = "Whatever it prints"
+# The leads of PR step 3's conditions: a piece ends before a later sentence of its sub-bullet that opens with one.
+PR_STEP_3_LEADS = (
+    PR_STEP_3_LEAD,
+    NOT_REQUIRED_LEAD,
+    REQUIRED_LEAD,
+    UNASKED_LEAD,
+    ANY_OTHER_EXIT_LEAD,
+    WHATEVER_IT_PRINTS_LEAD,
+)
 FIRST_PUSH_AFTER_THE_ANSWER = ("first pushed here", "after", "get --disclosure")
 PUSHED = ("the push, then", "create-pr", "mr create")
 PUSH_WORDS = ("the push", "create-pr", "mr create")
@@ -413,7 +426,8 @@ CI_WAIT_PHRASES = (
     NO_RUN_ROW,
     "second empty listing",
 )
-# Each host and each outcome of a wait in PR step 6, as its sentence opens, and its own outcome (AC-5.3, AC-5.5).
+# Each host and each outcome of a wait in PR step 6, as its sentence in its sub-bullet opens, and its own outcome
+# (AC-5.3, AC-5.5).
 GITHUB_LEAD = "GitHub:"
 GITLAB_LEAD = "GitLab:"
 EACH_WAIT_LEAD = "Each wait"
@@ -421,7 +435,19 @@ FAILED_JOB_LEAD = "A run whose wait exits 10"
 OTHER_RUN_LEAD = "Any other run that does not conclude with success"
 EMPTY_LISTING_LEAD = "Only a second empty listing"
 BLOCKED_ROW_LEAD = "Each blocked row"
-GITHUB_WAIT = ("ci runs --sha <full SHA>", "wait-run <id> --timeout-seconds 540")
+# The leads of PR step 6's conditions: GitHub's piece ends where the GitLab sentence of the same sub-bullet opens.
+PR_STEP_6_LEADS = (
+    GITHUB_LEAD,
+    GITLAB_LEAD,
+    EACH_WAIT_LEAD,
+    FAILED_JOB_LEAD,
+    OTHER_RUN_LEAD,
+    EMPTY_LISTING_LEAD,
+    BLOCKED_ROW_LEAD,
+)
+# AC-5.3: each listed run is awaited, not one of them.
+EACH_RUN_AWAITED = "each run awaited"
+GITHUB_WAIT = ("ci runs --sha <full SHA>", EACH_RUN_AWAITED, "wait-run <id> --timeout-seconds 540")
 GITLAB_WAIT = (
     "mr checks <iid>",
     "newest pipeline of each ref",
@@ -519,11 +545,35 @@ def _code_spans(*, text: str) -> list[str]:
     return [work._folded(text=match.group(CODE_GROUP)) for match in CODE_SPAN_RE.finditer(string=text)]
 
 
-def _pieces(*, text: str, lead: str) -> list[str]:
-    """The prose sentences of ``text`` that open with ``lead``, a bullet's mark aside: each the piece of ``text`` from
-    its condition to the end of its sentence, in plain form."""
-    opening = re.compile(pattern=PIECE_HEAD + work._phrase_re(phrase=lead).pattern, flags=re.IGNORECASE)
-    return [unit for unit in work._units(text=text) if opening.match(string=unit) is not None]
+def _opening_re(*, lead: str) -> re.Pattern[str]:
+    """A plain sentence that opens with ``lead``, a bullet's mark aside, case ignored."""
+    return re.compile(pattern=PIECE_HEAD + work._phrase_re(phrase=lead).pattern, flags=re.IGNORECASE)
+
+
+def _piece_end(*, sentences: list[str], begin: int, stops: tuple[re.Pattern[str], ...]) -> int:
+    """The index of the first of ``sentences`` after ``begin`` that one of ``stops`` matches at its opening, else
+    their count."""
+    for index in range(begin + 1, len(sentences)):
+        if any(stop.match(string=sentences[index]) is not None for stop in stops):
+            return index
+    return len(sentences)
+
+
+def _pieces(*, text: str, lead: str, stops: tuple[str, ...]) -> list[str]:
+    """The pieces of ``text`` that open with ``lead``, in plain form: each runs from a prose sentence that opens with
+    ``lead``, a bullet's mark aside, to the end of that sentence's sub-bullet (a bullet or a paragraph, as
+    ``work._units`` bounds one), cut short before the first later sentence of the sub-bullet that opens with one of
+    ``stops``."""
+    opening = _opening_re(lead=lead)
+    stopping = tuple(_opening_re(lead=stop) for stop in stops)
+    pieces = []
+    for sub_bullet in work.BLOCK_BOUNDARY_RE.split(string=work._prose(text=text)):
+        sentences = work._sentences(text=sub_bullet)
+        for begin, sentence in enumerate(sentences):
+            if opening.match(string=sentence) is not None:
+                end = _piece_end(sentences=sentences, begin=begin, stops=stopping)
+                pieces.append(work.BLANK.join(sentences[begin:end]))
+    return pieces
 
 
 @functools.lru_cache(maxsize=1)
@@ -684,11 +734,13 @@ class GoalSite:
 @dataclass(frozen=True)
 class ConditionSite:
     """One condition of a step and its own outcome: exactly one prose sentence of the step opens with ``lead``, and
-    that piece holds ``outcome`` in its order and none of ``others``, the outcomes the step gives its other
-    conditions."""
+    its piece, from that sentence to the end of its sub-bullet or to the first later sentence of the sub-bullet that
+    opens with one of ``stops``, the leads of the step's conditions, holds ``outcome`` in its order and none of
+    ``others``, the outcomes the step gives its other conditions."""
 
     section: Any
     lead: str
+    stops: tuple[str, ...]
     outcome: tuple[str, ...]
     others: tuple[str, ...] = ()
 
@@ -697,15 +749,15 @@ class ConditionSite:
         return f"{self.section.where} {work._plain(text=self.lead)!r}"
 
     def gaps(self) -> list[str]:
-        pieces = _pieces(text=self.section.found(), lead=self.lead)
+        pieces = _pieces(text=self.section.found(), lead=self.lead, stops=self.stops)
         if len(pieces) != 1:
             return [f"{len(pieces)} sentences open with {work._plain(text=self.lead)!r}, expected exactly one"]
         piece = pieces[0]
         gaps = []
         if not work._in_order(text=piece, phrases=self.outcome):
-            gaps.append(f"its sentence {piece!r} does not hold its outcome {self.outcome} in their order")
+            gaps.append(f"its sub-bullet piece {piece!r} does not hold its outcome {self.outcome} in their order")
         gaps.extend(
-            f"its sentence {piece!r} holds {phrase!r}, the outcome of another condition"
+            f"its sub-bullet piece {piece!r} holds {phrase!r}, the outcome of another condition"
             for phrase in self.others
             if work._holds(text=piece, phrase=phrase)
         )
@@ -1038,16 +1090,20 @@ def test_a_kiro_no_commit_close_out_keeps_the_worktree(pin: Pin) -> None:
 
 # --- KT8: no push without a disclosure answer -------------------------------------------------------------------------
 
+
+def _pr_step_3(*, lead: str, outcome: tuple[str, ...], others: tuple[str, ...] = ()) -> ConditionSite:
+    """The condition of PR step 3 that opens with ``lead``, its piece ending where another answer's opens."""
+    return ConditionSite(section=KIRO_PR_STEP_3, lead=lead, stops=PR_STEP_3_LEADS, outcome=outcome, others=others)
+
+
 KT8_SITES = (
     Pin(section=KIRO_SECTION, phrases=DISCLOSURE_PHRASES, together=DISCLOSURE_CLAUSES),
-    ConditionSite(section=KIRO_PR_STEP_3, lead=PR_STEP_3_LEAD, outcome=FIRST_PUSH_AFTER_THE_ANSWER),
-    ConditionSite(section=KIRO_PR_STEP_3, lead=NOT_REQUIRED_LEAD, outcome=PUSHED, others=NOT_REQUIRED_OTHERS),
-    ConditionSite(section=KIRO_PR_STEP_3, lead=REQUIRED_LEAD, outcome=REQUIRED_OUTCOME, others=REQUIRED_OTHERS),
-    ConditionSite(section=KIRO_PR_STEP_3, lead=UNASKED_LEAD, outcome=UNASKED_OUTCOME, others=UNASKED_OTHERS),
-    ConditionSite(
-        section=KIRO_PR_STEP_3, lead=ANY_OTHER_EXIT_LEAD, outcome=OTHER_EXIT_OUTCOME, others=OTHER_EXIT_OTHERS
-    ),
-    ConditionSite(section=KIRO_PR_STEP_3, lead=WHATEVER_IT_PRINTS_LEAD, outcome=(work.NO_SET_COMMAND,)),
+    _pr_step_3(lead=PR_STEP_3_LEAD, outcome=FIRST_PUSH_AFTER_THE_ANSWER),
+    _pr_step_3(lead=NOT_REQUIRED_LEAD, outcome=PUSHED, others=NOT_REQUIRED_OTHERS),
+    _pr_step_3(lead=REQUIRED_LEAD, outcome=REQUIRED_OUTCOME, others=REQUIRED_OTHERS),
+    _pr_step_3(lead=UNASKED_LEAD, outcome=UNASKED_OUTCOME, others=UNASKED_OTHERS),
+    _pr_step_3(lead=ANY_OTHER_EXIT_LEAD, outcome=OTHER_EXIT_OUTCOME, others=OTHER_EXIT_OTHERS),
+    _pr_step_3(lead=WHATEVER_IT_PRINTS_LEAD, outcome=(work.NO_SET_COMMAND,)),
 )
 
 
@@ -1058,15 +1114,21 @@ def test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure(site: 
 
 # --- KT9: every run of the head awaited -------------------------------------------------------------------------------
 
+
+def _pr_step_6(*, lead: str, outcome: tuple[str, ...], others: tuple[str, ...] = ()) -> ConditionSite:
+    """The condition of PR step 6 that opens with ``lead``, its piece ending where another condition's opens."""
+    return ConditionSite(section=KIRO_PR_STEP_6, lead=lead, stops=PR_STEP_6_LEADS, outcome=outcome, others=others)
+
+
 KT9_SITES = (
     Pin(section=KIRO_SECTION, phrases=CI_WAIT_PHRASES),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=GITHUB_LEAD, outcome=GITHUB_WAIT, others=GITLAB_VERBS),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=GITLAB_LEAD, outcome=GITLAB_WAIT, others=GITHUB_VERBS),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=EACH_WAIT_LEAD, outcome=RE_ISSUED, others=RE_ISSUED_OTHERS),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=FAILED_JOB_LEAD, outcome=FIXED_AS_A_RED_RUN, others=FIXED_OTHERS),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=OTHER_RUN_LEAD, outcome=(CI_RUN_ROW,), others=OTHER_RUN_OTHERS),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=EMPTY_LISTING_LEAD, outcome=(NO_RUN_ROW,), others=EMPTY_LISTING_OTHERS),
-    ConditionSite(section=KIRO_PR_STEP_6, lead=BLOCKED_ROW_LEAD, outcome=BLOCKED_ROW_LINE),
+    _pr_step_6(lead=GITHUB_LEAD, outcome=GITHUB_WAIT, others=GITLAB_VERBS),
+    _pr_step_6(lead=GITLAB_LEAD, outcome=GITLAB_WAIT, others=GITHUB_VERBS),
+    _pr_step_6(lead=EACH_WAIT_LEAD, outcome=RE_ISSUED, others=RE_ISSUED_OTHERS),
+    _pr_step_6(lead=FAILED_JOB_LEAD, outcome=FIXED_AS_A_RED_RUN, others=FIXED_OTHERS),
+    _pr_step_6(lead=OTHER_RUN_LEAD, outcome=(CI_RUN_ROW,), others=OTHER_RUN_OTHERS),
+    _pr_step_6(lead=EMPTY_LISTING_LEAD, outcome=(NO_RUN_ROW,), others=EMPTY_LISTING_OTHERS),
+    _pr_step_6(lead=BLOCKED_ROW_LEAD, outcome=BLOCKED_ROW_LINE),
 )
 
 

@@ -1,0 +1,39 @@
+# rework2 F4: mutant C2-V4 (PR step 6's GitHub sentence awaits only the newest run of the listing, not each run) against KT9's GITHUB_WAIT
+diff --git a/clients/kiro/agents/issue-work-orchestrator.md b/clients/kiro/agents/issue-work-orchestrator.md
+index 29822dd..f7a94d1 100644
+--- a/clients/kiro/agents/issue-work-orchestrator.md
++++ b/clients/kiro/agents/issue-work-orchestrator.md
+@@ -324,7 +324,7 @@ of it applies, and every phase reads as written.
+ - **PR step 5.** Not run. No `approve-pr`, `merge-pr`, `enqueue-pr`, `record-landing` or `check-handoff` runs, and
+   neither delivery setting is read.
+ - **PR step 6.** The CI of the head (`git -C <worktree> rev-parse HEAD`):
+-  - The first listing comes once the pull request is open. GitHub: `ci runs --sha <full SHA>`, each run awaited with
++  - The first listing comes once the pull request is open. GitHub: `ci runs --sha <full SHA>`, the newest run awaited with
+     `wait-run <id> --timeout-seconds 540`. GitLab: `mr checks <iid>`, the newest pipeline of each `ref` awaited with
+     `pipeline wait <id> --timeout-seconds 540`, a listing taken after a push leaving out every pipeline a listing
+     taken before that push held.
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_kiro_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 65 items
+
+test\test_kiro_no_commit_work_texts.py ................................. [ 50%]
+....F...........................                                         [100%]
+
+================================== FAILURES ===================================
+_ test_a_kiro_no_commit_text_awaits_every_run_of_the_head[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 6 'GitHub:'] _
+test\test_kiro_no_commit_work_texts.py:1137: in test_a_kiro_no_commit_text_awaits_every_run_of_the_head
+    _assert_site(site=site, criteria=KT9_CRITERIA, claim="does not await every run of the head")
+test\test_kiro_no_commit_work_texts.py:799: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT9, AC-5.3, AC-5.5: clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 6 'GitHub:' does not await every run of the head:
+E     its sub-bullet piece 'GitHub: ci runs --sha <full SHA>, the newest run awaited with wait-run <id> --timeout-seconds 540.' does not hold its outcome ('ci runs --sha <full SHA>', 'each run awaited', 'wait-run <id> --timeout-seconds 540') in their order
+E   assert not ["its sub-bullet piece 'GitHub: ci runs --sha <full SHA>, the newest run awaited with wait-run <id> --timeout-seconds ...ld its outcome ('ci runs --sha <full SHA>', 'each run awaited', 'wait-run <id> --timeout-seconds 540') in their order"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_awaits_every_run_of_the_head[clients/kiro/agents/issue-work-orchestrator.md The no-commit install PR step 6 'GitHub:']
+======================== 1 failed, 64 passed in 2.15s =========================
+exit=1
+restored_diff_quiet_exit=0
