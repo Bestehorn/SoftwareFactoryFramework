@@ -7135,7 +7135,7 @@ class ConfigRun:
 
 def config_copies(*, config: Path) -> Tuple[str, ...]:
     """The sorted names of the `CONFIG_COPY_PATTERN` files beside `config`, in the git common directory."""
-    return tuple(sorted(path.name for path in config.parent.glob(CONFIG_COPY_PATTERN)))
+    return tuple(sorted(path.name for path in config.parent.glob(pattern=CONFIG_COPY_PATTERN)))
 
 
 def config_run(*, engine: Engine, project: Any, arguments: Sequence[str]) -> ConfigRun:

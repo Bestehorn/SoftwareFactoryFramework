@@ -40,13 +40,13 @@ the module's ``LocalGit``; ``enable`` as the installer calls it, given the hook 
 kind, which passes every call to the real ``LocalGit`` and counts a ``git config`` call naming ``core.hooksPath`` or
 ``push.default`` with no read option as a write. ``CopyCheckingGit`` records at each write whether a copy holds the
 config's bytes; ``DamagingGit``, after ccet's ``_truncating_writer``, applies one ``Damage`` around the write it is
-given: a truncation, the removal of a line or of the ``[remote "origin"]`` section, a changed value, or ``config.lock``
-planted before the write or after it. A form's failure is read where it reports it: the line ``_setup`` logs at ERROR,
-the line ``session_start`` prints, or the message of the error ``enable`` raises, whose ``restored`` and ``copy`` a row
-reads with ``getattr``. P1 drives ``_write_config(git=, common=, arguments=)`` with a ``DamagingGit`` over one
-module-scoped clone whose config each example rewrites. A prior setting is an entry ``git config --local --list -z``
-lists before the write; the entries are compared per key as multisets, the written key aside (design § Data "Prior
-settings"). The writes are ``core.hooksPath`` in each mode, ``push.default`` and the record
+given: a truncation, the removal of a line or of the ``[remote "origin"]`` section, a changed value, a line git cannot
+parse appended, or ``config.lock`` planted before the write or after it. A form's failure is read where it reports it:
+the line ``_setup`` logs at ERROR, the line ``session_start`` prints, or the message of the error ``enable`` raises,
+whose ``restored`` and ``copy`` a row reads with ``getattr``. P1 drives ``_write_config(git=, common=, arguments=)``
+with a ``DamagingGit`` over one module-scoped clone whose config each example rewrites. A prior setting is an entry
+``git config --local --list -z`` lists before the write; the entries are compared per key as multisets, the written key
+aside (design § Data "Prior settings"). The writes are ``core.hooksPath`` in each mode, ``push.default`` and the record
 ``framework.gitHookCommand`` (design C2 ``write_record``), which ``ConfigWriteGit`` counts as a write too; a
 ``session_start`` form runs in a work tree with no record, so it selects again and writes the record last.
 
@@ -541,6 +541,8 @@ CONFIG_MODE = 0o640
 REMOTE_URL = "https://example.invalid/sff-test-remote.git"
 REMOTE_FETCH = f"+refs/heads/*:refs/remotes/{REMOTE_NAME}/*"
 REMOTE_HEADER = f'[remote "{REMOTE_NAME}"]'
+#: A line git cannot parse: the remote's section header with no closing `]` (git `config.c`, "bad config line").
+UNCLOSED_REMOTE_HEADER = f'[remote "{REMOTE_NAME}"'
 REMOTE_URL_NAME = "url"
 REMOTE_FETCH_NAME = "fetch"
 #: A key of three or more parts is named with its subsection masked (design § Data "Prior settings").
@@ -558,6 +560,8 @@ SECTION_START = b"["
 VALUE_LINE = re.compile(pattern=rb"^[ \t]*([A-Za-z][A-Za-z0-9-]*)[ \t]*=")
 #: The texts of design § Error handling: the damage, and whether the restore succeeded.
 DAMAGE_UNREADABLE = "git cannot read "
+#: The whole damage where git cannot read the config file after the write, up to git's error, which follows it.
+UNREADABLE_BEFORE_ERROR = "git cannot read {config} after it: "
 DAMAGE_PRIOR = "the prior setting "
 DAMAGE_MISSING = " is missing after it"
 DAMAGE_OTHER_VALUE = " holds another value after it"
@@ -3034,6 +3038,19 @@ class SectionRemovalDamage(Damage):
 
 
 @dataclass(frozen=True)
+class UnparseableLineDamage(Damage):
+    """A line git cannot parse appended to the config file, on a line of its own: `header`, a section header with no
+    closing `]`, so git refuses to read the file after the write (git `config.c`, "bad config line")."""
+
+    header: str = UNCLOSED_REMOTE_HEADER
+
+    def damaged(self, *, data: bytes) -> bytes:
+        line_feed = LINE_FEED.encode(encoding=TEXT_ENCODING)
+        separator = line_feed if data and not data.endswith(line_feed) else b""
+        return data + separator + self.header.encode(encoding=TEXT_ENCODING) + line_feed
+
+
+@dataclass(frozen=True)
 class PlantedLockDamage(Damage):
     """`<common>/config.lock` planted right before the write, so git refuses the write and changes nothing (design
     § Error handling, "Refused write")."""
@@ -3107,8 +3124,9 @@ class DamagingGit(ConfigWriteGit):
     """AC-4.2's runner, after ccet's `_truncating_writer`: around the first config write that names `key`, it keeps
     its arguments as `arguments` and the config file's bytes as `before`, lets `damage` act before the write, passes
     the write on and keeps git's answer as `answer`. Where git exited 0, it keeps the bytes git wrote as `wrote`, puts
-    `damage`'s bytes in the config file, kept as `after`, and lets `damage` act after them. Every other write is
-    passed on untouched."""
+    `damage`'s bytes in the config file, kept as `after`, and lets `damage` act after them; it then keeps git's answer
+    to the first `git config --local --list -z` after that write as `listed_after`. Every other write is passed on
+    untouched."""
 
     def __init__(self, *, local: Any, common: Path, key: str, damage: Damage) -> None:
         super().__init__(local=local, common=common)
@@ -3119,6 +3137,17 @@ class DamagingGit(ConfigWriteGit):
         self.before = b""
         self.wrote = b""
         self.after = b""
+        self.listed_after: Any = None
+
+    def run(self, *, step: str, arguments: Sequence[str]) -> Any:
+        answer = super().run(step=step, arguments=arguments)
+        if self.listed_after is None and self.damaged_write_ran() and tuple(arguments) == LIST_LOCAL:
+            self.listed_after = answer
+        return answer
+
+    def damaged_write_ran(self) -> bool:
+        """Whether the write this runner damages ran and git exited 0, so the config file holds `damage`'s bytes."""
+        return self.answer is not None and self.answer.returncode == GIT_SUCCESS
 
     def write(self, *, step: str, arguments: Sequence[str]) -> Any:
         if self.arguments is not None or self.key not in arguments:
@@ -3363,11 +3392,30 @@ def test_an_undamaged_write_leaves_no_copy(
 @dataclass(frozen=True)
 class DamageRow:
     """A damage of AC-4.2's row and what its failure names (design § Error handling): each of `named`, and one of
-    `one_of` where that holds any."""
+    `one_of` where that holds any; where `unreadable`, git's error of the listing after the write, whole
+    (`assert_gives_gits_error`)."""
 
     damage: Damage
     named: Tuple[str, ...]
     one_of: Tuple[str, ...] = ()
+    unreadable: bool = False
+
+
+def braces_doubled(*, text: str) -> str:
+    """`text` with each brace doubled, so a `str.format` template holds it as it is."""
+    return text.replace("{", "{{").replace("}", "}}")
+
+
+def assert_gives_gits_error(*, text: str, listed: Any, config: Path, copy: Path) -> None:
+    """AC-4.2's git's-error half (design § Error handling): the first `git config --local --list -z` after the damaged
+    write, `listed`, exited non-zero with an error, and the failure text holds the whole damage `git cannot read
+    <config> after it: <that error>`, then at once the restore of the config file from `copy`."""
+    assert listed is not None, "no git config --local --list -z ran after the damaged write"
+    assert listed.returncode != GIT_SUCCESS and listed.errors, f"git read the damaged config file: {listed}"
+    template = f"{UNREADABLE_BEFORE_ERROR}{braces_doubled(text=listed.errors)}{RESTORED}"
+    assert names_paths(text=text, template=template, paths={FIELD_CONFIG: config, FIELD_COPY: copy}), (
+        f"{text!r} does not give git's error {listed.errors!r} after the config file's name"
+    )
 
 
 DAMAGE_ROWS: Tuple[Tuple[DamageRow, str], ...] = (
@@ -3385,6 +3433,7 @@ DAMAGE_ROWS: Tuple[Tuple[DamageRow, str], ...] = (
         ),
         "remote-url-changed",
     ),
+    (DamageRow(damage=UnparseableLineDamage(), named=(), unreadable=True), "unparseable-line-appended"),
 )
 
 
@@ -3403,12 +3452,13 @@ def test_a_damaging_write_is_restored_and_fails(
 ) -> None:
     """AC-4.2, design C3 steps 4 and 6: in each form and install mode, a `DamagingGit` damages the config file right
     after the `core.hooksPath`, `push.default` or record write (#229 design C2 `write_record`) exits 0 (truncated to
-    half, the `[remote "origin"]` section removed, or the remote's URL changed). The form fails as it reports a
-    failure; the config file holds the bytes it held before the write, and where `os.name != "nt"` its mode `0o640`;
-    one `config.framework-backup-*` is kept, holding those bytes; the failure names the write, the damage (the keys
-    `remote.*.url` and `remote.*.fetch` with their subsection masked), and that it restored the config file from that
-    copy, and never the remote's URL or an unmasked key. `enable`'s `GitWriteError` has `restored` true and that
-    `copy`."""
+    half, the `[remote "origin"]` section removed, the remote's URL changed, or a section header with no closing `]`
+    appended). The form fails as it reports a failure; the config file holds the bytes it held before the write, and
+    where `os.name != "nt"` its mode `0o640`; one `config.framework-backup-*` is kept, holding those bytes; the
+    failure names the write, the damage (the keys `remote.*.url` and `remote.*.fetch` with their subsection masked;
+    for the appended header, the config file and git's error of the listing after the write, which exited non-zero),
+    and that it restored the config file from that copy, and never the remote's URL or an unmasked key. `enable`'s
+    `GitWriteError` has `restored` true and that `copy`."""
     module = load_script(monkeypatch=monkeypatch, names=FORM_NAMES)
     require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
     project = guarded_project(world=world, case=case)
@@ -3434,6 +3484,8 @@ def test_a_damaging_write_is_restored_and_fails(
     assert names_paths(text=text, template=RESTORED, paths={FIELD_CONFIG: config, FIELD_COPY: copies[0]}), text
     missing = [named for named in row.named if named not in text]
     assert not missing and (not row.one_of or any(phrase in text for phrase in row.one_of)), f"{missing}; {text}"
+    if row.unreadable:
+        assert_gives_gits_error(text=text, listed=runner.listed_after, config=config, copy=copies[0])
     assert not [secret for secret in NEVER_NAMED if secret in text], text
     if case.form == FORM_ENABLE:
         assert_kept_copy(error=outcome.error, restored=True, copy=copies[0])
@@ -3676,7 +3728,7 @@ class FailingFill:
         self.error = error
 
     def fill(self, *, descriptor: int, data: bytes) -> None:
-        os.close(descriptor)
+        os.close(fd=descriptor)
         raise self.error
 
 
@@ -3719,7 +3771,7 @@ class LockFaultOs:
         return os.write(fd, data)
 
     def close(self, fd: int) -> None:
-        os.close(fd)
+        os.close(fd=fd)
         if fd not in self.open_descriptors:
             return
         self.open_descriptors.remove(fd)

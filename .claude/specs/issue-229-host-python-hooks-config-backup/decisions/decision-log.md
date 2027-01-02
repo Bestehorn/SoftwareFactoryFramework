@@ -167,3 +167,12 @@
 **Evidence:** evidence/verify/verifier-report.md § 5; `src/payload/scripts/setup_hooks.py` `_copy_aside`, `_listed`, `_answer`, `_written_key`, `_take_lock`, `_drop_lock`, `_restore`, `read_record`.
 **Supersedes:** none
 **Artifacts touched:** design.md § Testing Strategy, decisions/decision-log.md, src/payload/test/test_setup_hooks.py
+
+## DL-021 — 2027-01-02T03:40:02Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The diff review's two B findings are fixed in one batch (an oracle for git's error of the unreadable-config damage; named arguments at five call sites) with spec-review's D1; every C goes to the findings ledger; iteration 02 re-runs only the test-architect and standards lanes.
+**Driver:** review/test-architect/diff-iteration-01.md B1 (AC-4.2); review/standards/diff-iteration-01.md B1 (coding-standards rule 4).
+**Alternatives considered:** the symlinked-config C1 fixed now with `config.resolve()` (changes the restore's target, a design choice outside the frozen scope).
+**Evidence:** review/review-latest.md; `src/payload/scripts/setup_hooks.py` `_damage`, `_drop_lock`, `_restore`, `_parser`.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md, decisions/decision-log.md, docs/findings-ledger.md

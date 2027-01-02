@@ -1,0 +1,50 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_setup_hooks.py src/payload/test/test_framework_installer_commands.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-229
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 328 items
+
+src\payload\test\test_setup_hooks.py ................................... [ 10%]
+........................................................................ [ 32%]
+........................................................................ [ 54%]
+.....................................................................    [ 75%]
+src\payload\test\test_framework_installer_commands.py .................. [ 81%]
+........................................................F.....           [100%]
+
+================================== FAILURES ===================================
+_______________________ test_with_bases_reads_each_base _______________________
+src\payload\test\framework_installer_fixtures.py:1228: in run_bounded
+    return REAL_RUN(
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\subprocess.py:1220: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\subprocess.py:1663: in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+E   subprocess.TimeoutExpired: Command '['git', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39742/test_with_bases_reads_each_bas0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', 'push', '--quiet', '--tags', 'origin', 'main']' timed out after 120 seconds
+
+The above exception was the direct cause of the following exception:
+src\payload\test\test_framework_installer_commands.py:6726: in test_with_bases_reads_each_base
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:1497: in make_adoption_framework
+    return framework.build(releases=ADOPTION_RELEASES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:1435: in build
+    self.publish()
+src\payload\test\framework_installer_fixtures.py:1359: in publish
+    self.git(args=PUSH_TRUNK_AND_TAGS)
+src\payload\test\framework_installer_fixtures.py:1281: in git
+    completed = run_bounded(argv=[GIT_PROGRAM, *self.identity(), *args], cwd=cwd or self.root)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:1240: in run_bounded
+    raise AssertionError(f"{list(argv)} in {cwd} did not end within {CHILD_TIMEOUT_SECONDS} s") from expired
+E   AssertionError: ['git', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39742/test_with_bases_reads_each_bas0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', 'push', '--quiet', '--tags', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39742\test_with_bases_reads_each_bas0\framework-work did not end within 120 s
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_with_bases_reads_each_base
+================= 1 failed, 327 passed in 3970.40s (1:06:10) ==================
+exit=1

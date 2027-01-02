@@ -1042,7 +1042,7 @@ def _drop_lock(*, lock: Path, descriptor: Optional[int]) -> None:
     (on Windows a read-only file cannot be removed) and removed, each quietly."""
     if descriptor is not None:
         try:
-            os.close(descriptor)
+            os.close(fd=descriptor)
         except OSError:
             pass
     try:
@@ -1062,7 +1062,7 @@ def _restore(*, config: Path, copy: Path, mode: int) -> None:
         data = copy.read_bytes()
     except OSError as error:
         raise SetupHooksError(message=_reason(error=error)) from None
-    lock = config.with_name(f"{config.name}{LOCK_SUFFIX}")
+    lock = config.with_name(name=f"{config.name}{LOCK_SUFFIX}")
     descriptor = _take_lock(lock=lock)
     open_descriptor: Optional[int] = descriptor
     try:
@@ -1652,7 +1652,8 @@ def _parser() -> argparse.ArgumentParser:
         prog=PROGRAM,
         description=(
             "Point this clone's local core.hooksPath at the tracked hooks in .githooks or, in a no-commit install, at "
-            "the framework hook directory <git common dir>/framework-hooks."
+            "the framework hook directory <git common dir>/framework-hooks, and record the Python command the git "
+            f"hooks start with in the local {RECORD_KEY}."
         ),
     )
     parser.add_argument(
