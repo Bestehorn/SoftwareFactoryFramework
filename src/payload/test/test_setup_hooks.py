@@ -1055,7 +1055,9 @@ def load_script(*, monkeypatch: pytest.MonkeyPatch, names: Sequence[str]) -> Mod
 
 def selected_name(*, selected: object) -> object:
     """What `select_command` answered with, as a name: the name itself, or the `name` of the `Probe` it gave."""
-    return selected if isinstance(selected, str) else getattr(selected, FIELD_PROBE_NAME, selected)
+    if isinstance(selected, str) or not hasattr(selected, FIELD_PROBE_NAME):
+        return selected
+    return getattr(selected, FIELD_PROBE_NAME)
 
 
 @functools.lru_cache(maxsize=None)
@@ -1070,7 +1072,7 @@ def host_command() -> str:
         module = load_script(monkeypatch=patch, names=(NAME_SELECT_COMMAND, NAME_HOOK_COMMANDS, NAME_BASE_ERROR))
         commands = tuple(module.HOOK_COMMANDS)
         try:
-            selected = module.select_command(search_path=os.environ.get(key=PATH_VARIABLE, default=NO_OUTPUT))
+            selected = module.select_command(search_path=os.environ.get(PATH_VARIABLE, NO_OUTPUT))
         except module.SetupHooksError as error:
             pytest.fail(reason=f"select_command finds no working candidate on this process's PATH: {error.message}")
     chosen = selected_name(selected=selected)
@@ -3960,7 +3962,7 @@ def fake_search_path(*, base: Path) -> str:
 
 def this_path() -> str:
     """This process's `PATH`, which `enable` and `session_start` select on (#229 design C4)."""
-    return os.environ.get(key=PATH_VARIABLE, default=NO_OUTPUT)
+    return os.environ.get(PATH_VARIABLE, NO_OUTPUT)
 
 
 def no_command_message(*, reasons: Sequence[str]) -> str:

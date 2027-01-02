@@ -655,7 +655,7 @@ def host_command() -> str:
         setup = load_setup(monkeypatch=patch, names=(*SELECTION_NAMES, NAME_SETUP_ERROR))
         commands = setup.HOOK_COMMANDS
         try:
-            selected = setup.select_command(search_path=os.environ.get(key=PATH_VARIABLE, default=NO_OUTPUT))
+            selected = setup.select_command(search_path=os.environ.get(PATH_VARIABLE, NO_OUTPUT))
         except setup.SetupHooksError as error:
             found_none = f"select_command finds no working candidate on this process's PATH: {error}"
             raise AssertionError(found_none) from error

@@ -260,3 +260,4 @@ deleted from git; what changes is what a session loads.
 | 2027-01-02 | setup_hooks guarded write | A gate timeout killing the setup child in a guarded write leaves its copy, and in _restore leaves config.lock | issue-229 design.md Residuals | nothing observed; outside the frozen scope | open |
 | 2027-01-02 | config backup copies | No framework step removes the config.framework-backup-* copies kept after a damaging write | issue-229 design.md Residuals | outside the frozen scope | open |
 | 2027-01-02 | setup prompts hooksPath text | Other setup_hooks.py descriptions in both setup prompts (Part 12, summary, table row, README block) name only core.hooksPath | issue-229 design.md Residuals, C6 | C6 names none of them | open |
+| 2027-01-02 | pre-push mypy version | pre-push mirrors-mypy v1.17.0 refused environ.get(key=...); run_checks types (mypy 2.5.0) passed it | issue-229 F.1 push of cd8cc36 | a refused push, no damage | open |
