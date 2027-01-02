@@ -176,3 +176,12 @@
 **Evidence:** review/review-latest.md; `src/payload/scripts/setup_hooks.py` `_damage`, `_drop_lock`, `_restore`, `_parser`.
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md, decisions/decision-log.md, docs/findings-ledger.md
+
+## DL-022 — 2027-01-02T06:03:25Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The diff review converges at iteration 02 (both re-run lanes READY, 0 A, 0 B); the fix batch e528eff changes only tests, a docstring-level help text and keyword forms, so the verifier is not re-run and the PR's CI on the new head is the whole-suite verdict.
+**Driver:** review/test-architect/diff-iteration-02.md and review/standards/diff-iteration-02.md, each READY with B1 RESOLVED.
+**Alternatives considered:** a third verifier cycle on e528eff (the red and green captures already prove the one new row falsifiable; no production branch changed).
+**Evidence:** evidence/verify/review-B1-red.txt (14 failed), evidence/verify/review-fix-green.txt (328 passed).
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md, decisions/decision-log.md

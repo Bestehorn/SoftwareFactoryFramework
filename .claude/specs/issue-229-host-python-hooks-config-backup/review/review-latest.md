@@ -19,3 +19,11 @@ best-practice READY (C1, one residual), devops READY (C1, C2), test-architect NO
 - security C1 and best-practice C1 (a symlinked `.git/config`), best-practice's pyenv-win residual, standards C1
   (`PROBE_SOURCE`'s literal floor) and C2 (the no-commit end-to-end module's literals), devops C1 (the map's "once per
   clone" line) and C2 (no-commit hook copies never refreshed): findings-ledger rows, outside the frozen scope.
+
+## Iteration 02 — delta over e528eff (test-architect, standards)
+
+V1 and V2 landed in e528eff. The red capture `evidence/verify/review-B1-red.txt` shows 14 failed with git's error dropped. The
+green capture `review-fix-green.txt` shows 328 passed. test-architect is READY: B1 is RESOLVED and 19 of 19 criteria are covered.
+standards is READY: B1 is RESOLVED, with no new defect. Neither lane raised a finding on the fix lines (DL-022).
+
+Verdict: READY
